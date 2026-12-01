@@ -486,3 +486,47 @@ export interface AdviceResult {
   advice: Advice | null;
   unavailable_reason: string | null;
 }
+
+// --- Help centre and SymbioGuide (P17) -------------------------------------------
+
+export interface FaqItem {
+  id: string;
+  audience: "supplier" | "buyer" | "both";
+  topic: string;
+  question: string;
+  answer: string;
+  links: { label: string; href: string }[];
+}
+
+export type TicketCategory = "account" | "listing" | "deal" | "bug" | "other";
+export type TicketStatus = "open" | "resolved";
+
+export interface Ticket {
+  id: number;
+  category: TicketCategory;
+  subject: string;
+  message: string;
+  status: TicketStatus;
+  created_at: string;
+}
+
+export interface AdminTicket extends Ticket {
+  user_email: string;
+  user_role: Role;
+  company_name: string | null;
+}
+
+export type GuideLanguage = "en" | "kn" | "hi";
+
+export interface GuideAction {
+  label: string;
+  href: string;
+}
+
+export interface GuideReply {
+  reply: string;
+  actions: GuideAction[];
+  suggest_ticket: boolean;
+  refused: boolean;
+  remaining_this_hour: number;
+}

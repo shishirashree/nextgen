@@ -16,6 +16,7 @@ interface AuthState {
 const AuthContext = createContext<AuthState | null>(null);
 
 export function homeFor(role: Role): string {
+  if (role === "admin") return "/admin/support";
   return role === "buyer" ? "/buyer" : "/supplier";
 }
 

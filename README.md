@@ -296,4 +296,23 @@ npm run dev                                 # http://localhost:3000
 - `pytest` (134 tests in total) adds: a hallucinated number dropped while true numbers are kept, a rounded number dropped, a fake listing id dropped, the 80-word limit, only numbers sent (no company name), caching and regeneration when matches change, 10-minute expiry, LLM failure and bad JSON giving `advice: null` while matches still return 200, no LLM call without matches, and 403/404.
 - **Try it:** set `LLM_API_KEY` (with `LLM_PROVIDER=anthropic` and `LLM_MODEL`) in `.env`. As a buyer, open **View matches**: the AI Advisor card appears above the list, and its figures match the cards. Without a key the card is simply not shown.
 
+### P17 — Help centre, support tickets and SymbioGuide ✅
+- **code.md §9 "Chatbot rules"** added: answer only from `content/faq.json` and the user's own data; refuse material safety/compatibility, legal and price advice; never reveal other users' data; never act, only return link buttons; at most 120 words; reply in the selected language (en/kn/hi).
+- **`content/faq.json`**: 16 questions tagged `supplier`, `buyer` or `both` (listing, SDS/test report upload, Unclaimed profiles and BRSR sources, claiming, matching, Nearby buyers, AI Advisor, delivered cost, hidden contacts, deal room, fees, hazardous rules, ratings, privacy, support). The answers describe only how the app works; there are no invented figures.
+- **`/help`** (suppliers and buyers): searchable FAQ accordion filtered by role, a **Contact support** form, and **Your tickets** with status. A "Help" link sits in the dashboard header.
+- **Support tickets**: table `support_tickets` (Alembic migration `e7a3b9d4c215`) with category `account|listing|deal|bug|other` and status `open|resolved`.
+  - `POST /support/tickets` and `GET /support/tickets`: suppliers and buyers, own tickets only.
+  - `GET /admin/support/tickets?status=` and `POST /admin/support/tickets/{id}/resolve`: admin only (403 for others).
+  - **`/admin/support`**: the admin page to read and resolve tickets. Admins now land here after login.
+- **SymbioGuide** (`services/assistant.py`, `POST /assistant/chat`): a floating "Ask SymbioGuide" button on every logged-in supplier and buyer page.
+  - The system prompt holds the role, the role's FAQ, and only the user's own data: counts of listings/requirements/enquiries/deals, their 5 most recent items with ids, and the current page.
+  - Safety/compatibility, legal and price questions are refused **before** any LLM call, with a fixed reply in the chosen language.
+  - It returns `{reply, actions:[{label, href}]}`. Every href is checked against the real app routes for that role, and ids must be the user's own (their requirement, listing, deal or company). Anything else, such as outside links, the other role's pages, other users' ids or unknown tabs, is dropped. At most 3 buttons.
+  - The reply is cut to 120 words. When the model is unsure, fails, or is not set up, the widget shows a **Raise a support ticket** button that opens `/help#contact`.
+  - Language selector (English / ಕನ್ನಡ / हिन्दी) and 3 starter chips per role. The fixed Kannada and Hindi texts should be checked by a native speaker.
+  - **20 messages per user per hour** (429 after that). The counter is in memory, so it is per backend process.
+  - Chat history is kept in the browser tab's `sessionStorage` only; the server stores nothing.
+- `pytest` (147 tests in total) adds: refusal of "Is this material safe for my process?" with no LLM call (also in Kannada), invalid hrefs dropped (outside link, other role, another user's requirement, unknown tab), no other user's data in the prompt, the 120-word cut, unsure and failure offering a ticket, the hourly rate limit, every FAQ link being a real route, and ticket access by role (own tickets only, admin-only list and resolve).
+- **Try it:** log in as a supplier or buyer and open **Help** in the header. Search the FAQ and send a ticket. Press **Ask SymbioGuide** and try a starter chip, or ask "Is this material safe for my process?" to see the refusal. Answers need `LLM_API_KEY` in `.env`; without it SymbioGuide says it is unavailable and offers a ticket. To resolve tickets, create an admin with `python -m app.seed.create_admin you@example.com` (from `backend/`), log in and open `/admin/support`.
+
 > The earlier prototype (with illustrative demo data, which code.md §4/§8 forbid) is kept for reference in `legacy/`. It is not part of the product.

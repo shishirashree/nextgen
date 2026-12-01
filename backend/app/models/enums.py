@@ -53,3 +53,16 @@ class DealStatus(str, enum.Enum):
     agreed = "agreed"
     completed = "completed"
     cancelled = "cancelled"
+
+
+class TicketCategory(str, enum.Enum):
+    account = "account"
+    listing = "listing"
+    deal = "deal"
+    bug = "bug"
+    other = "other"
+
+
+class TicketStatus(str, enum.Enum):
+    open = "open"
+    resolved = "resolved"

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { SymbioGuide } from "@/components/symbio-guide";
 import { AuthProvider } from "@/lib/auth";
 import "./globals.css";
 
@@ -14,7 +15,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body className={`${inter.className} antialiased`}>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          {children}
+          <SymbioGuide />
+        </AuthProvider>
       </body>
     </html>
   );

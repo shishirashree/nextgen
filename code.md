@@ -72,3 +72,11 @@ symbiomatch/
 - Never claim certification, approval, or guaranteed deals.
 - Never build video calling from scratch.
 - Never store uploaded files in the DB. Save them in `backend/uploads/` (gitignored) and store only the path in the DB.
+
+## 9. Chatbot rules (SymbioGuide)
+1. Answer ONLY from `content/faq.json` and the logged-in user's own data (their counts, their own listings/requirements/enquiries, the page they are on). If the answer is not there, say so and offer "Raise a support ticket".
+2. Refuse material safety or compatibility questions, legal advice, and price advice. Point the user to test reports, their SPCB/legal advisers, or the quote in the deal room instead.
+3. Never reveal another user's or company's data.
+4. Never act on the user's behalf (no creating, editing, sending, or accepting). Only return link buttons to real app routes; drop any other link.
+5. Replies are 120 words or fewer.
+6. Reply in the language the user selected: English (en), Kannada (kn), or Hindi (hi).

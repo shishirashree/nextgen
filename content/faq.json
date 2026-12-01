@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "add-listing",
+      "audience": "supplier",
+      "topic": "Listings",
+      "question": "How do I list a by-product?",
+      "answer": "Open \"New listing\" from your dashboard. Fill in the material, quantity per month, price per tonne (leave it empty for \"price on request\"), composition and the facility it comes from, then publish. A listing stays a draft until you publish it, and you can close it at any time.",
+      "links": [{ "label": "New listing", "href": "/supplier/listings/new" }]
+    },
+    {
+      "id": "listing-from-sds",
+      "audience": "supplier",
+      "topic": "Listings",
+      "question": "Can I fill a listing from an SDS or test report?",
+      "answer": "Yes. On the new listing page, upload an SDS or lab test report (PDF). The AI suggests values for each field and shows the text it took them from. These are suggestions only: check every field and correct it before you save. Fields it could not find stay empty and show \"Not provided\".",
+      "links": [{ "label": "New listing", "href": "/supplier/listings/new" }]
+    },
+    {
+      "id": "post-requirement",
+      "audience": "buyer",
+      "topic": "Requirements",
+      "question": "How do I post a material requirement?",
+      "answer": "Open \"New requirement\" from your dashboard. Enter the material you need, quantity per month, the most you will pay per tonne, the maximum distance, and any spec ranges (for example SiO2 minimum). You can also upload a spec sheet and review the suggested values. After saving you land on your matches.",
+      "links": [{ "label": "New requirement", "href": "/buyer/requirements/new" }]
+    },
+    {
+      "id": "brsr-unclaimed",
+      "audience": "both",
+      "topic": "Public profiles",
+      "question": "What are Unclaimed profiles and where does their data come from?",
+      "answer": "Unclaimed profiles are built only from public records such as BRSR filings, SDS documents, environmental clearance reports and KSPCB records. Each figure has a \"Source\" link to the document and year. These companies have not joined SymbioMatch, so their entries are not active listings and show no price.",
+      "links": [{ "label": "Public profiles", "href": "/profile" }]
+    },
+    {
+      "id": "claim-profile",
+      "audience": "supplier",
+      "topic": "Public profiles",
+      "question": "How do I claim my company's Unclaimed profile?",
+      "answer": "Sign up as a supplier with your company email, open the public profile and press \"Claim\". You can claim when your email domain matches the company's domain, or when an admin has approved your email. After claiming, the public entries become drafts that you review and publish yourself.",
+      "links": [{ "label": "Public profiles", "href": "/profile" }]
+    },
+    {
+      "id": "how-matching-works",
+      "audience": "both",
+      "topic": "Matching",
+      "question": "How does matching work?",
+      "answer": "Matching is rules-based and scores each pair from 0 to 100: the material (same or related), quantity, the buyer's spec ranges, road distance within the buyer's maximum distance, and the other company's trust score. Every point comes with a reason you can read on the card. A match is only a potential match: companies must verify technical suitability.",
+      "links": []
+    },
+    {
+      "id": "nearby-buyers",
+      "audience": "supplier",
+      "topic": "Matching",
+      "question": "What is the Nearby buyers tab?",
+      "answer": "It shows open buyer requirements within 150 km (or the buyer's own maximum distance, if smaller) that match your active listings, with the reasons for each. You also get an alert in the bell when a strong new match appears.",
+      "links": [{ "label": "Nearby buyers", "href": "/supplier?tab=nearby" }]
+    },
+    {
+      "id": "delivered-cost",
+      "audience": "both",
+      "topic": "Costs",
+      "question": "How is the delivered cost per tonne worked out?",
+      "answer": "Delivered cost per tonne = the supplier's price per tonne + freight. Freight = road distance (from OSRM routing) × an assumed freight rate per tonne-km. The rate is an assumption and is labelled \"Assumption\". If the road route is unavailable, the distance is marked as estimated. If the price is not provided, the delivered cost shows \"Not provided\".",
+      "links": []
+    },
+    {
+      "id": "ai-advisor",
+      "audience": "buyer",
+      "topic": "Matching",
+      "question": "What is the AI Advisor on my matches page?",
+      "answer": "It compares your top 5 matches using only the numbers already shown on the cards, and lists questions to ask the suppliers. Any part that uses a number not on the cards is removed. It is a suggestion based on estimates: verify before deciding.",
+      "links": [{ "label": "My requirements", "href": "/buyer?tab=requirements" }]
+    },
+    {
+      "id": "hidden-contacts",
+      "audience": "both",
+      "topic": "Deals",
+      "question": "Why can't I see the other company's phone number or email?",
+      "answer": "Contact details stay hidden until a quote is accepted in the deal room. Until then, use the deal room chat, file sharing, and calls. This protects both sides and keeps the deal record in one place.",
+      "links": []
+    },
+    {
+      "id": "deal-room",
+      "audience": "both",
+      "topic": "Deals",
+      "question": "What happens in the deal room?",
+      "answer": "Each enquiry has a deal room with chat, file sharing, quotes, scheduled video calls, and a status: Enquiry, Quote, Sample test, Terms agreed, Delivered. When both sides accept the terms, a deal summary is created. Once delivered, each side can rate the other.",
+      "links": []
+    },
+    {
+      "id": "fees",
+      "audience": "both",
+      "topic": "Fees",
+      "question": "What does SymbioMatch charge?",
+      "answer": "The platform earns its fee on deals completed on the platform: a percentage of the deal value. The percentage is a configured value and is shown, labelled \"Assumption\", on the deal summary.",
+      "links": []
+    },
+    {
+      "id": "hazardous",
+      "audience": "both",
+      "topic": "Hazardous materials",
+      "question": "What are the rules for hazardous materials?",
+      "answer": "Hazardous listings carry the badge \"Requires SPCB-authorised receiver\". A deal for a hazardous material cannot reach \"Agreed\" unless the buyer company is marked SPCB-authorised. SymbioMatch does not check whether a material is safe for any process.",
+      "links": []
+    },
+    {
+      "id": "ratings",
+      "audience": "both",
+      "topic": "Ratings",
+      "question": "How do ratings and the trust score work?",
+      "answer": "After a deal is marked delivered, each company can rate the other once on quality, timeliness and communication (1 to 5). The trust score is the average of all ratings a company has received. A company with no ratings shows \"No ratings yet\".",
+      "links": []
+    },
+    {
+      "id": "privacy",
+      "audience": "both",
+      "topic": "Privacy",
+      "question": "Who can see my data?",
+      "answer": "Other companies see your listings or requirements, your company name and city, and your trust score. Your contact details are shared only after a quote is accepted. Uploaded documents are shared only with the other party in your deal room. SymbioGuide only uses your own account data and the help articles.",
+      "links": [{ "label": "Help centre", "href": "/help" }]
+    },
+    {
+      "id": "support",
+      "audience": "both",
+      "topic": "Support",
+      "question": "How do I contact support?",
+      "answer": "Use the \"Contact support\" form on the Help page. Choose a category (account, listing, deal, bug or other) and describe the problem. You can follow the status of your tickets on the same page.",
+      "links": [{ "label": "Contact support", "href": "/help#contact" }]
+    }
+  ]
+}

@@ -10,8 +10,11 @@ from .enums import (
     QuoteStatus,
     RequirementStatus,
     SourceType,
+    TicketCategory,
+    TicketStatus,
     UserRole,
 )
+from .support import SupportTicket
 
 __all__ = [
     "Alert",
@@ -36,6 +39,9 @@ __all__ = [
     "Requirement",
     "RequirementStatus",
     "SourceType",
+    "SupportTicket",
+    "TicketCategory",
+    "TicketStatus",
     "User",
     "UserRole",
 ]
