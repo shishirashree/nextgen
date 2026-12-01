@@ -6,8 +6,9 @@ from sqlalchemy.orm import Session
 from ..db import get_db
 from ..deps import require_role
 from ..models import User
+from ..schemas.advisor import AdviceOut
 from ..schemas.matching import EnquiryOut, MatchesOut, NearbyBuyersOut, QuoteRequestIn, SortBy
-from ..services import deals, matching
+from ..services import advisor, deals, matching
 from ..services.errors import ServiceError
 
 router = APIRouter(tags=["matching"])
@@ -28,6 +29,15 @@ def requirement_matches(
     also shows the raw material saved per month."""
     try:
         return matching.find_matches(db, user, requirement_id, sort, current_price)
+    except ServiceError as e:
+        raise HTTPException(e.status_code, e.detail)
+
+
+@router.get("/requirements/{requirement_id}/advice", response_model=AdviceOut)
+def requirement_advice(requirement_id: int, user: User = Depends(buyer), db: Session = Depends(get_db)) -> AdviceOut:
+    """AI suggestion over the top 5 matches. `advice` is null when the AI is unavailable; matches work without it."""
+    try:
+        return advisor.advise(db, user, requirement_id)
     except ServiceError as e:
         raise HTTPException(e.status_code, e.detail)
 

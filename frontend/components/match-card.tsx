@@ -138,10 +138,11 @@ interface CardProps {
   onSelect: () => void;
   onFocus: () => void;
   onRequested: OnRequested;
+  bestPick?: boolean;
 }
 
 export const MatchCard = forwardRef<HTMLElement, CardProps>(function MatchCard(
-  { match: m, rank, active, selected, selectDisabled, requirementId, onSelect, onFocus, onRequested },
+  { match: m, rank, active, selected, selectDisabled, requirementId, onSelect, onFocus, onRequested, bestPick = false },
   ref,
 ) {
   return (
@@ -161,6 +162,7 @@ export const MatchCard = forwardRef<HTMLElement, CardProps>(function MatchCard(
             </h3>
             <CompanyBadge claimed={m.company_claimed} />
             {m.is_hazardous && <HazardBadge />}
+            {bestPick && <span className="rounded bg-emerald-600 px-2 py-0.5 text-xs font-medium text-white">AI suggested pick</span>}
           </div>
           <p className="mt-0.5 text-sm text-gray-600">
             {m.material_name} · {m.city ?? "City not provided"}

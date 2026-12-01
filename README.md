@@ -266,4 +266,34 @@ npm run dev                                 # http://localhost:3000
   - **Supplier:** open the **Nearby Buyers** tab to see the buyer on the map and in the list with reasons. Enter a disposal cost and click **Show savings**.
   - **Buyer:** activate another matching listing as the supplier, and the buyer's bell shows "New match…". On the Matches page, enter your current price and click **Show savings**. Click a company name to open its profile.
 
+### P16 — AI Match Advisor ✅
+- `services/advisor.py` takes the **top 5 matches** already computed by `matching.py` and `cost.py`. For each one it sends only these values to `call_llm_json`:
+  - option number and listing id;
+  - score and reasons;
+  - material, freight and delivered ₹/t;
+  - road km, and whether it is an estimate;
+  - quantity, missing spec fields, hazardous flag and trust score.
+  - It also sends the buyer's tonnes/month, max price and the freight rate. **Company names are never sent.**
+- The prompt's rules:
+  - use only the given numbers, exactly as written, and never calculate new ones;
+  - never judge technical suitability;
+  - always mention missing data;
+  - refer to "Option N".
+- **Checks on the reply.** Any part that fails is dropped and counted:
+  - Every number in the summary, pros, cons, next steps and questions must appear in the input. "SiO2" isn't read as a number, and a rounded or totalled figure fails.
+  - `best_pick_listing_id` and each `per_option` listing id must be one of the 5 options. Duplicates are dropped.
+  - The summary must be at most 80 words.
+- **`GET /requirements/{id}/advice`** (buyer, own requirements only):
+  - Cached in memory for **10 minutes**, keyed by a fingerprint of the input. Any change to the matches (new listing, price, score…) regenerates it at once.
+  - When the LLM is not set up or fails, or nothing passes the checks, it returns `advice: null` and the Matches page hides the box. The matches themselves are unaffected.
+- **UI:** an **AI Advisor** card at the top of the Matches page contains:
+  - the summary;
+  - the suggested pick, highlighted, with **Show this match**; that card also gets an "AI suggested pick" badge;
+  - pros and cons per option;
+  - **Questions to ask**;
+  - the label "AI suggestion based on estimates — verify before deciding.";
+  - a note when parts were removed for using figures not on the cards.
+- `pytest` (134 tests in total) adds: a hallucinated number dropped while true numbers are kept, a rounded number dropped, a fake listing id dropped, the 80-word limit, only numbers sent (no company name), caching and regeneration when matches change, 10-minute expiry, LLM failure and bad JSON giving `advice: null` while matches still return 200, no LLM call without matches, and 403/404.
+- **Try it:** set `LLM_API_KEY` (with `LLM_PROVIDER=anthropic` and `LLM_MODEL`) in `.env`. As a buyer, open **View matches**: the AI Advisor card appears above the list, and its figures match the cards. Without a key the card is simply not shown.
+
 > The earlier prototype (with illustrative demo data, which code.md §4/§8 forbid) is kept for reference in `legacy/`. It is not part of the product.

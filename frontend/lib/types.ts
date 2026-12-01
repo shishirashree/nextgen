@@ -460,3 +460,29 @@ export interface CompanyProfile {
   rating_summary: { count: number; quality: number | null; timeliness: number | null; communication: number | null };
   ratings: { quality: number; timeliness: number; communication: number; comment: string | null; created_at: string }[];
 }
+
+// --- AI Match Advisor (P16) ------------------------------------------------------
+
+export interface OptionAdvice {
+  option: number;
+  listing_id: number;
+  company_name: string;
+  pros: string[];
+  cons: string[];
+  next_step: string | null;
+}
+
+export interface Advice {
+  best_pick_listing_id: number | null;
+  summary: string | null;
+  per_option: OptionAdvice[];
+  questions_to_ask_supplier: string[];
+  dropped: number;
+  generated_at: string;
+}
+
+export interface AdviceResult {
+  requirement_id: number;
+  advice: Advice | null;
+  unavailable_reason: string | null;
+}

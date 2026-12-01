@@ -42,7 +42,7 @@ def _complete(system: str, prompt: str) -> str:
     """One raw completion from the configured provider. Raises LLMError on any failure."""
     s = get_settings()
     if not s.llm_api_key or not s.llm_model:
-        raise LLMError(503, "AI extraction is not set up: add LLM_API_KEY and LLM_MODEL to .env.")
+        raise LLMError(503, "AI features are not set up: add LLM_API_KEY and LLM_MODEL to .env.")
     if (s.llm_provider or "").lower() not in SUPPORTED_PROVIDERS:
         raise LLMError(503, f"LLM_PROVIDER '{s.llm_provider}' is not supported. Use one of: {', '.join(SUPPORTED_PROVIDERS)}.")
 
