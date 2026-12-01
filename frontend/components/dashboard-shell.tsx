@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertsBell } from "@/components/alerts-bell";
+import { CallbackButton } from "@/components/callback-button";
 import { useAuth } from "@/lib/auth";
 
 export interface Tab {
@@ -38,6 +39,9 @@ export function DashboardShell({ title, subtitle, tabs }: { title: string; subti
             <Link href="/help" className="font-medium text-gray-700 hover:text-gray-900">
               Help
             </Link>
+            <span className="hidden lg:inline">
+              <CallbackButton />
+            </span>
             <AlertsBell />
             <button
               onClick={async () => {

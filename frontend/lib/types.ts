@@ -68,6 +68,7 @@ export interface SignupInput {
   facility_address: string;
   location: GeoPoint;
   producer_scale?: ProducerScale;
+  phone?: string;
 }
 
 export type SourceType = "BRSR" | "SDS" | "EC_REPORT" | "KSPCB" | "COMPANY";
@@ -359,6 +360,7 @@ export interface EnquiryDetail {
   status: EnquiryStatus;
   created_at: string;
   my_side: Side;
+  my_company_phone: string | null;
   listing_id: number;
   listing_title: string;
   material_name: string;
@@ -368,7 +370,14 @@ export interface EnquiryDetail {
   delivered_to: string | null;
   buyer: PartyCompany;
   supplier: PartyCompany;
-  contacts: { buyer_emails: string[]; supplier_emails: string[] } | null;
+  /** Only after a quote is accepted. */
+  contacts: {
+    buyer_emails: string[];
+    supplier_emails: string[];
+    buyer_phone: string | null;
+    supplier_phone: string | null;
+    whatsapp_url: string;
+  } | null;
   quotes: Quote[];
   meetings: Meeting[];
   deal: Deal | null;
@@ -510,7 +519,7 @@ export interface FaqItem {
   links: { label: string; href: string }[];
 }
 
-export type TicketCategory = "account" | "listing" | "deal" | "bug" | "other";
+export type TicketCategory = "account" | "listing" | "deal" | "bug" | "other" | "callback";
 export type TicketStatus = "open" | "resolved";
 
 export interface Ticket {
@@ -523,9 +532,22 @@ export interface Ticket {
 }
 
 export interface AdminTicket extends Ticket {
-  user_email: string;
-  user_role: Role;
+  /** Null for a callback requested without logging in. */
+  user_email: string | null;
+  user_role: Role | null;
   company_name: string | null;
+  contact_name: string | null;
+  phone: string | null;
+  preferred_language: string | null;
+  preferred_time: string | null;
+}
+
+export interface CallbackInput {
+  name: string;
+  phone: string;
+  preferred_language: "en" | "kn" | "hi";
+  preferred_time: string;
+  topic: string;
 }
 
 export type GuideLanguage = "en" | "kn" | "hi";
@@ -647,6 +669,27 @@ export interface CombinedResult {
     warning: string;
   } | null;
   message: string | null;
+  shared_truck: SharedTruck | null;
+  shared_truck_unavailable: string | null;
+}
+
+export interface SharedTruck {
+  truck_capacity_tonnes: string;
+  pickup_order: number[];
+  /** [lng, lat] points */
+  route_geometry: [number, number][];
+  shared_km_per_trip: string;
+  shared_trips: number;
+  shared_km_total: string;
+  shared_duration_hours: string;
+  separate_km_per_trip: string;
+  separate_trips: number;
+  separate_km_total: string;
+  separate_km_estimated: boolean;
+  freight_shared_per_tonne: string;
+  freight_separate_per_tonne: string;
+  saving_percent: string;
+  label: string;
 }
 
 export interface GroupQuoteResult {

@@ -351,4 +351,32 @@ npm run dev                                 # http://localhost:3000
   - Open **Symbiosis map** from the header.
   - Reuse ideas appear once `data/reuse_pathways.csv` has rows and is imported.
 
+### P19 — Shared truck, callbacks, WhatsApp ✅
+- **Shared truck** (on the Combined option card). Real OSRM only:
+  - `routing.shared_trip` calls OSRM `/trip` (`source=first`, `destination=last` = the buyer's facility, `roundtrip=false`) to order the pickups.
+  - The card shows the pickup order on a map with the road line, shared-truck km against separate-trucks km (the sum of each supplier → buyer), freight ₹/t both ways at `FREIGHT_RATE_PER_TONNE_KM`, and the saving %.
+  - **Truck capacity (t)** input (default 20). When the combined load is bigger, it shows "Needs N trips" and multiplies.
+  - Each trip is costed as a full truck: rate × capacity × km. With full loads this equals the usual freight/tonne; part loads cost more per tonne, which is what sharing saves.
+  - If OSRM fails, the shared-truck card is hidden and the separate costs stay. Label: "Estimate — actual freight depends on transporter quote."
+- **Request a callback** (`POST /callbacks`, public, or logged in to link it to the account):
+  - The form asks for name, mobile (Indian numbers, stored as +91…), preferred language en/kn/hi, preferred time and topic, in English, Kannada or Hindi.
+  - It is saved as a `support_ticket` with category `callback` (migration `4b8e2d61a7f3`, which also allows tickets without a user). 5 per person (or IP address) per hour.
+  - The button is on the home page, login, the dashboard header and Help, and is shown big on the small-producer screens.
+  - `/admin/support` has a **Callback queue** tab (`?queue=callbacks`) with "Mark called". Callbacks stay out of the ticket list, and the support form can't create them.
+- **WhatsApp**:
+  - Companies can add a mobile number at signup or in the deal room (`PUT /company/contact-phone`, column `companies.contact_phone`).
+  - "Chat on WhatsApp" (a `wa.me` link with a message naming the enquiry ID) and the phone numbers appear **only after a quote is accepted**, the same rule as emails.
+  - Without the other company's number, WhatsApp asks whom to send it to.
+- `pytest` (172 tests in total) adds:
+  - the trip ordering parsed from an OSRM reply, plus the same against the real OSRM server (skipped only when it can't be reached);
+  - capacity trips maths;
+  - real OSRM failure (closed port), which hides the shared truck but keeps the separate costs;
+  - phone normalising;
+  - public and logged-in callbacks, the admin queue and "Mark called", and the callback rate limit;
+  - WhatsApp hidden before acceptance (and with a quote only sent).
+- **Try it:**
+  - On a requirement where no single supplier covers the need, the Combined option shows the **Shared truck** route. Change the truck capacity to see "Needs N trips".
+  - Press **Request a callback** on the home page, then see it under **Callback queue** as an admin.
+  - In a deal room, add your WhatsApp number. After the buyer accepts a quote, **Chat on WhatsApp** appears.
+
 > The earlier prototype (with illustrative demo data, which code.md §4/§8 forbid) is kept for reference in `legacy/`. It is not part of the product.

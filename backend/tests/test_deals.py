@@ -200,7 +200,8 @@ def test_quote_flow_reveals_contacts_only_after_acceptance(client, db, no_osrm):
 
     detail = accept_quote(client, buyer, supplier, enquiry)
     assert detail["status"] == "quote"
-    assert detail["contacts"] == {"buyer_emails": ["d4-b@example.com"], "supplier_emails": ["d4-s@example.com"]}
+    contacts = detail["contacts"]
+    assert (contacts["buyer_emails"], contacts["supplier_emails"]) == (["d4-b@example.com"], ["d4-s@example.com"])
     assert client.get(f"/enquiries/{enquiry}", headers=supplier).json()["contacts"]["buyer_emails"] == ["d4-b@example.com"]
     assert client.post(f"/enquiries/{enquiry}/quotes", json=quote_body(), headers=supplier).status_code == 409
     bodies = [m["body"] for m in client.get(f"/enquiries/{enquiry}/messages", headers=buyer).json()]

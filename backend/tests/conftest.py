@@ -100,3 +100,12 @@ def no_osrm(monkeypatch, fresh_cache):
 
     monkeypatch.setattr(routing, "_fetch_table", down)
     monkeypatch.setattr(get_settings(), "freight_rate_per_tonne_km", 2.0)
+
+
+@pytest.fixture()
+def osrm_unreachable(monkeypatch, fresh_cache):
+    """OSRM_URL pointing at a closed local port: every routing call really fails (connection refused). Freight ₹2 / t-km."""
+    from app.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "osrm_url", "http://127.0.0.1:9")
+    monkeypatch.setattr(get_settings(), "freight_rate_per_tonne_km", 2.0)

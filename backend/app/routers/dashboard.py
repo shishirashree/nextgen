@@ -4,11 +4,11 @@ from sqlalchemy.orm import Session
 from ..db import get_db
 from ..deps import require_role
 from ..models import Company, User
-from ..schemas.accounts import CompanyRead, FacilityRead
+from ..schemas.accounts import CompanyRead, ContactPhoneIn, ContactPhoneOut, FacilityRead
 from ..schemas.dashboard import BuyerOverview, SupplierOverview
 from ..services import dashboard as dashboard_service
 from ..services.errors import ServiceError
-from ..services.facilities import own_facilities
+from ..services.facilities import own_facilities, set_contact_phone
 from ..services.auth import primary_facility
 
 router = APIRouter(tags=["dashboard"])
@@ -48,5 +48,16 @@ def my_facilities(user: User = Depends(require_role("supplier", "buyer")), db: S
     """Facilities of the logged-in user's company."""
     try:
         return [FacilityRead.model_validate(f) for f in own_facilities(db, user)]
+    except ServiceError as e:
+        raise HTTPException(e.status_code, e.detail)
+
+
+@router.put("/company/contact-phone", response_model=ContactPhoneOut)
+def update_contact_phone(
+    body: ContactPhoneIn, user: User = Depends(require_role("supplier", "buyer")), db: Session = Depends(get_db)
+) -> ContactPhoneOut:
+    """Your company's mobile number for WhatsApp. The other company sees it only after a quote is accepted."""
+    try:
+        return ContactPhoneOut(contact_phone=set_contact_phone(db, user, body.contact_phone))
     except ServiceError as e:
         raise HTTPException(e.status_code, e.detail)

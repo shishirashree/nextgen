@@ -10,6 +10,7 @@ import { DealPanel } from "@/components/deal-panel";
 import { StatusBar } from "@/components/deal-status";
 import { MeetingsPanel } from "@/components/meetings-panel";
 import { QuotePanel } from "@/components/quote-panel";
+import { WhatsAppPanel } from "@/components/whatsapp-panel";
 import { ErrorMessage, Loading } from "@/components/states";
 import { api } from "@/lib/api";
 import { homeFor, useAuth } from "@/lib/auth";
@@ -102,6 +103,7 @@ function DealRoom({ enquiryId, myUserId }: { enquiryId: number; myUserId: number
             <CompanyLine role="Buyer" company={detail.buyer} emails={detail.contacts?.buyer_emails ?? null} />
             <CompanyLine role="Supplier" company={detail.supplier} emails={detail.contacts?.supplier_emails ?? null} />
             {!detail.contacts && <p className="text-xs text-gray-500">Contact details are shared with both companies once a quote is accepted.</p>}
+            <WhatsAppPanel detail={detail} onPhoneSaved={load} />
           </section>
           <QuotePanel detail={detail} onChange={setDetail} />
           <DealPanel detail={detail} onChange={setDetail} />

@@ -86,6 +86,7 @@ def signup(db: Session, data: SignupRequest) -> SignupResult:
         city=data.city.strip(),
         claimed=True,
         producer_scale=ProducerScale(data.producer_scale),
+        contact_phone=data.phone,
     )
     db.add(company)
     db.flush()

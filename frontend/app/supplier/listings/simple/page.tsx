@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
 import { NoLabReportBadge } from "@/components/badges";
+import { CallbackButton } from "@/components/callback-button";
 import { api } from "@/lib/api";
 import { DICTIONARIES, LanguagePicker, useLang } from "@/lib/i18n";
 import type { GeoPoint, SimpleMaterial, SupplierListing } from "@/lib/types";
@@ -101,6 +102,9 @@ export default function SimpleListingPage() {
       </div>
       <h1 className="mt-4 text-2xl font-semibold text-gray-900">{t.title}</h1>
       <p className="mt-1 text-gray-600">{t.subtitle}</p>
+      <div className="mt-4">
+        <CallbackButton variant="big" lang={lang} />
+      </div>
 
       {saved ? (
         <div className="mt-6 space-y-4 rounded-lg border-2 border-emerald-600 p-5" role="status">

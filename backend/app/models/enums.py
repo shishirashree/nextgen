@@ -67,6 +67,7 @@ class TicketCategory(str, enum.Enum):
     deal = "deal"
     bug = "bug"
     other = "other"
+    callback = "callback"  # "Request a callback": the team phones the person back
 
 
 class TicketStatus(str, enum.Enum):

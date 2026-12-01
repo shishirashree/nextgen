@@ -4,7 +4,7 @@ from typing import Any
 from pydantic import EmailStr, Field, field_validator
 
 from ..models.enums import ProducerScale, UserRole
-from .common import GeoPoint, ORMModel
+from .common import GeoPoint, ORMModel, Phone
 
 
 class CompanyBase(ORMModel):
@@ -59,3 +59,11 @@ class FacilityRead(FacilityBase):
     @classmethod
     def _from_db(cls, v: Any) -> GeoPoint | None:
         return GeoPoint.from_db(v)
+
+
+class ContactPhoneIn(ORMModel):
+    contact_phone: Phone | None
+
+
+class ContactPhoneOut(ORMModel):
+    contact_phone: str | None

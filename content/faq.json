@@ -113,7 +113,7 @@
       "audience": "both",
       "topic": "Deals",
       "question": "Why can't I see the other company's phone number or email?",
-      "answer": "Contact details stay hidden until a quote is accepted in the deal room. Until then, use the deal room chat, file sharing, and calls. This protects both sides and keeps the deal record in one place.",
+      "answer": "Contact details (login emails, the company phone and the \"Chat on WhatsApp\" button) stay hidden until a quote is accepted in the deal room. Until then, use the deal room chat, file sharing, and calls. This protects both sides and keeps the deal record in one place. You can add your company's WhatsApp number in the deal room.",
       "links": []
     },
     {
@@ -179,7 +179,7 @@
       "audience": "buyer",
       "topic": "Matching",
       "question": "What is the Combined option on the Matches page?",
-      "answer": "When no single active supplier covers your tonnes per month, SymbioMatch picks up to 3 suppliers who allow combining and together cover it. Each supplier delivers separately. The card shows each supplier's share and a delivered cost per tonne weighted by tonnes. Quality may vary between suppliers, so test each material. \"Request quotes from all\" opens one deal room per supplier.",
+      "answer": "When no single active supplier covers your tonnes per month, SymbioMatch picks up to 3 suppliers who allow combining and together cover it. Each supplier delivers separately. The card shows each supplier's share and a delivered cost per tonne weighted by tonnes. Quality may vary between suppliers, so test each material. \"Request quotes from all\" opens one deal room per supplier. It also estimates one shared truck collecting from every supplier: the pickup order, road km and freight per tonne against separate trucks, for the truck capacity you enter. This is an estimate; the actual freight depends on the transporter's quote.",
       "links": [
         {
           "label": "My matches",
@@ -236,6 +236,19 @@
         {
           "label": "Symbiosis map",
           "href": "/map"
+        }
+      ]
+    },
+    {
+      "id": "callback",
+      "audience": "both",
+      "topic": "Support",
+      "question": "Can someone call me?",
+      "answer": "Yes. Press \"Request a callback\" (in the header, on the Help page, or on the small-producer screens), enter your name, mobile number, the language for the call (English, Kannada or Hindi), the best time and the topic. The SymbioMatch team sees it in its callback queue. Your number is used only to call you back.",
+      "links": [
+        {
+          "label": "Help and support",
+          "href": "/help#contact"
         }
       ]
     }

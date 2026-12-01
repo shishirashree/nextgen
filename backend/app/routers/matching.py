@@ -8,7 +8,7 @@ from ..deps import require_role
 from ..models import User
 from ..schemas.advisor import AdviceOut
 from ..schemas.matching import CombinedOut, EnquiryOut, GroupQuoteIn, GroupQuoteOut, MatchesOut, NearbyBuyersOut, QuoteRequestIn, SortBy
-from ..services import advisor, deals, matching
+from ..services import advisor, cost, deals, matching
 from ..services.errors import ServiceError
 
 router = APIRouter(tags=["matching"])
@@ -43,10 +43,16 @@ def requirement_advice(requirement_id: int, user: User = Depends(buyer), db: Ses
 
 
 @router.get("/requirements/{requirement_id}/combined", response_model=CombinedOut)
-def combined_option(requirement_id: int, user: User = Depends(buyer), db: Session = Depends(get_db)) -> CombinedOut:
-    """When no single supplier covers your tonnes/month: up to 3 that together do. Each delivers separately."""
+def combined_option(
+    requirement_id: int,
+    truck_capacity: Decimal = Query(default=cost.DEFAULT_TRUCK_CAPACITY, gt=0, le=100, description="Truck capacity in tonnes for the shared-truck estimate"),
+    user: User = Depends(buyer),
+    db: Session = Depends(get_db),
+) -> CombinedOut:
+    """When no single supplier covers your tonnes/month: up to 3 that together do. Each delivers separately, and a
+    shared-truck estimate (pickup order from OSRM /trip) is added when road routing is available."""
     try:
-        return matching.combine_suppliers(db, user, requirement_id)
+        return matching.combine_suppliers(db, user, requirement_id, truck_capacity)
     except ServiceError as e:
         raise HTTPException(e.status_code, e.detail)
 

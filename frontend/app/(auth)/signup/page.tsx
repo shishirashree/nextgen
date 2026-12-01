@@ -33,7 +33,7 @@ function SignupForm() {
   const [role, setRole] = useState<SignupChoice | null>(
     initialRole === "supplier" || initialRole === "buyer" || initialRole === "small" ? initialRole : null,
   );
-  const [form, setForm] = useState({ email: "", password: "", company_name: "", industry: "", city: "", facility_address: "" });
+  const [form, setForm] = useState({ email: "", password: "", company_name: "", industry: "", city: "", facility_address: "", phone: "" });
   const [location, setLocation] = useState<GeoPoint | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,6 +58,7 @@ function SignupForm() {
       const me = await signup({
         ...form,
         industry: form.industry || undefined,
+        phone: form.phone.trim() || undefined,
         role: small ? "supplier" : role,
         producer_scale: small ? "micro_rural" : "enterprise",
         location,
@@ -114,6 +115,13 @@ function SignupForm() {
             Industry <span className="font-normal text-gray-500">(optional)</span>
           </span>
           <input value={form.industry} onChange={set("industry")} placeholder="e.g. Foundry, Cement, Brick making" className={input} />
+        </label>
+        <label className="block text-sm">
+          <span className="font-medium text-gray-800">
+            Mobile number <span className="font-normal text-gray-500">(optional)</span>
+          </span>
+          <input type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={set("phone")} placeholder="98450 12345" className={input} />
+          <span className="text-xs text-gray-500">For WhatsApp. Shared with the other company only after a quote is accepted.</span>
         </label>
         <label className="block text-sm">
           <span className="font-medium text-gray-800">City</span>

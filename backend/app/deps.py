@@ -32,3 +32,15 @@ def require_role(*roles: str) -> Callable[..., User]:
         return user
 
     return guard
+
+
+def get_optional_user(
+    db: Session = Depends(get_db),
+    authorization: str | None = Header(default=None),
+    sm_access: str | None = Cookie(default=None),
+) -> User | None:
+    """The logged-in user, or None for a visitor (an invalid or expired session also counts as a visitor)."""
+    try:
+        return user_from_token(db, bearer_token(authorization, sm_access))
+    except AuthError:
+        return None

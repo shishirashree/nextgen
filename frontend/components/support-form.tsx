@@ -10,7 +10,11 @@ export const CATEGORY_LABELS: Record<TicketCategory, string> = {
   deal: "Deal",
   bug: "Something is broken",
   other: "Other",
+  callback: "Callback request",
 };
+
+/** Categories a user can pick on the support form. Callbacks have their own "Request a callback" form. */
+const FORM_CATEGORIES: Exclude<TicketCategory, "callback">[] = ["account", "listing", "deal", "bug", "other"];
 
 /** "Contact support": creates a ticket the user can follow on the Help page. */
 export function SupportForm({ onCreated }: { onCreated: (t: Ticket) => void }) {
@@ -44,9 +48,9 @@ export function SupportForm({ onCreated }: { onCreated: (t: Ticket) => void }) {
       <label className="block text-sm font-medium text-gray-700">
         Category
         <select value={category} onChange={(e) => setCategory(e.target.value as TicketCategory)} className={input}>
-          {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
+          {FORM_CATEGORIES.map((value) => (
             <option key={value} value={value}>
-              {label}
+              {CATEGORY_LABELS[value]}
             </option>
           ))}
         </select>

@@ -1,11 +1,13 @@
 """Delivered cost per tonne, and the optional savings figures. The freight rate is a config value shown in the UI as
 an "Assumption". Savings are only worked out from a figure the user typed in themselves; we never guess one."""
+import math
 from decimal import Decimal
 
 from ..config import get_settings
 from ..schemas.matching import Cost, DisposalAvoided, Saving
 
 RUPEES = Decimal("0.01")
+DEFAULT_TRUCK_CAPACITY = Decimal(20)  # tonnes; the buyer can change it on the page
 
 
 def freight_rate() -> Decimal:
@@ -58,3 +60,27 @@ def match_cost(
         monthly_cost=monthly_cost(delivered, tonnes_per_month),
         saving=raw_material_saving(current_price, delivered, tonnes_per_month),
     )
+
+
+# --- Shared truck (P19) ---------------------------------------------------------
+# A truck trip is charged as a full load: rate (₹/t-km) × capacity (t) × km. With full loads this is the same as the
+# per-tonne freight above; part loads cost more per tonne, which is what sharing one truck saves.
+
+
+def trips_needed(tonnes: Decimal, capacity: Decimal) -> int:
+    """Truck trips to move `tonnes` (at least 1)."""
+    return max(1, math.ceil(tonnes / capacity))
+
+
+def truck_freight_per_tonne(loads: list[tuple[Decimal, Decimal]], rate: Decimal, capacity: Decimal) -> Decimal:
+    """Freight ₹/t for (tonnes, km per trip) loads, each moved in its own full-truck trips."""
+    total_tonnes = sum((t for t, _ in loads), Decimal(0))
+    cost = sum((trips_needed(t, capacity) * km * rate * capacity for t, km in loads), Decimal(0))
+    return (cost / total_tonnes).quantize(RUPEES)
+
+
+def saving_percent(separate: Decimal, shared: Decimal) -> Decimal:
+    """How much cheaper the shared truck is, in %. Negative = it costs more."""
+    if separate <= 0:
+        return Decimal(0)
+    return ((separate - shared) / separate * 100).quantize(Decimal("0.1"))

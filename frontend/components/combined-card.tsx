@@ -1,14 +1,144 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { HazardBadge, NoLabReportBadge } from "@/components/badges";
 import { api } from "@/lib/api";
 import { rupees, rupeesPerTonne, tonnesPerMonth } from "@/lib/format";
-import type { CombinedResult, GroupQuoteResult } from "@/lib/types";
+import type { CombinedPart, CombinedResult, GroupQuoteResult, SharedTruck } from "@/lib/types";
+import { useApi } from "@/lib/use-api";
+
+const RouteMap = dynamic(() => import("@/components/route-map").then((m) => m.RouteMap), {
+  ssr: false,
+  loading: () => <div className="h-72 rounded-lg border border-gray-200 bg-gray-50" />,
+});
+
+const DEFAULT_CAPACITY = "20";
+
+function km(v: string): string {
+  return `${Number(v).toLocaleString("en-IN", { maximumFractionDigits: 1 })} km`;
+}
+
+function SharedTruckCard({ truck, parts, buyer }: { truck: SharedTruck; parts: CombinedPart[]; buyer: CombinedResult["buyer_location"] }) {
+  const ordered = useMemo(() => {
+    const byId = new Map(parts.map((p) => [p.listing_id, p]));
+    return truck.pickup_order.map((id) => byId.get(id)).filter((p): p is CombinedPart => p !== undefined);
+  }, [truck, parts]);
+  const stops = useMemo(() => ordered.map((p) => ({ location: p.location, label: p.company_name })), [ordered]);
+  const saving = Number(truck.saving_percent);
+  return (
+    <div className="mt-4 rounded-lg border border-gray-200 p-4">
+      <h3 className="font-semibold text-gray-900">Shared truck</h3>
+      <p className="text-sm text-gray-600">One truck collects from every supplier in this order, then drives to your facility.</p>
+      <ol className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-800">
+        {ordered.map((p, i) => (
+          <li key={p.listing_id}>
+            <span className="mr-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-xs font-semibold text-white">{i + 1}</span>
+            {p.company_name}
+          </li>
+        ))}
+        <li>→ Your facility</li>
+      </ol>
+      <div className="mt-3 grid gap-4 lg:grid-cols-2">
+        <RouteMap line={truck.route_geometry} stops={stops} buyer={buyer} />
+        <div className="text-sm">
+          {truck.shared_trips > 1 && (
+            <p className="mb-2 rounded bg-amber-50 px-3 py-2 font-medium text-amber-800">
+              Needs {truck.shared_trips} trips a month: {tonnesPerMonth(String(parts.reduce((a, p) => a + Number(p.tonnes_allocated), 0)))} on a{" "}
+              {Number(truck.truck_capacity_tonnes)} t truck.
+            </p>
+          )}
+          <table className="w-full text-left">
+            <thead className="text-gray-500">
+              <tr>
+                <th className="py-1 pr-3 font-medium" />
+                <th className="py-1 pr-3 font-medium">Shared truck</th>
+                <th className="py-1 font-medium">Separate trucks</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              <tr>
+                <td className="py-1.5 pr-3 text-gray-500">Road distance per round</td>
+                <td className="py-1.5 pr-3">{km(truck.shared_km_per_trip)}</td>
+                <td className="py-1.5">{km(truck.separate_km_per_trip)}</td>
+              </tr>
+              <tr>
+                <td className="py-1.5 pr-3 text-gray-500">Trips a month</td>
+                <td className="py-1.5 pr-3">{truck.shared_trips}</td>
+                <td className="py-1.5">{truck.separate_trips}</td>
+              </tr>
+              <tr>
+                <td className="py-1.5 pr-3 text-gray-500">Total km a month</td>
+                <td className="py-1.5 pr-3">{km(truck.shared_km_total)}</td>
+                <td className="py-1.5">{km(truck.separate_km_total)}</td>
+              </tr>
+              <tr>
+                <td className="py-1.5 pr-3 text-gray-500">Freight / tonne</td>
+                <td className="py-1.5 pr-3 font-semibold text-gray-900">{rupees(truck.freight_shared_per_tonne)}</td>
+                <td className="py-1.5 font-semibold text-gray-900">{rupees(truck.freight_separate_per_tonne)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p className={`mt-3 text-base font-semibold ${saving > 0 ? "text-emerald-800" : "text-gray-700"}`}>
+            {saving > 0 ? `Shared truck saves about ${truck.saving_percent}% on freight` : "No freight saving from sharing a truck here"}
+          </p>
+          <p className="mt-2 text-xs text-gray-500">
+            {truck.label} Each trip is costed as a full {Number(truck.truck_capacity_tonnes)} t load at the assumed freight rate. Pickup order and road
+            distance from OpenStreetMap routing.
+            {truck.separate_km_estimated && " Some separate-truck distances are estimates (straight line × 1.3)."}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /** "Combined option": shown above the matches when no single supplier covers the buyer's tonnes/month. */
-export function CombinedCard({ result, onRequested }: { result: CombinedResult; onRequested: (listingId: number, enquiryId: number) => void }) {
+export function CombinedOption({ requirementId, onRequested }: { requirementId: number; onRequested: (listingId: number, enquiryId: number) => void }) {
+  const [capacity, setCapacity] = useState(DEFAULT_CAPACITY);
+  const [draft, setDraft] = useState(DEFAULT_CAPACITY);
+  const { data } = useApi<CombinedResult>(`/requirements/${requirementId}/combined?truck_capacity=${encodeURIComponent(capacity)}`);
+  if (!data) return null;
+  const apply = () => {
+    if (Number(draft) > 0 && Number(draft) <= 100) setCapacity(draft.trim());
+  };
+  return (
+    <CombinedCard result={data} onRequested={onRequested}>
+      <div className="mt-4 flex flex-wrap items-end gap-2 text-sm">
+        <label className="block">
+          <span className="text-gray-700">Truck capacity (t)</span>
+          <input
+            type="number"
+            min={1}
+            max={100}
+            step="any"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={apply}
+            onKeyDown={(e) => e.key === "Enter" && apply()}
+            className="mt-0.5 block w-28 rounded-md border border-gray-300 px-2 py-1"
+          />
+        </label>
+        <button type="button" onClick={apply} className="rounded-md border border-gray-300 px-3 py-1 font-medium text-gray-700 hover:bg-gray-50">
+          Update
+        </button>
+      </div>
+      {data.shared_truck && data.combined && <SharedTruckCard truck={data.shared_truck} parts={data.combined.parts} buyer={data.buyer_location} />}
+      {data.shared_truck_unavailable && <p className="mt-3 text-sm text-gray-600">{data.shared_truck_unavailable}</p>}
+    </CombinedCard>
+  );
+}
+
+function CombinedCard({
+  result,
+  onRequested,
+  children,
+}: {
+  result: CombinedResult;
+  onRequested: (listingId: number, enquiryId: number) => void;
+  children?: React.ReactNode;
+}) {
   const [enquiries, setEnquiries] = useState<Map<number, number>>(new Map()); // listing → enquiry
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -127,6 +257,7 @@ export function CombinedCard({ result, onRequested }: { result: CombinedResult; 
           {error}
         </p>
       )}
+      {children}
     </section>
   );
 }

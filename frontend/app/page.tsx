@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CallbackButton } from "@/components/callback-button";
 import { homeFor, useAuth } from "@/lib/auth";
 
 export default function Home() {
@@ -28,6 +29,10 @@ export default function Home() {
               <span className="text-lg font-semibold text-gray-900">I am a Buyer</span>
               <span className="mt-1 block text-sm text-gray-600">I want to use a by-product as raw material.</span>
             </Link>
+            <Link href="/signup?role=small" className="rounded-lg border border-gray-200 p-6 hover:border-emerald-600 sm:col-span-2">
+              <span className="text-lg font-semibold text-gray-900">Small producer / farmer group</span>
+              <span className="mt-1 block text-sm text-gray-600">Crop residue such as rice husk or coconut husk. Simple form in English, ಕನ್ನಡ or हिन्दी.</span>
+            </Link>
           </div>
           <p className="mt-6 text-sm text-gray-600">
             Already registered?{" "}
@@ -43,6 +48,9 @@ export default function Home() {
           Browse public company profiles
         </Link>
       </p>
+      <div className="mt-6 text-sm text-gray-600">
+        Prefer to talk to someone? <CallbackButton />
+      </div>
       <p className="mt-16 text-xs text-gray-500">Matches are suggestions only. Companies must verify technical suitability.</p>
     </main>
   );

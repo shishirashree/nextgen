@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CallbackButton } from "@/components/callback-button";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { homeFor, useAuth } from "@/lib/auth";
@@ -48,6 +49,9 @@ function LoginForm() {
         <Link href="/signup" className="font-medium text-emerald-700 underline">
           Sign up
         </Link>
+      </p>
+      <p className="text-sm text-gray-600">
+        Need help getting started? <CallbackButton />
       </p>
     </form>
   );

@@ -1,8 +1,10 @@
-from typing import Any
+import re
+from typing import Annotated, Any
 
 from geoalchemy2 import WKBElement
 from geoalchemy2.shape import from_shape, to_shape
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic_core import PydanticCustomError
 from shapely.geometry import Point
 
 
@@ -27,3 +29,18 @@ class GeoPoint(BaseModel):
             p = to_shape(value)
             return cls(lat=p.y, lng=p.x)
         return cls.model_validate(value)
+
+
+_INDIAN_MOBILE = re.compile(r"^(?:\+?91|0)?([6-9]\d{9})$")
+
+
+def normalise_phone(raw: str) -> str:
+    """An Indian mobile number as +91XXXXXXXXXX. Spaces, dashes and brackets are ignored."""
+    digits = re.sub(r"[\s\-()]", "", raw)
+    m = _INDIAN_MOBILE.match(digits)
+    if m is None:
+        raise PydanticCustomError("phone", "Enter a 10-digit Indian mobile number, for example 98450 12345.")
+    return f"+91{m.group(1)}"
+
+
+Phone = Annotated[str, AfterValidator(normalise_phone)]

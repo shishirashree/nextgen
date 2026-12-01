@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { CallbackButton } from "@/components/callback-button";
 import { Empty, ErrorMessage, Loading } from "@/components/states";
 import { CATEGORY_LABELS, SupportForm, TicketStatusBadge } from "@/components/support-form";
 import { homeFor, useAuth } from "@/lib/auth";
@@ -91,7 +92,9 @@ function Support() {
       <h2 id="contact-title" className="text-lg font-semibold text-gray-900">
         Contact support
       </h2>
-      <p className="mt-1 text-sm text-gray-600">Can&apos;t find the answer? Send us a ticket and follow its status here.</p>
+      <p className="mt-1 text-sm text-gray-600">
+        Can&apos;t find the answer? Send us a ticket and follow its status here, or <CallbackButton /> to talk on the phone.
+      </p>
       <div className="mt-4 rounded-lg border border-gray-200 p-4">
         <SupportForm onCreated={(t) => setTickets([t, ...tickets])} />
       </div>

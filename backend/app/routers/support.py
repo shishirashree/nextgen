@@ -1,10 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from ..db import get_db
-from ..deps import require_role
+from ..deps import get_optional_user, require_role
 from ..models import TicketStatus, User
-from ..schemas.support import AdminTicketOut, FaqItem, TicketIn, TicketOut
+from ..schemas.support import AdminQueue, AdminTicketOut, CallbackIn, CallbackOut, FaqItem, TicketIn, TicketOut
 from ..services import support
 from ..services.errors import ServiceError
 
@@ -30,9 +30,23 @@ def my_tickets(user: User = Depends(member), db: Session = Depends(get_db)) -> l
     return [TicketOut.model_validate(t) for t in support.my_tickets(db, user)]
 
 
+@router.post("/callbacks", response_model=CallbackOut, status_code=201)
+def request_callback(
+    data: CallbackIn, request: Request, user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)
+) -> CallbackOut:
+    """"Request a callback", logged in or not. At most 5 an hour per person."""
+    try:
+        return CallbackOut.model_validate(support.create_callback(db, user, data, request.client.host if request.client else "unknown"))
+    except ServiceError as e:
+        raise HTTPException(e.status_code, e.detail)
+
+
 @router.get("/admin/support/tickets", response_model=list[AdminTicketOut])
-def all_tickets(status: TicketStatus | None = None, _: User = Depends(admin), db: Session = Depends(get_db)) -> list[AdminTicketOut]:
-    return support.all_tickets(db, status)
+def all_tickets(
+    status: TicketStatus | None = None, queue: AdminQueue = "tickets", _: User = Depends(admin), db: Session = Depends(get_db)
+) -> list[AdminTicketOut]:
+    """`queue=callbacks` lists callback requests; the default lists support tickets."""
+    return support.all_tickets(db, status, queue)
 
 
 @router.post("/admin/support/tickets/{ticket_id}/resolve", response_model=TicketOut)

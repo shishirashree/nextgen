@@ -10,13 +10,35 @@ import { dateTime } from "@/lib/format";
 import type { AdminTicket, TicketStatus } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
-const FILTERS: { id: TicketStatus | "all"; label: string }[] = [
-  { id: "open", label: "Open" },
-  { id: "resolved", label: "Resolved" },
-  { id: "all", label: "All" },
+type Queue = "tickets" | "callbacks";
+
+const QUEUES: { id: Queue; title: string; text: string; filters: { id: TicketStatus | "all"; label: string }[] }[] = [
+  {
+    id: "tickets",
+    title: "Support tickets",
+    text: "Tickets raised by suppliers and buyers from the Help page. Resolve them once handled.",
+    filters: [
+      { id: "open", label: "Open" },
+      { id: "resolved", label: "Resolved" },
+      { id: "all", label: "All" },
+    ],
+  },
+  {
+    id: "callbacks",
+    title: "Callback queue",
+    text: "People who asked to be phoned, logged in or not. Call them in their preferred language, then mark them called.",
+    filters: [
+      { id: "open", label: "To call" },
+      { id: "resolved", label: "Called" },
+      { id: "all", label: "All" },
+    ],
+  },
 ];
 
+const LANGUAGE_NAMES: Record<string, string> = { en: "English", kn: "Kannada", hi: "Hindi" };
+
 function TicketRow({ ticket, onResolved }: { ticket: AdminTicket; onResolved: () => void }) {
+  const callback = ticket.category === "callback";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,9 +61,17 @@ function TicketRow({ ticket, onResolved }: { ticket: AdminTicket; onResolved: ()
           <p className="font-medium text-gray-900">
             #{ticket.id} {ticket.subject}
           </p>
+          {callback ? (
+            <p className="text-gray-700">
+              <a href={`tel:${ticket.phone}`} className="font-medium text-emerald-700 underline">
+                {ticket.phone}
+              </a>{" "}
+              · {ticket.contact_name} · {LANGUAGE_NAMES[ticket.preferred_language ?? ""] ?? ticket.preferred_language} · {ticket.preferred_time}
+            </p>
+          ) : null}
           <p className="text-gray-500">
-            {CATEGORY_LABELS[ticket.category]} · {ticket.user_email} ({ticket.user_role}) · {ticket.company_name ?? "No company"} ·{" "}
-            {dateTime(ticket.created_at)}
+            {CATEGORY_LABELS[ticket.category]} · {ticket.user_email ? `${ticket.user_email} (${ticket.user_role})` : "Not logged in"} ·{" "}
+            {ticket.company_name ?? "No company"} · {dateTime(ticket.created_at)}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -52,12 +82,12 @@ function TicketRow({ ticket, onResolved }: { ticket: AdminTicket; onResolved: ()
               disabled={busy}
               className="rounded-md bg-emerald-600 px-3 py-1.5 font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
             >
-              {busy ? "Resolving…" : "Mark resolved"}
+              {busy ? "Saving…" : callback ? "Mark called" : "Mark resolved"}
             </button>
           )}
         </div>
       </div>
-      <p className="mt-2 whitespace-pre-wrap text-gray-700">{ticket.message}</p>
+      {ticket.message && <p className="mt-2 whitespace-pre-wrap text-gray-700">{ticket.message}</p>}
       {error && (
         <p className="mt-2 text-red-700" role="alert">
           {error}
@@ -70,8 +100,10 @@ function TicketRow({ ticket, onResolved }: { ticket: AdminTicket; onResolved: ()
 export default function AdminSupportPage() {
   const { me, logout } = useAuth();
   const router = useRouter();
+  const [queue, setQueue] = useState<Queue>("tickets");
   const [filter, setFilter] = useState<TicketStatus | "all">("open");
-  const { data, error, loading, reload } = useApi<AdminTicket[]>(`/admin/support/tickets${filter === "all" ? "" : `?status=${filter}`}`);
+  const { data, error, loading, reload } = useApi<AdminTicket[]>(`/admin/support/tickets?queue=${queue}${filter === "all" ? "" : `&status=${filter}`}`);
+  const current = QUEUES.find((q) => q.id === queue)!;
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
@@ -92,14 +124,29 @@ export default function AdminSupportPage() {
           </button>
         </div>
       </div>
-      <h1 className="mt-6 text-2xl font-semibold text-gray-900">Support tickets</h1>
-      <p className="mt-1 text-sm text-gray-600">Tickets raised by suppliers and buyers from the Help page. Resolve them once handled.</p>
-      <div className="mt-4 flex gap-2" role="tablist">
-        {FILTERS.map((f) => (
+      <nav className="mt-6 flex gap-1 border-b border-gray-200" role="tablist">
+        {QUEUES.map((q) => (
+          <button
+            key={q.id}
+            role="tab"
+            aria-selected={queue === q.id}
+            onClick={() => {
+              setQueue(q.id);
+              setFilter("open");
+            }}
+            className={`border-b-2 px-4 py-2 text-sm font-medium ${queue === q.id ? "border-emerald-600 text-emerald-700" : "border-transparent text-gray-600 hover:text-gray-900"}`}
+          >
+            {q.title}
+          </button>
+        ))}
+      </nav>
+      <h1 className="mt-6 text-2xl font-semibold text-gray-900">{current.title}</h1>
+      <p className="mt-1 text-sm text-gray-600">{current.text}</p>
+      <div className="mt-4 flex gap-2" role="group" aria-label="Filter by status">
+        {current.filters.map((f) => (
           <button
             key={f.id}
-            role="tab"
-            aria-selected={filter === f.id}
+            aria-pressed={filter === f.id}
             onClick={() => setFilter(f.id)}
             className={`rounded-md px-3 py-1.5 text-sm font-medium ${filter === f.id ? "bg-emerald-600 text-white" : "border border-gray-300 text-gray-700 hover:bg-gray-50"}`}
           >
@@ -108,9 +155,9 @@ export default function AdminSupportPage() {
         ))}
       </div>
       <div className="mt-4">
-        {loading && <Loading label="Loading tickets…" />}
+        {loading && <Loading label="Loading…" />}
         {error && <ErrorMessage message={error} onRetry={reload} />}
-        {data && data.length === 0 && <Empty title={filter === "open" ? "No open tickets" : "No tickets"} />}
+        {data && data.length === 0 && <Empty title={queue === "callbacks" ? "No callbacks here" : filter === "open" ? "No open tickets" : "No tickets"} />}
         {data && data.length > 0 && (
           <ul className="space-y-3">
             {data.map((t) => (

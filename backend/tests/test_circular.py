@@ -195,7 +195,7 @@ def test_weighted_delivered_cost():
     assert weighted_delivered([match(1, 90, "200", None), parts[1]], [Decimal(200), Decimal(300)]) is None
 
 
-def test_combined_endpoint_and_group_quotes(client, db, no_osrm):
+def test_combined_endpoint_and_group_quotes(client, db, osrm_unreachable):
     buyer = signup(client, "buyer", "cb-b@example.com")
     rid = client.post("/requirements", json=need(facility_id(client, buyer), quantity_tonnes_per_month="500"), headers=buyer).json()["id"]
     listing_ids = []

@@ -19,10 +19,14 @@ class PartyCompany(BaseModel):
 
 
 class Contacts(BaseModel):
-    """Login emails of each company. Only sent once a quote is accepted (code.md §5)."""
+    """Login emails and phone of each company. Only sent once a quote is accepted (code.md §5)."""
 
     buyer_emails: list[str]
     supplier_emails: list[str]
+    buyer_phone: str | None
+    supplier_phone: str | None
+    # wa.me link to the other company, with a message naming the enquiry. Without their phone, WhatsApp asks whom to send it to.
+    whatsapp_url: str
 
 
 class MessageOut(BaseModel):
@@ -116,6 +120,7 @@ class EnquiryDetail(BaseModel):
     status: EnquiryStatus
     created_at: datetime
     my_side: Side
+    my_company_phone: str | None  # your own company's contact phone, so you can add or change it
     listing_id: int
     listing_title: str
     material_name: str

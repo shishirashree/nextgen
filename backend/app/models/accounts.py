@@ -21,6 +21,8 @@ class Company(Base):
     # Claim rules for public (unclaimed) profiles, set by an admin.
     email_domain: Mapped[str | None] = mapped_column(String(255))
     claim_approved_email: Mapped[str | None] = mapped_column(String(255))
+    # Shared with the other company only after a quote is accepted, like the login emails (code.md §5).
+    contact_phone: Mapped[str | None] = mapped_column(String(20))
     producer_scale: Mapped[ProducerScale] = mapped_column(
         Enum(ProducerScale, name="producer_scale"), default=ProducerScale.enterprise, server_default=ProducerScale.enterprise.value
     )

@@ -8,6 +8,7 @@ import { DealList, EnquiryList } from "@/components/deal-lists";
 import { FacilityCard } from "@/components/facility-card";
 import { ListingCard } from "@/components/listing-card";
 import { NearbyBuyers } from "@/components/nearby-buyers";
+import { CallbackButton } from "@/components/callback-button";
 import { Empty, ErrorMessage, Loading } from "@/components/states";
 import { useApi } from "@/lib/use-api";
 import type { SupplierListing, SupplierOverview } from "@/lib/types";
@@ -70,6 +71,9 @@ function SupplierDashboard() {
                     <Link href="/supplier/listings/new" className="text-sm text-emerald-700 underline">
                       Full form (with lab report)
                     </Link>
+                    <div className="mt-2 w-full">
+                      <CallbackButton variant="big" />
+                    </div>
                   </div>
                 ) : (
                   <Link href="/supplier/listings/new" className="rounded-md bg-emerald-600 px-5 py-2.5 font-medium text-white hover:bg-emerald-700">

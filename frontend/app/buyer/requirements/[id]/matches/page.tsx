@@ -5,14 +5,14 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AdvisorCard } from "@/components/advisor-card";
-import { CombinedCard } from "@/components/combined-card";
+import { CombinedOption } from "@/components/combined-card";
 import { CompareTable } from "@/components/compare-table";
 import { MatchCard } from "@/components/match-card";
 import { RequirementFacts, RequirementStatusBadge, requirementTitle } from "@/components/requirement-card";
 import { FigureInput, SavingsCard } from "@/components/savings";
 import { Empty, ErrorMessage, Loading } from "@/components/states";
 import { rupees, tonnesPerMonth } from "@/lib/format";
-import type { AdviceResult, BuyerRequirement, CombinedResult, Match, MatchesResult, MatchSort } from "@/lib/types";
+import type { AdviceResult, BuyerRequirement, Match, MatchesResult, MatchSort } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 const PinMap = dynamic(() => import("@/components/pin-map").then((m) => m.PinMap), {
@@ -34,7 +34,6 @@ export default function RequirementMatchesPage() {
   const result = useApi<MatchesResult>(`/requirements/${id}/matches?sort=${sort}${currentPrice === null ? "" : `&current_price=${currentPrice}`}`);
 
   const advice = useApi<AdviceResult>(`/requirements/${id}/advice`);
-  const combined = useApi<CombinedResult>(`/requirements/${id}/combined`);
   const [requested, setRequested] = useState<Map<number, number>>(new Map()); // listing → enquiry
   const [chosen, setChosen] = useState<number[] | null>(null); // null = the top 3 by default
   const [activeId, setActiveId] = useState<number | null>(null);
@@ -122,7 +121,7 @@ export default function RequirementMatchesPage() {
 
           {result.loading && !result.data && <Loading label="Finding matches and road distances…" />}
 
-          {matches.length > 0 && combined.data && <CombinedCard result={combined.data} onRequested={onRequested} />}
+          {matches.length > 0 && <CombinedOption requirementId={r.id} onRequested={onRequested} />}
 
           {/* The advisor is optional: while it loads a quiet line shows; if it is unavailable the box is hidden. */}
           {matches.length > 0 && advice.loading && !advice.data && (

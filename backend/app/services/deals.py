@@ -1,6 +1,7 @@
 """Deal flow between a buyer and a supplier: enquiry → quote → sample test → terms agreed → delivered, then ratings."""
 import uuid
 from datetime import UTC, date, datetime
+from urllib.parse import quote as url_quote
 from decimal import ROUND_HALF_UP, Decimal
 
 from sqlalchemy import func, select
@@ -265,6 +266,27 @@ def _emails(db: Session, company_id: int) -> list[str]:
     return list(db.scalars(select(User.email).where(User.company_id == company_id).order_by(User.id)))
 
 
+def whatsapp_url(phone: str | None, text: str) -> str:
+    """A wa.me link with a prefilled message. Without a phone number WhatsApp lets the user pick the contact."""
+    base = f"https://wa.me/{phone.lstrip('+')}" if phone else "https://wa.me/"
+    return f"{base}?text={url_quote(text)}"
+
+
+def contacts(db: Session, enquiry: Enquiry, side: Side) -> Contacts | None:
+    """Emails, phones and the WhatsApp link: only once a quote is accepted, like every other contact detail."""
+    if _accepted_quote(db, enquiry.id) is None:
+        return None
+    mine, theirs = (enquiry.buyer_company, enquiry.supplier_company) if side == "buyer" else (enquiry.supplier_company, enquiry.buyer_company)
+    text = f"Hello from {mine.name} on SymbioMatch about enquiry #{enquiry.id} ({enquiry.listing.material.name})."
+    return Contacts(
+        buyer_emails=_emails(db, enquiry.buyer_company_id),
+        supplier_emails=_emails(db, enquiry.supplier_company_id),
+        buyer_phone=enquiry.buyer_company.contact_phone,
+        supplier_phone=enquiry.supplier_company.contact_phone,
+        whatsapp_url=whatsapp_url(theirs.contact_phone, text),
+    )
+
+
 def _deal_out(deal: Deal) -> DealOut:
     s = deal.summary
     return DealOut(
@@ -296,9 +318,6 @@ def _deal(db: Session, enquiry_id: int) -> Deal | None:
 
 def enquiry_detail(db: Session, user: User, enquiry_id: int) -> EnquiryDetail:
     enquiry, side = get_party(db, user, enquiry_id)
-    contacts = None
-    if _accepted_quote(db, enquiry.id) is not None:
-        contacts = Contacts(buyer_emails=_emails(db, enquiry.buyer_company_id), supplier_emails=_emails(db, enquiry.supplier_company_id))
     quotes = db.scalars(select(Quote).where(Quote.enquiry_id == enquiry.id).order_by(Quote.id))
     meetings = db.scalars(select(Meeting).where(Meeting.enquiry_id == enquiry.id).order_by(Meeting.scheduled_at))
     deal = _deal(db, enquiry.id)
@@ -309,6 +328,7 @@ def enquiry_detail(db: Session, user: User, enquiry_id: int) -> EnquiryDetail:
         status=enquiry.status,
         created_at=enquiry.created_at,
         my_side=side,
+        my_company_phone=(enquiry.buyer_company if side == "buyer" else enquiry.supplier_company).contact_phone,
         listing_id=enquiry.listing_id,
         listing_title=enquiry.listing.title,
         material_name=enquiry.listing.material.name,
@@ -318,7 +338,7 @@ def enquiry_detail(db: Session, user: User, enquiry_id: int) -> EnquiryDetail:
         delivered_to=requirement.facility.name if requirement else None,
         buyer=_company(enquiry.buyer_company),
         supplier=_company(enquiry.supplier_company),
-        contacts=contacts,
+        contacts=contacts(db, enquiry, side),
         quotes=[QuoteOut.model_validate(q, from_attributes=True) for q in quotes],
         meetings=[
             MeetingOut(id=m.id, scheduled_at=m.scheduled_at, duration_minutes=m.duration_minutes, room_name=m.room_name, url=meeting_url(m.room_name))

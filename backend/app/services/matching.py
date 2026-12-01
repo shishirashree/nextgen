@@ -42,6 +42,7 @@ from ..schemas.matching import (
     NearbyFacility,
     Reason,
     ScoreBreakdown,
+    SharedTruck,
     SortBy,
     SpecFit,
 )
@@ -379,27 +380,70 @@ def best_combination(need: Decimal, matches: list[Match]) -> list[Match] | None:
     return None
 
 
-def combine_suppliers(db: Session, user: User, requirement_id: int) -> CombinedOut:
+ROUTING_DOWN = "Road routing is unavailable right now, so the shared-truck estimate is hidden. Separate delivery costs are still shown."
+
+
+def shared_truck(option: CombinedOption, buyer: GeoPoint, rate: Decimal, capacity: Decimal) -> SharedTruck | None:
+    """One truck collecting every part in the order OSRM /trip finds, against each supplier sending its own trucks.
+    None when OSRM is unavailable (no straight-line guess for a multi-stop route)."""
+    parts = option.parts
+    trip = routing.shared_trip([p.location for p in parts], buyer)
+    if trip is None:
+        return None
+    total = option.total_tonnes_per_month
+    separate = [(p.tonnes_allocated, p.road_km) for p in parts]
+    shared_trips = cost.trips_needed(total, capacity)
+    freight_shared = cost.truck_freight_per_tonne([(total, trip.road_km)], rate, capacity)
+    freight_separate = cost.truck_freight_per_tonne(separate, rate, capacity)
+    return SharedTruck(
+        truck_capacity_tonnes=capacity,
+        pickup_order=[parts[i].listing_id for i in trip.order[:-1]],
+        route_geometry=trip.geometry,
+        shared_km_per_trip=trip.road_km,
+        shared_trips=shared_trips,
+        shared_km_total=trip.road_km * shared_trips,
+        shared_duration_hours=trip.duration_hours,
+        separate_km_per_trip=sum((km for _, km in separate), Decimal(0)),
+        separate_trips=sum(cost.trips_needed(t, capacity) for t, _ in separate),
+        separate_km_total=sum((cost.trips_needed(t, capacity) * km for t, km in separate), Decimal(0)),
+        separate_km_estimated=any(p.road_km_estimated for p in parts),
+        freight_shared_per_tonne=freight_shared,
+        freight_separate_per_tonne=freight_separate,
+        saving_percent=cost.saving_percent(freight_separate, freight_shared),
+    )
+
+
+def combine_suppliers(
+    db: Session, user: User, requirement_id: int, truck_capacity: Decimal = cost.DEFAULT_TRUCK_CAPACITY
+) -> CombinedOut:
     """If no single active match covers the buyer's tonnes/month, the best set of up to 3 that do together.
-    Each supplier delivers separately (no multi-pickup routing)."""
+    Each supplier delivers separately; a shared-truck estimate (OSRM /trip) is added when routing is available."""
     result = find_matches(db, user, requirement_id, "score")
     need = requirements.get_own(db, user, requirement_id).quantity_tonnes_per_month
-    base = dict(requirement_id=requirement_id, need_tonnes_per_month=need, buyer_location=result.buyer_location, freight_rate_per_tonne_km=result.freight_rate_per_tonne_km)
+    rate = result.freight_rate_per_tonne_km
+
+    def out(combined: CombinedOption | None = None, message: str | None = None, covers: bool = False) -> CombinedOut:
+        truck = shared_truck(combined, result.buyer_location, rate, truck_capacity) if combined else None
+        return CombinedOut(
+            requirement_id=requirement_id,
+            need_tonnes_per_month=need,
+            buyer_location=result.buyer_location,
+            freight_rate_per_tonne_km=rate,
+            single_supplier_covers=covers,
+            combined=combined,
+            message=message,
+            shared_truck=truck,
+            shared_truck_unavailable=ROUTING_DOWN if combined and truck is None else None,
+        )
+
     if any(m.listing_status == ListingStatus.active and (m.quantity_tonnes_per_month or 0) >= need for m in result.matches):
-        return CombinedOut(**base, single_supplier_covers=True, combined=None, message="A single supplier can cover your full need.")
+        return out(message="A single supplier can cover your full need.", covers=True)
     parts = best_combination(need, result.matches)
     if parts is None:
-        return CombinedOut(
-            **base,
-            single_supplier_covers=False,
-            combined=None,
-            message="No set of up to 3 active suppliers that allow combining covers your full need yet.",
-        )
+        return out(message="No set of up to 3 active suppliers that allow combining covers your full need yet.")
     tonnes = allocate(need, parts)
-    return CombinedOut(
-        **base,
-        single_supplier_covers=False,
-        combined=CombinedOption(
+    return out(
+        CombinedOption(
             parts=[
                 CombinedPart(
                     listing_id=m.listing_id,
@@ -422,8 +466,7 @@ def combine_suppliers(db: Session, user: User, requirement_id: int) -> CombinedO
             ],
             total_tonnes_per_month=sum(tonnes, Decimal(0)),
             weighted_delivered_per_tonne=weighted_delivered(parts, tonnes),
-        ),
-        message=None,
+        )
     )
 
 

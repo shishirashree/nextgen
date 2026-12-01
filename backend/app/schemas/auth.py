@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
 from .accounts import CompanyRead, FacilityRead, UserRead
-from .common import GeoPoint
+from .common import GeoPoint, Phone
 
 
 class SignupRequest(BaseModel):
@@ -19,8 +19,9 @@ class SignupRequest(BaseModel):
     location: GeoPoint
     # "micro_rural" = small producer / farmer group (suppliers only): simple listing form, no SDS needed.
     producer_scale: Literal["enterprise", "sme", "micro_rural"] = "enterprise"
+    phone: Phone | None = None  # company contact phone; shared only after a quote is accepted
 
-    @field_validator("industry", "facility_name", mode="before")
+    @field_validator("industry", "facility_name", "phone", mode="before")
     @classmethod
     def blank_to_none(cls, v: object) -> object:
         return None if isinstance(v, str) and not v.strip() else v
