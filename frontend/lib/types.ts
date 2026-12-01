@@ -128,3 +128,42 @@ export interface Extraction {
   created_at: string;
   notes: string[];
 }
+
+export type ListingStatus = "unclaimed_public" | "draft" | "active" | "closed";
+export type SupplierStatus = Exclude<ListingStatus, "unclaimed_public">;
+
+/** Body for POST /listings and PUT /listings/{id}. Decimal amounts are sent as strings. */
+export interface ListingInput {
+  facility_id: number;
+  material_name: string;
+  category: string;
+  title: string | null;
+  quantity_tonnes_per_month: string | null;
+  price_per_tonne: string | null;
+  composition: Component[];
+  composition_notes: string | null;
+  properties: Record<string, PropertyValue>;
+  is_hazardous: boolean;
+  status: SupplierStatus;
+  extraction_id?: number | null;
+}
+
+export interface SupplierListing {
+  id: number;
+  facility_id: number;
+  facility_name: string;
+  title: string;
+  material_name: string;
+  material_category: string;
+  quantity_tonnes_per_month: string | null;
+  price_per_tonne: string | null;
+  composition: Component[];
+  composition_notes: string | null;
+  properties: Record<string, PropertyValue>;
+  is_hazardous: boolean;
+  status: ListingStatus;
+  has_document: boolean;
+  extraction_id: number | null;
+  source: DataSource | null;
+  created_at: string;
+}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { HazardBadge } from "@/components/badges";
 import { SourceLink } from "@/components/source-link";
 import { Empty, ErrorMessage, Loading } from "@/components/states";
 import { api } from "@/lib/api";
@@ -93,9 +94,7 @@ function ProfileCard({ profile }: { profile: PublicProfile }) {
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-medium text-gray-900">{l.material_name}</span>
               <span className="text-gray-500">({l.material_category})</span>
-              {l.is_hazardous && (
-                <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Requires SPCB-authorised receiver</span>
-              )}
+              {l.is_hazardous && <HazardBadge />}
             </div>
             <p className="text-gray-600">Quantity: {quantity(l)}</p>
             <p className="text-gray-600">Composition: {l.composition?.notes ?? "Not provided"}</p>

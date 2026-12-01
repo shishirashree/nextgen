@@ -6,7 +6,6 @@ model cannot add values the document does not state.
 """
 import io
 import re
-import uuid
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,13 +17,12 @@ from pypdf.errors import PdfReadError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..config import get_settings
 from ..models import Extraction, User
 from ..schemas.extraction import STANDARD_PROPERTIES, Component, DocType, ExtractionFields, LLMExtraction, Sourced
+from . import uploads
 from .errors import ServiceError
 from .llm import call_llm_json
 
-BACKEND_DIR = Path(__file__).resolve().parents[2]
 MAX_DOCUMENT_CHARS = 120_000
 DOCUMENT_TYPES = {".pdf": "pdf", ".docx": "docx"}
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".tif", ".tiff", ".bmp", ".heic"}
@@ -183,26 +181,8 @@ def build_prompt(text: str) -> tuple[str, list[str]]:
     return prompt, notes
 
 
-def _save_upload(filename: str, data: bytes) -> str:
-    s = get_settings()
-    folder = Path(s.upload_dir)
-    folder = folder if folder.is_absolute() else BACKEND_DIR / folder
-    try:
-        folder.mkdir(parents=True, exist_ok=True)
-        name = f"{uuid.uuid4().hex}{Path(filename).suffix.lower()}"
-        (folder / name).write_bytes(data)
-    except OSError as e:
-        raise ServiceError(500, "Could not save the uploaded file on the server.") from e
-    return f"{s.upload_dir.rstrip('/')}/{name}"
-
-
 def extract_document(db: Session, user: User, filename: str, data: bytes) -> ExtractionOutcome:
-    limit_mb = get_settings().max_upload_mb
-    if len(data) > limit_mb * 1024 * 1024:
-        raise ServiceError(413, f"File is larger than {limit_mb} MB.")
-    if not data:
-        raise ServiceError(422, "The uploaded file is empty.")
-
+    uploads.check_size(data)
     text = extract_text(filename, data)
     prompt, notes = build_prompt(text)
     result = call_llm_json(prompt, LLMExtraction, system=SYSTEM_PROMPT)
@@ -211,7 +191,7 @@ def extract_document(db: Session, user: User, filename: str, data: bytes) -> Ext
     extraction = Extraction(
         uploaded_by=user.id,
         original_filename=Path(filename).name[:255],
-        document_path=_save_upload(filename, data),
+        document_path=uploads.save_upload(filename, data),
         doc_type=(fields.doc_type or DocType.OTHER).value,
         fields=fields.model_dump(mode="json"),
         source_snippets=snippets,

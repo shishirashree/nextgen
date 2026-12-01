@@ -69,6 +69,8 @@ class Listing(Base):
     )
     data_source_id: Mapped[int | None] = mapped_column(ForeignKey("data_sources.id", ondelete="SET NULL"), index=True)
     document_path: Mapped[str | None] = mapped_column(Text)
+    # The reviewed AI extraction this listing was published from; keeps the source snippets (§4.8).
+    extraction_id: Mapped[int | None] = mapped_column(ForeignKey("extractions.id", ondelete="SET NULL"), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     facility: Mapped[Facility] = relationship()

@@ -69,6 +69,7 @@ class ListingRead(ListingBase):
     id: int
     status: ListingStatus
     document_path: str | None
+    extraction_id: int | None
     created_at: datetime
 
 

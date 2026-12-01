@@ -9,15 +9,23 @@ import type { Extraction } from "@/lib/types";
 
 const EXTRACT_TIMEOUT_MS = 300_000;
 
-export function DocumentExtract({ backHref, hint }: { backHref: string; hint: string }) {
-  const [file, setFile] = useState<File | null>(null);
+interface Props {
+  backHref: string;
+  backLabel?: string;
+  title?: string;
+  hint: string;
+  /** What to show once the document is read. Defaults to the plain ReviewForm. */
+  review?: (extraction: Extraction) => React.ReactNode;
+}
+
+export function DocumentExtract({ backHref, backLabel = "← Back to dashboard", title = "Read a document", hint, review }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [extraction, setExtraction] = useState<Extraction | null>(null);
 
-  const upload = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!file) return setError("Choose a PDF or Word file first.");
+  // Reading starts as soon as a file is chosen: one less click.
+  const upload = async (file: File | undefined) => {
+    if (!file) return;
     if (file.type.startsWith("image/")) return setError("Images can't be read yet. Please upload the document as a PDF.");
     const form = new FormData();
     form.append("file", file);
@@ -35,37 +43,37 @@ export function DocumentExtract({ backHref, hint }: { backHref: string; hint: st
   return (
     <main className="mx-auto max-w-5xl px-6 py-8">
       <Link href={backHref} className="text-sm text-emerald-700 underline">
-        ← Back to dashboard
+        {backLabel}
       </Link>
-      <h1 className="mt-4 text-2xl font-semibold text-gray-900">Read a document</h1>
+      <h1 className="mt-4 text-2xl font-semibold text-gray-900">{title}</h1>
       <p className="mt-1 text-sm text-gray-600">{hint}</p>
 
       {!extraction && (
-        <form onSubmit={upload} className="mt-6 space-y-4 rounded-lg border border-gray-200 p-5">
-          <label className="block text-sm">
-            <span className="font-medium text-gray-800">PDF or Word (.docx) file</span>
-            <input
-              type="file"
-              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              className="mt-1 block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2"
-            />
-          </label>
+        <div className="mt-6 space-y-4 rounded-lg border border-gray-200 p-5">
           {busy ? (
             <Loading label="Reading the document… this can take up to a minute." />
           ) : (
-            <button type="submit" disabled={!file} className="rounded-md bg-emerald-600 px-5 py-2.5 font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
-              Read document
-            </button>
+            <label className="block text-sm">
+              <span className="font-medium text-gray-800">Choose a PDF or Word (.docx) file. We start reading it straight away.</span>
+              <input
+                type="file"
+                accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                onChange={(e) => {
+                  upload(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+                className="mt-2 block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-emerald-600 file:px-4 file:py-2 file:font-medium file:text-white hover:file:bg-emerald-700"
+              />
+            </label>
           )}
           {error && <ErrorMessage message={error} />}
-        </form>
+        </div>
       )}
 
       {extraction && (
         <div className="mt-6">
-          <ReviewForm extraction={extraction} />
-          <button onClick={() => { setExtraction(null); setFile(null); }} className="mt-6 text-sm text-gray-600 underline">
+          {review ? review(extraction) : <ReviewForm extraction={extraction} />}
+          <button onClick={() => setExtraction(null)} className="mt-6 text-sm text-gray-600 underline">
             Read another document
           </button>
         </div>

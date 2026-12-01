@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { HazardBadge } from "@/components/badges";
 import { api } from "@/lib/api";
+import { NOT_PROVIDED, propertyLabel, propertyValue } from "@/lib/format";
 import type { Component, DocType, Extraction, ExtractionFields, PropertyValue } from "@/lib/types";
 
 const DOC_TYPES: { value: DocType; label: string }[] = [
@@ -12,25 +14,16 @@ const DOC_TYPES: { value: DocType; label: string }[] = [
   { value: "OTHER", label: "Other" },
 ];
 
-const PROPERTY_LABELS: Record<string, string> = {
-  moisture_pct: "Moisture (%)",
-  ph: "pH",
-  particle_size: "Particle size",
-  density: "Density",
-  calorific_value: "Calorific value",
-};
 
 type TextKey = "material_name" | "category" | "physical_form" | "hazard_classification" | "unit" | "location_text";
 type ComponentRow = { [K in keyof Component]: string } & { snippetKey: string | null };
 type PropertyRow = { name: string; value: string; snippetKey: string };
 
 const input = "w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm placeholder:text-gray-400";
-const NOT_PROVIDED = "Not provided";
 
 const toText = (v: PropertyValue | undefined) => (v === null || v === undefined ? "" : String(v));
 const orNull = (s: string) => (s.trim() === "" ? null : s.trim());
 const numOrNull = (s: string) => (s.trim() === "" ? null : Number(s));
-const propValue = (s: string): PropertyValue => (s.trim() === "" ? null : /^-?\d+(\.\d+)?$/.test(s.trim()) ? Number(s) : s.trim());
 
 function Snippet({ text }: { text: string | null | undefined }) {
   if (!text) return <p className="text-xs text-gray-400">No source text: {NOT_PROVIDED.toLowerCase()} in the document</p>;
@@ -51,7 +44,21 @@ function Row({ label, snippet, children }: { label: string; snippet: string | nu
   );
 }
 
-export function ReviewForm({ extraction, onConfirmed }: { extraction: Extraction; onConfirmed?: (e: Extraction) => void }) {
+export type ReviewAction = "primary" | "secondary";
+
+interface ReviewFormProps {
+  extraction: Extraction;
+  /** Extra inputs rendered above the buttons (e.g. listing details). */
+  extra?: React.ReactNode;
+  /** Return a message to block confirming, or null to continue. */
+  validate?: (fields: ExtractionFields) => string | null;
+  /** Button labels; defaults to a single "Confirm". */
+  actions?: { primary: string; secondary?: string };
+  /** Runs after the review is saved; its errors are shown on the form. */
+  onConfirmed?: (saved: Extraction, action: ReviewAction) => void | Promise<void>;
+}
+
+export function ReviewForm({ extraction, extra, validate, actions, onConfirmed }: ReviewFormProps) {
   const f = extraction.fields;
   const snippets = extraction.source_snippets;
   const [text, setText] = useState<Record<TextKey, string>>({
@@ -81,6 +88,7 @@ export function ReviewForm({ extraction, onConfirmed }: { extraction: Extraction
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState(extraction.reviewed);
+  const action = useRef<ReviewAction>("primary");
 
   const textField = (key: TextKey) => (
     <input value={text[key]} placeholder={NOT_PROVIDED} onChange={(e) => setText({ ...text, [key]: e.target.value })} className={input} />
@@ -110,19 +118,21 @@ export function ReviewForm({ extraction, onConfirmed }: { extraction: Extraction
           percent_min: numOrNull(c.percent_min),
           percent_max: numOrNull(c.percent_max),
         })),
-      properties: Object.fromEntries(properties.map((p) => [p.name, propValue(p.value)])),
+      properties: Object.fromEntries(properties.map((p) => [p.name, propertyValue(p.value)])),
       hazard_classification: orNull(text.hazard_classification),
       is_hazardous: hazardous === "" ? null : hazardous === "yes",
       quantity: numOrNull(quantity),
       unit: orNull(text.unit),
       location_text: orNull(text.location_text),
     };
+    const invalid = validate?.(body) ?? null;
+    if (invalid) return setError(invalid);
     setBusy(true);
     setError(null);
     try {
       const saved = await api<Extraction>(`/extractions/${extraction.id}`, { method: "PUT", body });
       setConfirmed(true);
-      onConfirmed?.(saved);
+      await onConfirmed?.(saved, action.current);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -183,7 +193,9 @@ export function ReviewForm({ extraction, onConfirmed }: { extraction: Extraction
             <option value="no">No</option>
           </select>
           {hazardous === "yes" && (
-            <span className="mt-1 inline-block rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Requires SPCB-authorised receiver</span>
+            <div className="mt-1">
+              <HazardBadge />
+            </div>
           )}
         </Row>
       </section>
@@ -217,7 +229,7 @@ export function ReviewForm({ extraction, onConfirmed }: { extraction: Extraction
       <section>
         <h2 className="text-base font-semibold text-gray-900">Properties</h2>
         {properties.map((p, i) => (
-          <Row key={p.name} label={PROPERTY_LABELS[p.name] ?? p.name.replace(/_/g, " ")} snippet={snippets[p.snippetKey]}>
+          <Row key={p.name} label={propertyLabel(p.name)} snippet={snippets[p.snippetKey]}>
             <input
               value={p.value}
               placeholder={NOT_PROVIDED}
@@ -234,16 +246,32 @@ export function ReviewForm({ extraction, onConfirmed }: { extraction: Extraction
         </div>
       </section>
 
+      {extra}
       {error && (
         <p className="text-sm text-red-700" role="alert">
           {error}
         </p>
       )}
       <div className="flex items-center gap-4">
-        <button type="submit" disabled={busy} className="rounded-md bg-emerald-600 px-5 py-2.5 font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
-          {busy ? "Saving…" : confirmed ? "Save changes" : "Confirm"}
+        <button
+          type="submit"
+          disabled={busy}
+          onClick={() => (action.current = "primary")}
+          className="rounded-md bg-emerald-600 px-5 py-2.5 font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+        >
+          {busy ? "Saving…" : (actions?.primary ?? (confirmed ? "Save changes" : "Confirm"))}
         </button>
-        {confirmed && <span className="text-sm text-emerald-700">Reviewed and saved.</span>}
+        {actions?.secondary && (
+          <button
+            type="submit"
+            disabled={busy}
+            onClick={() => (action.current = "secondary")}
+            className="rounded-md border border-gray-300 px-4 py-2.5 font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+          >
+            {actions.secondary}
+          </button>
+        )}
+        {confirmed && !actions && <span className="text-sm text-emerald-700">Reviewed and saved.</span>}
       </div>
     </form>
   );

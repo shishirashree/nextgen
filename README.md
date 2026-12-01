@@ -104,4 +104,20 @@ npm run dev                                 # http://localhost:3000
   - PDF and DOCX parsing and file-type errors;
   - upload → confirm, plus the owner-only check.
 
+### P6 — Supplier listings ✅
+- **My Listings → "Add by-product"** offers two ways:
+  - **Upload SDS or test report.** Reading starts as soon as the file is chosen. The `ReviewForm` shows each AI-suggested value beside its source text, plus a "Listing details" section (facility, tonnes/month, optional ₹/tonne). **"Publish listing" is the only click needed after upload.** It confirms the review (`reviewed=true`) and creates an **active** listing linked to the document. "Save as draft" does the same but keeps the listing as a draft.
+  - **Fill in the form.** Material, category, facility, quantity, optional price, hazardous yes/no, composition rows, properties and an optional document.
+- Quantity is prefilled only when the document itself states tonnes per month. Otherwise it shows "The document states 500 kg. Enter tonnes per month yourself." There is no unit conversion and no guessing.
+- Endpoints (supplier only; another company's listing returns 404):
+  - `GET/POST /listings`, `GET/PUT/DELETE /listings/{id}`, `PATCH /listings/{id}/status`;
+  - `POST/GET /listings/{id}/document` (file saved in `backend/uploads/`, only the path is stored in the DB);
+  - `GET /facilities` lists your company's facilities.
+- Status is `draft` → `active` → `closed` (and can be reopened). `unclaimed_public` stays reserved for imported public data.
+- A listing can't be deleted once a buyer has enquired about it; close it instead.
+- Creating from a document requires the extraction to be **reviewed** and owned by you (code.md §4.8). `listings.extraction_id` (new migration) keeps the link to the source snippets.
+- A hazardous listing shows **"Requires SPCB-authorised receiver"** on the card, edit page and form (shared `HazardBadge`).
+- `pytest` (55 tests in total) covers CRUD, validation, the 403 role guard, own-listings-only access, the unreviewed-extraction block, the delete guard, and document attach, replace and cleanup.
+- **Try it:** log in as a supplier → My Listings → **Add by-product** → **Upload SDS or test report** → choose a PDF → check the values, enter tonnes/month → **Publish listing**. You need `LLM_API_KEY` in `.env` for the read step. Without it you get a clear 503, and the manual form still works.
+
 > The earlier prototype (with illustrative demo data, which code.md §4/§8 forbid) is kept for reference in `legacy/`. It is not part of the product.
