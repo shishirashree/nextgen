@@ -1,0 +1,40 @@
+"""Import every model so Base.metadata is complete (used by Alembic)."""
+from .accounts import Company, Facility, User
+from .catalogue import DataSource, Extraction, Listing, Material, Requirement
+from .deals import Alert, Deal, Enquiry, Meeting, Message, Quote, Rating
+from .enums import (
+    DealStatus,
+    EnquiryStatus,
+    FreightBy,
+    ListingStatus,
+    QuoteStatus,
+    RequirementStatus,
+    SourceType,
+    UserRole,
+)
+
+__all__ = [
+    "Alert",
+    "Company",
+    "DataSource",
+    "Deal",
+    "DealStatus",
+    "Enquiry",
+    "EnquiryStatus",
+    "Extraction",
+    "Facility",
+    "FreightBy",
+    "Listing",
+    "ListingStatus",
+    "Material",
+    "Meeting",
+    "Message",
+    "Quote",
+    "QuoteStatus",
+    "Rating",
+    "Requirement",
+    "RequirementStatus",
+    "SourceType",
+    "User",
+    "UserRole",
+]
