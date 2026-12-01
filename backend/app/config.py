@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     llm_provider: str | None = None
     llm_api_key: str | None = None
     llm_model: str | None = None
+    llm_timeout_seconds: float = 120.0
+
+    upload_dir: str = "uploads"  # relative to backend/; gitignored
+    max_upload_mb: int = 15
 
     osrm_url: str
     jitsi_domain: str

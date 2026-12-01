@@ -93,3 +93,38 @@ export interface PublicProfile {
   facilities: Facility[];
   listings: PublicListing[];
 }
+
+export type DocType = "SDS" | "TEST_REPORT" | "SPEC_SHEET" | "REQUIREMENT_SPEC" | "OTHER";
+export type PropertyValue = string | number | boolean | null;
+
+export interface Component {
+  component: string;
+  cas_no: string | null;
+  percent_min: number | null;
+  percent_max: number | null;
+}
+
+export interface ExtractionFields {
+  doc_type: DocType | null;
+  material_name: string | null;
+  category: string | null;
+  physical_form: string | null;
+  composition: Component[];
+  properties: Record<string, PropertyValue>;
+  hazard_classification: string | null;
+  is_hazardous: boolean | null;
+  quantity: number | null;
+  unit: string | null;
+  location_text: string | null;
+}
+
+export interface Extraction {
+  id: number;
+  original_filename: string;
+  doc_type: string;
+  fields: ExtractionFields;
+  source_snippets: Record<string, string | null>;
+  reviewed: boolean;
+  created_at: string;
+  notes: string[];
+}

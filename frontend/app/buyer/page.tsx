@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense } from "react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { FacilityCard } from "@/components/facility-card";
@@ -24,6 +25,9 @@ function BuyerDashboard() {
           content: (
             <div className="space-y-4">
               <FacilityCard company={data.company} facility={data.facility} />
+              <Link href="/buyer/extract" className="inline-block rounded-md border border-emerald-600 px-3 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50">
+                Read a requirement spec
+              </Link>
               {data.requirements === 0 && <Empty title="No requirements yet">Materials you post that you need will appear here.</Empty>}
             </div>
           ),

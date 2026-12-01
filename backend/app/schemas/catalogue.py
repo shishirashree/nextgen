@@ -90,15 +90,3 @@ class RequirementRead(RequirementBase):
     id: int
     status: RequirementStatus
     created_at: datetime
-
-
-class ExtractionCreate(ORMModel):
-    document_path: str
-    doc_type: str = Field(min_length=2, max_length=60)
-    fields: dict[str, Any]
-    source_snippets: dict[str, Any]
-
-
-class ExtractionRead(ExtractionCreate):
-    id: int
-    reviewed: bool

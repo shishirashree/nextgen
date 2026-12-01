@@ -30,9 +30,18 @@ function detailToMessage(detail: unknown, status: number): string {
   return status >= 500 ? "The server had a problem. Please try again." : `Request failed (${status}).`;
 }
 
-export async function api<T>(path: string, options: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
+export interface ApiOptions {
+  method?: string;
+  /** JSON-serialisable value, or FormData for file uploads. */
+  body?: unknown;
+  signal?: AbortSignal;
+  timeoutMs?: number;
+}
+
+export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? TIMEOUT_MS);
+  const isForm = options.body instanceof FormData;
   options.signal?.addEventListener("abort", () => controller.abort());
 
   let res: Response;
@@ -40,8 +49,8 @@ export async function api<T>(path: string, options: { method?: string; body?: un
     res = await fetch(`${API_URL}${path}`, {
       method: options.method ?? (options.body === undefined ? "GET" : "POST"),
       credentials: "include",
-      headers: options.body === undefined ? undefined : { "Content-Type": "application/json" },
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      headers: options.body === undefined || isForm ? undefined : { "Content-Type": "application/json" },
+      body: options.body === undefined ? undefined : isForm ? (options.body as FormData) : JSON.stringify(options.body),
       signal: controller.signal,
     });
   } catch (e) {

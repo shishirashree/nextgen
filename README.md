@@ -81,4 +81,27 @@ npm run dev                                 # http://localhost:3000
 - UI: `/profile` shows a grey "Public data — Unclaimed" badge, a "Source: BRSR 2024-25" link, the hazardous badge, "Not provided" for missing values, and a "Claim this profile" button.
 - `pytest` (26 tests) covers a header-only CSV (0 rows, no error), invalid-row reasons, idempotent re-import, material dedupe, the claim rules, 401/403/409 errors and the admin guard.
 
+### P5 — AI document extraction with review ✅ (needs `LLM_API_KEY` to run for real)
+- `services/llm.py` → `call_llm_json(prompt, schema)` is the only LLM entry point. Provider, key, model and timeout come from `.env`.
+  - The call streams the response, retries once, then validates the JSON with Pydantic.
+  - If no key is set it returns a clear 503 and does not retry.
+- `services/extraction.py` reads PDFs with pypdf and DOCX files with python-docx.
+  - Images get "please upload the document as a PDF".
+  - Scanned PDFs with no text, broken files and files over 15 MB are rejected with plain messages.
+  - The prompt maps SDS Section 3 to composition, Section 9 to properties and Section 2 to hazards.
+- **No guessing:** every value comes with `source_snippet`. Any value whose snippet is not found word-for-word in the document (whitespace and case ignored) is **removed** and listed in `notes`.
+- `POST /extract` (supplier or buyer) saves the file to `backend/uploads/` (gitignored) and stores an `extractions` row with `reviewed=false`.
+  - `GET /extractions/{id}` and `PUT /extractions/{id}` work for the owner only. PUT saves the edited values, sets `reviewed=true` and keeps the original snippets.
+- UI: `/supplier/extract` and `/buyer/extract` upload a file and show the `ReviewForm`.
+  - Each field is editable, with the exact source text beside it.
+  - Missing values show "Not provided". Composition rows can be added or removed.
+  - A hazardous material shows the "Requires SPCB-authorised receiver" badge.
+  - "Confirm" saves the review.
+- `pytest` (41 tests) mocks the LLM in tests only. It covers:
+  - valid, fenced, truncated, non-JSON and wrong-shape replies;
+  - retry once, then fail;
+  - snippet checks;
+  - PDF and DOCX parsing and file-type errors;
+  - upload → confirm, plus the owner-only check.
+
 > The earlier prototype (with illustrative demo data, which code.md §4/§8 forbid) is kept for reference in `legacy/`. It is not part of the product.

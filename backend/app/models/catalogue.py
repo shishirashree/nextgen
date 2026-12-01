@@ -107,8 +107,11 @@ class Extraction(Base):
     __tablename__ = "extractions"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    uploaded_by: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    original_filename: Mapped[str] = mapped_column(String(255))
     document_path: Mapped[str] = mapped_column(Text)
     doc_type: Mapped[str] = mapped_column(String(60))
     fields: Mapped[dict[str, Any]] = mapped_column(JSONB)
     source_snippets: Mapped[dict[str, Any]] = mapped_column(JSONB)
     reviewed: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

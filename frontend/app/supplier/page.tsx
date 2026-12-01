@@ -25,6 +25,9 @@ function SupplierDashboard() {
           content: (
             <div className="space-y-4">
               <FacilityCard company={data.company} facility={data.facility} />
+              <Link href="/supplier/extract" className="inline-block rounded-md border border-emerald-600 px-3 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50">
+                Read an SDS or test report
+              </Link>
               {data.listings === 0 && (
                 <Empty title="No listings yet">
                   By-products you list from this facility will appear here. Is your company already in public records?{" "}

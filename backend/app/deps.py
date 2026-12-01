@@ -33,12 +33,13 @@ def get_current_user(
     return user
 
 
-def require_role(role: str) -> Callable[..., User]:
-    wanted = UserRole(role)
+def require_role(*roles: str) -> Callable[..., User]:
+    wanted = {UserRole(r) for r in roles}
+    names = " or ".join(sorted(r.value for r in wanted))
 
     def guard(user: User = Depends(get_current_user)) -> User:
-        if user.role != wanted:
-            raise HTTPException(status.HTTP_403_FORBIDDEN, f"This page is only for {wanted.value} accounts.")
+        if user.role not in wanted:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, f"This page is only for {names} accounts.")
         return user
 
     return guard
