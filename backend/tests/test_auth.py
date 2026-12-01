@@ -1,32 +1,4 @@
-import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import sessionmaker
-
-from app.db import get_db
-from app.main import app
 from app.services.auth import create_access_token, decode_access_token, hash_password, verify_password
-
-
-@pytest.fixture()
-def client(migrated_engine):
-    """TestClient whose requests run inside one rolled-back transaction."""
-    conn = migrated_engine.connect()
-    trans = conn.begin()
-    TestSession = sessionmaker(bind=conn, join_transaction_mode="create_savepoint", expire_on_commit=False)
-
-    def override():
-        s = TestSession()
-        try:
-            yield s
-        finally:
-            s.close()
-
-    app.dependency_overrides[get_db] = override
-    with TestClient(app) as c:
-        yield c
-    app.dependency_overrides.clear()
-    trans.rollback()
-    conn.close()
 
 
 def signup_body(role: str, email: str) -> dict:

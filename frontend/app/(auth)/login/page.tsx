@@ -21,7 +21,7 @@ function LoginForm() {
     try {
       const me = await login(email, password);
       const home = homeFor(me.user.role);
-      router.replace(next && next.startsWith(home) ? next : home);
+      router.replace(next && (next.startsWith(home) || next.startsWith("/profile")) ? next : home);
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);

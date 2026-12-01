@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from .config import get_settings
-from .routers import auth, dashboard
+from .routers import auth, dashboard, profiles
 
 settings = get_settings()
 
@@ -17,6 +17,7 @@ app.add_middleware(
 )
 app.include_router(auth.router)
 app.include_router(dashboard.router)
+app.include_router(profiles.router)
 
 
 class Health(BaseModel):

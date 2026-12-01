@@ -5,6 +5,7 @@ from collections.abc import Iterator
 import pytest
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine, make_url
+from sqlalchemy.orm import Session, sessionmaker
 
 BACKEND = os.path.dirname(os.path.dirname(__file__))
 
@@ -28,3 +29,41 @@ def migrated_engine() -> Iterator[Engine]:
     with admin.connect() as c:
         c.execute(text(f'DROP DATABASE IF EXISTS "{test_url.database}" WITH (FORCE)'))
     admin.dispose()
+
+
+@pytest.fixture()
+def db_session_factory(migrated_engine) -> Iterator[sessionmaker[Session]]:
+    """Sessions bound to one connection whose outer transaction is rolled back after the test."""
+    conn = migrated_engine.connect()
+    trans = conn.begin()
+    yield sessionmaker(bind=conn, join_transaction_mode="create_savepoint", expire_on_commit=False)
+    trans.rollback()
+    conn.close()
+
+
+@pytest.fixture()
+def db(db_session_factory) -> Iterator[Session]:
+    s = db_session_factory()
+    yield s
+    s.close()
+
+
+@pytest.fixture()
+def client(db_session_factory):
+    """TestClient whose requests share the test's rolled-back transaction."""
+    from fastapi.testclient import TestClient
+
+    from app.db import get_db
+    from app.main import app
+
+    def override():
+        s = db_session_factory()
+        try:
+            yield s
+        finally:
+            s.close()
+
+    app.dependency_overrides[get_db] = override
+    with TestClient(app) as c:
+        yield c
+    app.dependency_overrides.clear()

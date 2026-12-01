@@ -10,6 +10,7 @@ interface AuthState {
   login: (email: string, password: string) => Promise<Me>;
   signup: (input: SignupInput) => Promise<Me>;
   logout: () => Promise<void>;
+  refresh: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -22,12 +23,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    api<Me | null>("/auth/session")
-      .then(setMe)
-      .catch(() => setMe(null))
-      .finally(() => setLoading(false));
+  const refresh = useCallback(async () => {
+    try {
+      setMe(await api<Me | null>("/auth/session"));
+    } catch {
+      setMe(null);
+    }
   }, []);
+
+  useEffect(() => {
+    refresh().finally(() => setLoading(false));
+  }, [refresh]);
 
   const login = useCallback(async (email: string, password: string) => {
     const r = await api<Me>("/auth/login", { body: { email, password } });
@@ -46,7 +52,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setMe(null);
   }, []);
 
-  return <AuthContext.Provider value={{ me, loading, login, signup, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ me, loading, login, signup, logout, refresh }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthState {

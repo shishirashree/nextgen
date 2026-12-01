@@ -64,3 +64,32 @@ export interface SignupInput {
   facility_address: string;
   location: GeoPoint;
 }
+
+export type SourceType = "BRSR" | "SDS" | "EC_REPORT" | "KSPCB" | "COMPANY";
+
+export interface DataSource {
+  id: number;
+  source_type: SourceType;
+  source_url: string;
+  source_year: number | null;
+  notes: string | null;
+}
+
+export interface PublicListing {
+  id: number;
+  facility_id: number;
+  title: string;
+  material_name: string;
+  material_category: string;
+  quantity_tonnes_per_month: string | null;
+  composition: { notes?: string } | null;
+  is_hazardous: boolean;
+  status: "unclaimed_public" | "draft" | "active" | "closed";
+  source: DataSource | null;
+}
+
+export interface PublicProfile {
+  company: Company;
+  facilities: Facility[];
+  listings: PublicListing[];
+}

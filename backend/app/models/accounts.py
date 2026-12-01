@@ -18,6 +18,9 @@ class Company(Base):
     spcb_authorised: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     claimed: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     trust_score: Mapped[float | None] = mapped_column(Float)
+    # Claim rules for public (unclaimed) profiles, set by an admin.
+    email_domain: Mapped[str | None] = mapped_column(String(255))
+    claim_approved_email: Mapped[str | None] = mapped_column(String(255))
 
     users: Mapped[list["User"]] = relationship(back_populates="company")
     facilities: Mapped[list["Facility"]] = relationship(back_populates="company")

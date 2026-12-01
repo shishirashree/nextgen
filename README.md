@@ -22,6 +22,25 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/pytest                            # creates and drops <db>_test
 ```
 
+### Public profile data
+`data/public_profiles.csv` ships with the **header only**. The team fills it from public sources (BRSR, SDS, EC reports, KSPCB, company sites). Nothing is invented.
+
+| Column | Rule |
+|---|---|
+| `lat`, `lng` | required, so the row is skipped without them |
+| `source_type` | one of `BRSR`, `SDS`, `EC_REPORT`, `KSPCB`, `COMPANY` |
+| `source_url` | required, http(s) |
+| `source_year` | optional. For BRSR this is the year the financial year **ends** (2025 means FY 2024-25) |
+| `is_hazardous` | required, `true`/`false` (or yes/no) |
+| `quantity_tonnes_per_year`, `composition_notes`, `industry`, `address`… | optional. Blank stays null and the UI shows "Not provided" |
+
+```bash
+cd backend
+.venv/bin/python -m app.seed.import_public              # or pass another CSV path
+.venv/bin/python -m app.seed.create_admin you@yourorg.in  # admins set claim rules
+```
+The import is safe to re-run: existing listings are counted as "already imported", and invalid rows are skipped and listed with their line number and reason.
+
 ### Frontend
 ```bash
 cd frontend && npm install
@@ -50,5 +69,16 @@ npm run dev                                 # http://localhost:3000
   - `/buyer` tabs: My Requirements, Matches, Enquiries, Deals.
   - Visiting the other role's dashboard redirects you to your own.
 - `pytest`: signup, login and me; duplicate email; admin signup blocked; wrong password; tampered token; **403 role guard in both directions**.
+
+### P4 — Public profiles (import and claim) ✅
+- `data/public_profiles.csv` is header only. `app/seed/import_public.py` validates each row. It creates unclaimed companies and facilities, `data_sources` and materials (deduplicated by name, case-insensitive), plus `unclaimed_public` listings, converting the annual quantity to a monthly one.
+  - Price is always null.
+  - A company name that is already claimed on the platform is never overwritten.
+- `GET /profiles` and `GET /profiles/{id}` show unclaimed profiles only.
+- `POST /profiles/{id}/claim` (suppliers only) succeeds when the user's email domain matches the company domain, or when an admin approved that email through `PUT /admin/profiles/{id}/claim-rules`.
+  - Personal email domains such as gmail are refused.
+  - On success the user is linked to the company, its listings become **drafts** for review, and the placeholder company created at signup is replaced.
+- UI: `/profile` shows a grey "Public data — Unclaimed" badge, a "Source: BRSR 2024-25" link, the hazardous badge, "Not provided" for missing values, and a "Claim this profile" button.
+- `pytest` (26 tests) covers a header-only CSV (0 rows, no error), invalid-row reasons, idempotent re-import, material dedupe, the claim rules, 401/403/409 errors and the admin guard.
 
 > The earlier prototype (with illustrative demo data, which code.md §4/§8 forbid) is kept for reference in `legacy/`. It is not part of the product.

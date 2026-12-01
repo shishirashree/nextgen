@@ -11,17 +11,13 @@ from sqlalchemy.orm import Session
 from ..config import get_settings
 from ..models import Company, Facility, User, UserRole
 from ..schemas.auth import SignupRequest
+from .errors import ServiceError
 
 ALGORITHM = "HS256"
 
 
-class AuthError(Exception):
+class AuthError(ServiceError):
     """Raised for expected auth failures; routers map it to an HTTP status."""
-
-    def __init__(self, status_code: int, detail: str) -> None:
-        super().__init__(detail)
-        self.status_code = status_code
-        self.detail = detail
 
 
 def hash_password(password: str) -> str:

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense } from "react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { FacilityCard } from "@/components/facility-card";
@@ -24,7 +25,14 @@ function SupplierDashboard() {
           content: (
             <div className="space-y-4">
               <FacilityCard company={data.company} facility={data.facility} />
-              {data.listings === 0 && <Empty title="No listings yet">By-products you list from this facility will appear here.</Empty>}
+              {data.listings === 0 && (
+                <Empty title="No listings yet">
+                  By-products you list from this facility will appear here. Is your company already in public records?{" "}
+                  <Link href="/profile" className="font-medium text-emerald-700 underline">
+                    Find and claim its profile
+                  </Link>
+                </Empty>
+              )}
             </div>
           ),
         },

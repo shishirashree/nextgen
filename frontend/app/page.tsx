@@ -37,6 +37,12 @@ export default function Home() {
           </p>
         </>
       )}
+      <p className="mt-6 text-sm text-gray-600">
+        Already in public sustainability reports?{" "}
+        <Link href="/profile" className="font-medium text-emerald-700 underline">
+          Browse public company profiles
+        </Link>
+      </p>
       <p className="mt-16 text-xs text-gray-500">Matches are suggestions only. Companies must verify technical suitability.</p>
     </main>
   );
