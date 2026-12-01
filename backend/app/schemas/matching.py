@@ -40,6 +40,13 @@ class Route(BaseModel):
     estimated: bool  # true = straight line × 1.3 because the routing service failed
 
 
+class Saving(BaseModel):
+    """Buyer's raw material saving against the price they told us they pay today. Negative = costs more."""
+
+    per_tonne: Decimal
+    per_month: Decimal
+
+
 class Cost(BaseModel):
     """₹ per tonne. Freight uses the configured rate (an assumption)."""
 
@@ -47,6 +54,7 @@ class Cost(BaseModel):
     freight_per_tonne: Decimal
     delivered_per_tonne: Decimal | None
     monthly_cost: Decimal | None  # delivered ₹/t × the buyer's tonnes/month
+    saving: Saving | None  # only when the buyer entered their current price and the supplier gave one
 
 
 class Match(BaseModel):
@@ -87,9 +95,57 @@ class MatchesOut(BaseModel):
     buyer_location: GeoPoint
     sort: SortBy
     freight_rate_per_tonne_km: Decimal  # "Assumption" in the UI
+    current_price_per_tonne: Decimal | None  # the buyer's own figure, echoed back; never stored
     matches: list[Match]
     excluded_count: int
     excluded: list[Excluded]
+
+
+class DisposalAvoided(BaseModel):
+    """Supplier's disposal cost avoided, from the disposal ₹/t they told us. Never stored."""
+
+    tonnes_per_month: Decimal  # the smaller of supply and the buyer's need
+    per_month: Decimal
+
+
+class NearbyBuyer(BaseModel):
+    """An open requirement near the supplier, scored against the supplier's best-fitting active listing."""
+
+    requirement_id: int
+    company_id: int
+    company_name: str
+    city: str | None
+    location: GeoPoint
+    material_wanted: str | None  # null when the buyer asked by category only
+    category: str
+    quantity_tonnes_per_month: Decimal
+    max_price_per_tonne: Decimal | None
+    max_distance_km: Decimal
+    spcb_authorised: bool
+    trust_score: float | None
+    listing_id: int
+    listing_title: str
+    score: int
+    breakdown: ScoreBreakdown
+    spec_fit: SpecFit
+    reasons: list[Reason]
+    straight_line_km: Decimal
+    enquiry_id: int | None  # the deal room, once this buyer has asked for a quote
+    disposal_avoided: DisposalAvoided | None
+
+
+class NearbyFacility(BaseModel):
+    id: int
+    name: str
+    location: GeoPoint
+
+
+class NearbyBuyersOut(BaseModel):
+    radius_km: int
+    facilities: list[NearbyFacility]  # the supplier's facilities with an active listing
+    active_listings: int
+    disposal_cost_per_tonne: Decimal | None  # the supplier's own figure, echoed back
+    buyers: list[NearbyBuyer]
 
 
 class QuoteRequestIn(BaseModel):

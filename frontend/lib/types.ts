@@ -233,7 +233,14 @@ export interface Match {
   reasons: MatchReason[];
   straight_line_km: string;
   route: { road_km: string; duration_hours: string | null; estimated: boolean };
-  cost: { price_per_tonne: string | null; freight_per_tonne: string; delivered_per_tonne: string | null; monthly_cost: string | null };
+  cost: {
+    price_per_tonne: string | null;
+    freight_per_tonne: string;
+    delivered_per_tonne: string | null;
+    monthly_cost: string | null;
+    /** Only when the buyer entered their current price and the supplier gave one. Negative = costs more. */
+    saving: { per_tonne: string; per_month: string } | null;
+  };
   source: DataSource | null;
   quote_requested: boolean;
   enquiry_id: number | null;
@@ -244,6 +251,7 @@ export interface MatchesResult {
   buyer_location: GeoPoint;
   sort: MatchSort;
   freight_rate_per_tonne_km: string;
+  current_price_per_tonne: string | null;
   matches: Match[];
   excluded_count: number;
   excluded: { listing_id: number; company_name: string; material_name: string; reason: string }[];
@@ -382,4 +390,73 @@ export interface DealSummaryItem {
 export interface CallInfo {
   room_name: string;
   url: string;
+}
+
+// --- Supplier extras (P14) -------------------------------------------------------
+
+export interface NearbyBuyer {
+  requirement_id: number;
+  company_id: number;
+  company_name: string;
+  city: string | null;
+  location: GeoPoint;
+  material_wanted: string | null;
+  category: string;
+  quantity_tonnes_per_month: string;
+  max_price_per_tonne: string | null;
+  max_distance_km: string;
+  spcb_authorised: boolean;
+  trust_score: number | null;
+  listing_id: number;
+  listing_title: string;
+  score: number;
+  breakdown: Match["breakdown"];
+  spec_fit: Match["spec_fit"];
+  reasons: MatchReason[];
+  straight_line_km: string;
+  enquiry_id: number | null;
+  disposal_avoided: { tonnes_per_month: string; per_month: string } | null;
+}
+
+export interface NearbyBuyersResult {
+  radius_km: number;
+  facilities: { id: number; name: string; location: GeoPoint }[];
+  active_listings: number;
+  disposal_cost_per_tonne: string | null;
+  buyers: NearbyBuyer[];
+}
+
+export interface AlertItem {
+  id: number;
+  seen: boolean;
+  created_at: string;
+  title: string;
+  detail: string;
+  link: string;
+}
+
+export interface AlertsResult {
+  unseen: number;
+  alerts: AlertItem[];
+}
+
+export interface CompanyProfile {
+  company: Company;
+  facilities: { id: number; name: string; city: string | null; address: string | null }[];
+  listings: {
+    id: number;
+    title: string;
+    material_name: string;
+    material_category: string;
+    quantity_tonnes_per_month: string | null;
+    price_per_tonne: string | null;
+    composition_notes: string | null;
+    is_hazardous: boolean;
+    status: ListingStatus;
+    source: DataSource | null;
+  }[];
+  sources: DataSource[];
+  open_requirements: number;
+  rating_summary: { count: number; quality: number | null; timeliness: number | null; communication: number | null };
+  ratings: { quality: number; timeliness: number; communication: number; comment: string | null; created_at: string }[];
 }

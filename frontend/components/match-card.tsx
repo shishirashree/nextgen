@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { forwardRef, useState } from "react";
 import { HazardBadge } from "@/components/badges";
+import { savingText } from "@/components/savings";
 import { SourceLink } from "@/components/source-link";
 import { api } from "@/lib/api";
 import { hours, km, rupees, tonnesPerMonth, trustText } from "@/lib/format";
@@ -38,7 +39,7 @@ export function ReasonList({ reasons }: { reasons: MatchReason[] }) {
 }
 
 /** Warnings always show; then the first reasons up to three in all. */
-function topReasons(reasons: MatchReason[]): MatchReason[] {
+export function topReasons(reasons: MatchReason[]): MatchReason[] {
   const warnings = reasons.filter((r) => r.kind === "warning");
   return [...warnings, ...reasons.filter((r) => r.kind !== "warning").slice(0, Math.max(0, 3 - warnings.length))];
 }
@@ -153,7 +154,11 @@ export const MatchCard = forwardRef<HTMLElement, CardProps>(function MatchCard(
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-xs font-semibold text-white">{rank}</span>
-            <h3 className="font-semibold text-gray-900">{m.company_name}</h3>
+            <h3 className="font-semibold text-gray-900">
+              <Link href={`/profile/${m.company_id}`} onClick={(e) => e.stopPropagation()} className="hover:underline">
+                {m.company_name}
+              </Link>
+            </h3>
             <CompanyBadge claimed={m.company_claimed} />
             {m.is_hazardous && <HazardBadge />}
           </div>
@@ -210,6 +215,12 @@ export const MatchCard = forwardRef<HTMLElement, CardProps>(function MatchCard(
           <dt className="text-gray-500">Trust score</dt>
           <dd className="text-gray-900">{trustText(m.trust_score)}</dd>
         </div>
+        {m.cost.saving && (
+          <div>
+            <dt className="text-gray-500">Raw material / month</dt>
+            <dd className={`font-medium ${Number(m.cost.saving.per_month) >= 0 ? "text-emerald-700" : "text-gray-900"}`}>{savingText(m.cost.saving.per_month)}</dd>
+          </div>
+        )}
       </dl>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3" onClick={(e) => e.stopPropagation()}>

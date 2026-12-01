@@ -2,11 +2,11 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from ..db import get_db
-from ..deps import require_role
+from ..deps import get_current_user, require_role
 from ..models import Company, Listing, User
 from ..schemas.accounts import CompanyRead, FacilityRead
 from ..schemas.catalogue import DataSourceRead
-from ..schemas.profiles import ClaimRules, ClaimRulesUpdate, PublicListing, PublicProfile
+from ..schemas.profiles import ClaimRules, ClaimRulesUpdate, CompanyProfile, PublicListing, PublicProfile
 from ..services import public_profiles as svc
 from ..services.errors import ServiceError
 
@@ -52,6 +52,15 @@ def list_profiles(city: str | None = None, db: Session = Depends(get_db)) -> lis
 def get_profile(company_id: int, db: Session = Depends(get_db)) -> PublicProfile:
     try:
         return _profiles(db, [svc.get_unclaimed(db, company_id)])[0]
+    except ServiceError as e:
+        raise HTTPException(e.status_code, e.detail)
+
+
+@router.get("/companies/{company_id}", response_model=CompanyProfile)
+def company_profile(company_id: int, _: User = Depends(get_current_user), db: Session = Depends(get_db)) -> CompanyProfile:
+    """Any company's profile for logged-in users: info, listings with sources, trust score and ratings received."""
+    try:
+        return svc.company_profile(db, company_id)
     except ServiceError as e:
         raise HTTPException(e.status_code, e.detail)
 

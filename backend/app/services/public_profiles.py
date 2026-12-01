@@ -15,8 +15,24 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, selectinload
 
-from ..models import Company, DataSource, Facility, Listing, ListingStatus, Material, Requirement, SourceType, User
+from ..models import (
+    Company,
+    DataSource,
+    Facility,
+    Listing,
+    ListingStatus,
+    Material,
+    Rating,
+    Requirement,
+    RequirementStatus,
+    SourceType,
+    User,
+)
+from ..schemas.accounts import CompanyRead
+from ..schemas.catalogue import DataSourceRead
 from ..schemas.common import GeoPoint
+from ..schemas.profiles import CompanyProfile, ProfileFacility, ProfileListing, RatingSummary, ReceivedRating
+from .composition import read_composition
 from .errors import ServiceError
 
 CSV_COLUMNS = [
@@ -328,3 +344,68 @@ def claim_profile(db: Session, company_id: int, user: User) -> Company:
     db.commit()
     db.refresh(company)
     return company
+
+
+# --- Company profile page (P14) -------------------------------------------------
+
+RECENT_RATINGS = 20
+
+
+def _avg(value: Any) -> float | None:
+    return None if value is None else round(float(value), 2)
+
+
+def company_profile(db: Session, company_id: int) -> CompanyProfile:
+    """Any company's profile. A claimed company shows its active listings; an unclaimed one shows its public-record
+    listings, which are never presented as active (code.md §4.3)."""
+    company = db.scalar(select(Company).where(Company.id == company_id).options(selectinload(Company.facilities)))
+    if company is None:
+        raise ServiceError(404, "Company not found.")
+    shown = ListingStatus.active if company.claimed else ListingStatus.unclaimed_public
+    listings = list(
+        db.scalars(
+            select(Listing)
+            .join(Facility)
+            .where(Facility.company_id == company.id, Listing.status == shown)
+            .options(selectinload(Listing.material), selectinload(Listing.data_source))
+            .order_by(Listing.id)
+        )
+    )
+    sources = {l.data_source.id: l.data_source for l in listings if l.data_source is not None}
+    open_requirements = db.scalar(
+        select(func.count(Requirement.id)).join(Facility).where(Facility.company_id == company.id, Requirement.status == RequirementStatus.open)
+    ) or 0
+    count, quality, timeliness, communication = db.execute(
+        select(func.count(Rating.id), func.avg(Rating.quality), func.avg(Rating.timeliness), func.avg(Rating.communication)).where(
+            Rating.to_company_id == company.id
+        )
+    ).one()
+    ratings = db.scalars(
+        select(Rating).where(Rating.to_company_id == company.id).order_by(Rating.created_at.desc(), Rating.id.desc()).limit(RECENT_RATINGS)
+    )
+    return CompanyProfile(
+        company=CompanyRead.model_validate(company),
+        facilities=[
+            ProfileFacility(id=f.id, name=f.name, city=f.city, address=None if company.claimed else f.address)
+            for f in sorted(company.facilities, key=lambda f: f.id)
+        ],
+        listings=[
+            ProfileListing(
+                id=l.id,
+                title=l.title,
+                material_name=l.material.name,
+                material_category=l.material.category,
+                quantity_tonnes_per_month=l.quantity_tonnes_per_month,
+                price_per_tonne=l.price_per_tonne,
+                composition_notes=read_composition(l.composition)[1],
+                is_hazardous=l.is_hazardous,
+                status=l.status,
+                source=DataSourceRead.model_validate(l.data_source) if l.data_source else None,
+            )
+            for l in listings
+        ],
+        sources=[DataSourceRead.model_validate(s) for s in sources.values()],
+        open_requirements=open_requirements,
+        rating_summary=RatingSummary(count=count, quality=_avg(quality), timeliness=_avg(timeliness), communication=_avg(communication)),
+        ratings=[ReceivedRating.model_validate(r) for r in ratings],
+    )

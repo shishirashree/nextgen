@@ -1,24 +1,46 @@
-from fastapi import APIRouter, Depends, HTTPException
+from decimal import Decimal
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import require_role
 from ..models import User
-from ..schemas.matching import EnquiryOut, MatchesOut, QuoteRequestIn, SortBy
+from ..schemas.matching import EnquiryOut, MatchesOut, NearbyBuyersOut, QuoteRequestIn, SortBy
 from ..services import deals, matching
 from ..services.errors import ServiceError
 
 router = APIRouter(tags=["matching"])
 buyer = require_role("buyer")
+supplier = require_role("supplier")
+MAX_RUPEES = Decimal("10000000")
 
 
 @router.get("/requirements/{requirement_id}/matches", response_model=MatchesOut)
 def requirement_matches(
-    requirement_id: int, sort: SortBy = "score", user: User = Depends(buyer), db: Session = Depends(get_db)
+    requirement_id: int,
+    sort: SortBy = "score",
+    current_price: Decimal | None = Query(default=None, ge=0, le=MAX_RUPEES, description="What you pay per tonne today (optional)"),
+    user: User = Depends(buyer),
+    db: Session = Depends(get_db),
 ) -> MatchesOut:
-    """Top 20 matches, ranked by score (default) or by delivered cost per tonne."""
+    """Top 20 matches, ranked by score (default) or by delivered cost per tonne. With `current_price`, each match
+    also shows the raw material saved per month."""
     try:
-        return matching.find_matches(db, user, requirement_id, sort)
+        return matching.find_matches(db, user, requirement_id, sort, current_price)
+    except ServiceError as e:
+        raise HTTPException(e.status_code, e.detail)
+
+
+@router.get("/supplier/nearby-buyers", response_model=NearbyBuyersOut)
+def nearby_buyers(
+    disposal_cost: Decimal | None = Query(default=None, ge=0, le=MAX_RUPEES, description="What you pay per tonne to dispose of it today (optional)"),
+    user: User = Depends(supplier),
+    db: Session = Depends(get_db),
+) -> NearbyBuyersOut:
+    """Open requirements within 150 km that your active listings match, best first, with reasons."""
+    try:
+        return matching.find_buyers(db, user, disposal_cost)
     except ServiceError as e:
         raise HTTPException(e.status_code, e.detail)
 

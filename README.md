@@ -231,4 +231,39 @@ npm run dev                                 # http://localhost:3000
   6. **Create deal summary**, fill in the payment terms, and both click **Accept terms**.
   7. **Mark delivered**, then rate.
 
+### P14 — Nearby Buyers, alerts, company profiles, savings ✅
+- **Supplier → Nearby Buyers** (`GET /supplier/nearby-buyers`, supplier only):
+  - The P8 matching rules run in reverse. Your **active** listings are matched against **open** requirements within **150 km** of your facility that are also within the buyer's own maximum distance.
+  - The score is the same one the buyer sees. The reasons are worded for the supplier, e.g. "covers the buyer's full need", "Your trust score". A hazardous listing warns when the buyer is not SPCB-authorised.
+  - A requirement whose required range your listing fails is left out.
+  - Each requirement appears once, with your best-fitting listing.
+  - The tab shows a ranked list and a MapLibre map: your facilities as dark pins and buyers as numbered pins. Each card has the score, top reasons with "All reasons and points", the tonnes needed, max price, straight-line distance, the buyer's trust score, and a link to the buyer's profile, or **Open deal room** once they have asked for a quote.
+- **Alerts bell** for both roles, in the dashboard header (`GET /alerts`, `POST /alerts/{id}/seen`, `POST /alerts/seen`):
+  - **Buyers** get an alert when a new active listing matches an open requirement with a score of 60 or more (from P8).
+  - **Suppliers** now get one when a requirement is posted, edited or reopened and one of their active listings within 150 km matches it with a score of 60 or more.
+  - The bell shows the number of unseen alerts. Opening an alert marks it as seen and takes you to the match. **Mark all as seen** is also available.
+  - Alerts about a closed listing or requirement are hidden. Another user's alert returns 404. The bell refreshes every minute.
+- **`/profile/{companyId}`** (`GET /companies/{id}`, any logged-in user):
+  - Shows company info, the trust score and SPCB status, facilities, listings with Source links, a Sources list, and ratings received (averages and the latest comments, without the rater's name).
+  - A claimed company shows only its **active** listings, never drafts. An unclaimed company shows its public-record listings, its public address, and **Claim this profile**.
+  - The badge says **"On SymbioMatch"** / **"Public data — Unclaimed"** rather than "Verified", as on the match cards (code.md §8: no verification claims).
+  - Company names on match cards and Nearby Buyers cards link to the profile. The dashboard header has a **Company profile** link, and each public profile has a **Full profile** link.
+- **Savings cards**, shown only after you type in your own figure. The figure is not saved:
+  - **Buyer Matches page:** "What you pay per tonne today" → **Raw material saved per month** = (your price − delivered ₹/t) × your tonnes/month (`?current_price=`). The card shows the best saving and each match card shows its own. Matches with "Price on request" get no figure, and a dearer match shows "₹X more than today".
+  - **Supplier Nearby Buyers:** "What you pay per tonne to dispose of it today" → **Disposal cost avoided per month** = your disposal ₹/t × the tonnes that would move, which is the smaller of your supply and their need (`?disposal_cost=`).
+- `components/match-map.tsx` became the shared `components/pin-map.tsx`, and the claim button moved to `components/claim-button.tsx`. No table changes, so there is no new migration.
+- `pytest` (126 tests in total) adds:
+  - the savings and disposal math, including null and negative cases;
+  - reasons worded for the supplier with the same score;
+  - the nearby-buyers rules: the 150 km cap, the buyer's own distance, failed specs, closed requirements, one entry per requirement, the deal-room link, `disposal_cost`, and 403 for buyers;
+  - supplier alerts: active listings only, no duplicates, and the 60-point threshold;
+  - the alerts API for both roles: titles and links, seen and mark-all, 404 on another user's alert, stale alerts hidden, 401;
+  - the `current_price` saving;
+  - claimed and unclaimed company profiles.
+- **Try it:**
+  - **Supplier:** have an **Active** listing.
+  - **Buyer:** within 150 km, post a need for the same material. The supplier's bell shows "New nearby buyer…".
+  - **Supplier:** open the **Nearby Buyers** tab to see the buyer on the map and in the list with reasons. Enter a disposal cost and click **Show savings**.
+  - **Buyer:** activate another matching listing as the supplier, and the buyer's bell shows "New match…". On the Matches page, enter your current price and click **Show savings**. Click a company name to open its profile.
+
 > The earlier prototype (with illustrative demo data, which code.md §4/§8 forbid) is kept for reference in `legacy/`. It is not part of the product.

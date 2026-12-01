@@ -7,12 +7,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CompareTable } from "@/components/compare-table";
 import { MatchCard } from "@/components/match-card";
 import { RequirementFacts, RequirementStatusBadge, requirementTitle } from "@/components/requirement-card";
+import { FigureInput, SavingsCard } from "@/components/savings";
 import { Empty, ErrorMessage, Loading } from "@/components/states";
-import { rupees } from "@/lib/format";
+import { rupees, tonnesPerMonth } from "@/lib/format";
 import type { BuyerRequirement, Match, MatchesResult, MatchSort } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
-const MatchMap = dynamic(() => import("@/components/match-map").then((m) => m.MatchMap), {
+const PinMap = dynamic(() => import("@/components/pin-map").then((m) => m.PinMap), {
   ssr: false,
   loading: () => <div className="h-full min-h-80 rounded-lg border border-gray-200 bg-gray-50" />,
 });
@@ -27,7 +28,8 @@ export default function RequirementMatchesPage() {
   const { id } = useParams<{ id: string }>();
   const requirement = useApi<BuyerRequirement>(`/requirements/${id}`);
   const [sort, setSort] = useState<MatchSort>("score");
-  const result = useApi<MatchesResult>(`/requirements/${id}/matches?sort=${sort}`);
+  const [currentPrice, setCurrentPrice] = useState<string | null>(null);
+  const result = useApi<MatchesResult>(`/requirements/${id}/matches?sort=${sort}${currentPrice === null ? "" : `&current_price=${currentPrice}`}`);
 
   const [requested, setRequested] = useState<Map<number, number>>(new Map()); // listing → enquiry
   const [chosen, setChosen] = useState<number[] | null>(null); // null = the top 3 by default
@@ -42,6 +44,11 @@ export default function RequirementMatchesPage() {
         return enquiryId === undefined ? m : { ...m, quote_requested: true, enquiry_id: enquiryId };
       }),
     [result.data, requested],
+  );
+  const homes = useMemo(() => (result.data ? [{ location: result.data.buyer_location, label: "Your facility" }] : []), [result.data]);
+  const pins = useMemo(
+    () => (result.data?.matches ?? []).map((m) => ({ id: m.listing_id, location: m.location, label: m.company_name })),
+    [result.data],
   );
   const selected = chosen ?? matches.slice(0, MAX_COMPARE).map((m) => m.listing_id);
   const compared = matches.filter((m) => selected.includes(m.listing_id));
@@ -111,6 +118,19 @@ export default function RequirementMatchesPage() {
 
           {result.loading && !result.data && <Loading label="Finding matches and road distances…" />}
 
+          {result.data && matches.length > 0 && (
+            <div className="mt-4 grid gap-4 rounded-lg border border-gray-200 p-4 md:grid-cols-2">
+              <FigureInput
+                id="current-price"
+                label="What you pay per tonne today"
+                hint="Used only on this page to work out savings. It is not saved or shared."
+                applied={currentPrice}
+                onApply={setCurrentPrice}
+              />
+              {result.data.current_price_per_tonne !== null && <RawMaterialSavings data={result.data} need={r.quantity_tonnes_per_month} />}
+            </div>
+          )}
+
           {result.data && matches.length === 0 && (
             <div className="mt-4">
               <Empty title="No matches yet">
@@ -173,7 +193,7 @@ export default function RequirementMatchesPage() {
                   ))}
                 </div>
                 <div className="lg:sticky lg:top-4 lg:h-[calc(100vh-2rem)]">
-                  <MatchMap buyer={result.data!.buyer_location} matches={result.data!.matches} activeId={activeId} onPick={pick} />
+                  <PinMap homes={homes} pins={pins} activeId={activeId} onPick={pick} label="Map of your facility and matching suppliers" />
                 </div>
               </div>
             </>
@@ -196,5 +216,32 @@ export default function RequirementMatchesPage() {
         </>
       )}
     </main>
+  );
+}
+
+function RawMaterialSavings({ data, need }: { data: MatchesResult; need: string }) {
+  const priced = data.matches.filter((m) => m.cost.saving !== null);
+  const best = priced.reduce<Match | null>((a, m) => (a === null || Number(m.cost.saving!.per_month) > Number(a.cost.saving!.per_month) ? m : a), null);
+  const today = rupees(data.current_price_per_tonne!);
+  if (best === null) {
+    return (
+      <SavingsCard title="Raw material saved per month" amount={null}>
+        None of these suppliers has given a price yet, so a saving can&apos;t be worked out. Ask for a quote to get one.
+      </SavingsCard>
+    );
+  }
+  const saving = best.cost.saving!;
+  if (Number(saving.per_month) <= 0) {
+    return (
+      <SavingsCard title="Raw material saved per month" amount={null}>
+        No priced match is cheaper than your {today} / tonne once freight is added.
+      </SavingsCard>
+    );
+  }
+  return (
+    <SavingsCard title="Raw material saved per month" amount={`Up to ${rupees(saving.per_month)}`}>
+      With {best.company_name}: {today} today − {rupees(best.cost.delivered_per_tonne!)} delivered = {rupees(saving.per_tonne)} / tonne × {tonnesPerMonth(need)}.
+      <span className="block text-xs text-emerald-800">Estimate. Freight is an assumption; the supplier&apos;s quote decides the real price.</span>
+    </SavingsCard>
   );
 }

@@ -1,14 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { HazardBadge } from "@/components/badges";
+import { ClaimButton } from "@/components/claim-button";
 import { SourceLink } from "@/components/source-link";
 import { Empty, ErrorMessage, Loading } from "@/components/states";
-import { api } from "@/lib/api";
 import { trustText } from "@/lib/format";
-import { useAuth } from "@/lib/auth";
 import type { PublicListing, PublicProfile } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
@@ -19,51 +17,6 @@ function UnclaimedBadge() {
 function quantity(l: PublicListing): string {
   if (l.quantity_tonnes_per_month === null) return "Not provided";
   return `${Number(l.quantity_tonnes_per_month).toLocaleString("en-IN", { maximumFractionDigits: 1 })} t/month (annual figure ÷ 12)`;
-}
-
-function ClaimButton({ companyId }: { companyId: number }) {
-  const { me, refresh } = useAuth();
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const style = "rounded-md border border-emerald-600 px-3 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50 disabled:opacity-60";
-
-  if (!me) {
-    return (
-      <Link href="/login?next=/profile" className={style}>
-        Claim this profile
-      </Link>
-    );
-  }
-  if (me.user.role !== "supplier") {
-    return <p className="text-xs text-gray-500">Only supplier accounts can claim a company profile.</p>;
-  }
-
-  const claim = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      await api(`/profiles/${companyId}/claim`, { method: "POST" });
-      await refresh();
-      router.push("/supplier");
-    } catch (e) {
-      setError((e as Error).message);
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="text-right">
-      <button onClick={claim} disabled={busy} className={style}>
-        {busy ? "Claiming…" : "Claim this profile"}
-      </button>
-      {error && (
-        <p className="mt-1 max-w-xs text-xs text-red-700" role="alert">
-          {error}
-        </p>
-      )}
-    </div>
-  );
 }
 
 function ProfileCard({ profile }: { profile: PublicProfile }) {
@@ -80,7 +33,12 @@ function ProfileCard({ profile }: { profile: PublicProfile }) {
             {company.industry ?? "Industry: Not provided"} · {company.city ?? "City: Not provided"} · Trust score: {trustText(company.trust_score)}
           </p>
         </div>
-        <ClaimButton companyId={company.id} />
+        <div className="flex flex-col items-end gap-2">
+          <ClaimButton companyId={company.id} returnTo={`/profile/${company.id}`} />
+          <Link href={`/profile/${company.id}`} className="text-sm text-emerald-700 underline">
+            Full profile
+          </Link>
+        </div>
       </div>
 
       {facilities.map((f) => (

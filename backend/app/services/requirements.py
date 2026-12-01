@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from ..models import Enquiry, Facility, Requirement, RequirementStatus, User
 from ..schemas.requirements import RequirementContent, RequirementCreateIn, RequirementUpdateIn, SpecRange
+from . import matching
 from .errors import ServiceError
 from .extraction import reviewed_extraction
 from .facilities import company_id, own_facility
@@ -54,6 +55,13 @@ def _apply(db: Session, user: User, requirement: Requirement, body: RequirementC
     requirement.spec = spec_json(body.spec)
 
 
+def _posted(db: Session, user: User, requirement_id: int) -> Requirement:
+    """Reload after a save; if the requirement is open, alert nearby suppliers whose listings match it well (P14)."""
+    requirement = get_own(db, user, requirement_id)
+    matching.alert_suppliers(db, requirement)
+    return requirement
+
+
 def create(db: Session, user: User, body: RequirementCreateIn) -> Requirement:
     requirement = Requirement(status=RequirementStatus.open)
     if body.extraction_id is not None:
@@ -61,7 +69,7 @@ def create(db: Session, user: User, body: RequirementCreateIn) -> Requirement:
     _apply(db, user, requirement, body)
     db.add(requirement)
     db.commit()
-    return get_own(db, user, requirement.id)
+    return _posted(db, user, requirement.id)
 
 
 def update(db: Session, user: User, requirement_id: int, body: RequirementUpdateIn) -> Requirement:
@@ -69,14 +77,14 @@ def update(db: Session, user: User, requirement_id: int, body: RequirementUpdate
     _apply(db, user, requirement, body)
     requirement.status = body.status
     db.commit()
-    return get_own(db, user, requirement_id)
+    return _posted(db, user, requirement_id)
 
 
 def set_status(db: Session, user: User, requirement_id: int, status: str) -> Requirement:
     requirement = get_own(db, user, requirement_id)
     requirement.status = RequirementStatus(status)
     db.commit()
-    return requirement
+    return _posted(db, user, requirement_id)
 
 
 def delete(db: Session, user: User, requirement_id: int) -> None:

@@ -17,20 +17,33 @@ from sqlalchemy.orm import Session, selectinload
 from ..models import Alert, Company, Enquiry, Facility, Listing, ListingStatus, Requirement, RequirementStatus, User, UserRole
 from ..schemas.catalogue import DataSourceRead
 from ..schemas.common import GeoPoint
-from ..schemas.matching import Excluded, Match, MatchesOut, Reason, ScoreBreakdown, SortBy, SpecFit
-from . import cost, routing
+from ..schemas.matching import (
+    Excluded,
+    Match,
+    MatchesOut,
+    NearbyBuyer,
+    NearbyBuyersOut,
+    NearbyFacility,
+    Reason,
+    ScoreBreakdown,
+    SortBy,
+    SpecFit,
+)
+from . import cost, requirements, routing
 from .composition import read_composition
 from .errors import ServiceError
-from .requirements import get_own as get_own_requirement
+from .facilities import company_id as own_company_id
 
 MATERIAL_EXACT, MATERIAL_RELATED = 35, 20
 QUANTITY, SPEC, DISTANCE, TRUST, TRUST_NEUTRAL = 20, 25, 10, 10, 5
 TRUST_SCALE = 5.0
 TOP_N = 20
 ALERT_MIN_SCORE = 60
+NEARBY_KM = 150  # supplier "Nearby Buyers" radius, also capped by each buyer's own maximum distance
 MATCHABLE = (ListingStatus.active, ListingStatus.unclaimed_public)
 
 SpecResult = Literal["met", "unknown", "failed"]
+Audience = Literal["buyer", "supplier"]  # whose screen the reasons are written for
 
 
 @dataclass
@@ -71,13 +84,14 @@ def material_points(requirement: Requirement, listing: Listing) -> tuple[int, Re
     return None
 
 
-def quantity_points(need: Decimal, offered: Decimal | None) -> tuple[int, Reason]:
+def quantity_points(need: Decimal, offered: Decimal | None, audience: Audience = "buyer") -> tuple[int, Reason]:
     if offered is None:
         return 0, Reason(kind="verify", text="Quantity not provided — verify")
     share = offered / need
     points = round(QUANTITY * min(share, Decimal(1)))
     if share >= 1:
-        return points, Reason(kind="good", text=f"Quantity {_num(offered)} t/month covers your full need of {_num(need)} t/month")
+        whose = "your" if audience == "buyer" else "the buyer's"
+        return points, Reason(kind="good", text=f"Quantity {_num(offered)} t/month covers {whose} full need of {_num(need)} t/month")
     return points, Reason(kind="verify", text=f"Quantity {_num(offered)} t/month covers {round(share * 100)}% of need")
 
 
@@ -132,14 +146,28 @@ def distance_points(km: Decimal, max_km: Decimal) -> tuple[int, Reason]:
     return points, Reason(kind="good", text=f"{_num(round(km))} km away in a straight line")
 
 
-def trust_points(trust_score: float | None) -> tuple[int, Reason]:
+def trust_points(trust_score: float | None, audience: Audience = "buyer") -> tuple[int, Reason]:
+    """The supplier's trust score. On the supplier's own screen it is "your" score."""
+    whose = "Trust score" if audience == "buyer" else "Your trust score"
     if trust_score is None:
-        return TRUST_NEUTRAL, Reason(kind="verify", text="No ratings yet — neutral trust score")
-    return round(TRUST * min(trust_score, TRUST_SCALE) / TRUST_SCALE), Reason(kind="good", text=f"Trust score {trust_score:.1f} / 5")
+        text = "No ratings yet — neutral trust score" if audience == "buyer" else "You have no ratings yet — neutral trust score"
+        return TRUST_NEUTRAL, Reason(kind="verify", text=text)
+    return round(TRUST * min(trust_score, TRUST_SCALE) / TRUST_SCALE), Reason(kind="good", text=f"{whose} {trust_score:.1f} / 5")
 
 
-def score_listing(requirement: Requirement, listing: Listing, straight_line_km: Decimal, buyer_spcb_authorised: bool) -> Scored | Failed | None:
-    """Score one listing against one requirement. None = unrelated material; Failed = a spec range is explicitly not met."""
+def hazard_warning(audience: Audience) -> Reason:
+    if audience == "buyer":
+        return Reason(kind="warning", text="Hazardous material: only an SPCB-authorised receiver can take it, and your company is not marked as authorised")
+    return Reason(kind="warning", text="Hazardous material: this buyer is not marked as SPCB-authorised, so a deal can't be agreed until they are")
+
+
+def score_listing(
+    requirement: Requirement, listing: Listing, straight_line_km: Decimal, buyer_spcb_authorised: bool, audience: Audience = "buyer"
+) -> Scored | Failed | None:
+    """Score one listing against one requirement. None = unrelated material; Failed = a spec range is explicitly not met.
+
+    The score is the same for both sides; `audience` only words the reasons for the buyer's or the supplier's screen.
+    """
     material = material_points(requirement, listing)
     if material is None:
         return None
@@ -157,13 +185,13 @@ def score_listing(requirement: Requirement, listing: Listing, straight_line_km: 
         spec_reasons.append(Reason(kind="good" if result == "met" else "verify", text=text))
     spec_pts = round(SPEC * (met + unknown / 2) / len(spec)) if spec else SPEC
 
-    quantity_pts, quantity_reason = quantity_points(requirement.quantity_tonnes_per_month, listing.quantity_tonnes_per_month)
+    quantity_pts, quantity_reason = quantity_points(requirement.quantity_tonnes_per_month, listing.quantity_tonnes_per_month, audience)
     distance_pts, distance_reason = distance_points(straight_line_km, requirement.max_distance_km)
-    trust_pts, trust_reason = trust_points(listing.facility.company.trust_score)
+    trust_pts, trust_reason = trust_points(listing.facility.company.trust_score, audience)
 
     reasons = [material_reason, quantity_reason, *spec_reasons, distance_reason, trust_reason]
     if listing.is_hazardous and not buyer_spcb_authorised:
-        reasons.insert(0, Reason(kind="warning", text="Hazardous material: only an SPCB-authorised receiver can take it, and your company is not marked as authorised"))
+        reasons.insert(0, hazard_warning(audience))
     breakdown = ScoreBreakdown(material=material_pts, quantity=quantity_pts, spec=spec_pts, distance=distance_pts, trust=trust_pts)
     return Scored(
         score=material_pts + quantity_pts + spec_pts + distance_pts + trust_pts,
@@ -209,8 +237,11 @@ def _sort(matches: list[Match], sort: SortBy) -> list[Match]:
     return matches
 
 
-def find_matches(db: Session, user: User, requirement_id: int, sort: SortBy = "score") -> MatchesOut:
-    requirement = get_own_requirement(db, user, requirement_id)
+def find_matches(
+    db: Session, user: User, requirement_id: int, sort: SortBy = "score", current_price: Decimal | None = None
+) -> MatchesOut:
+    """`current_price` is the buyer's own ₹/t today (optional); when given, each match carries the saving."""
+    requirement = requirements.get_own(db, user, requirement_id)
     buyer_location = GeoPoint.from_db(requirement.facility.location)
     if buyer_location is None:
         raise ServiceError(422, "Add a map location to this facility to see matches.")
@@ -257,7 +288,7 @@ def find_matches(db: Session, user: User, requirement_id: int, sort: SortBy = "s
             reasons=result.reasons,
             straight_line_km=km,
             route=route,
-            cost=cost.match_cost(listing.price_per_tonne, route.road_km, rate, requirement.quantity_tonnes_per_month),
+            cost=cost.match_cost(listing.price_per_tonne, route.road_km, rate, requirement.quantity_tonnes_per_month, current_price),
             source=DataSourceRead.model_validate(listing.data_source) if listing.data_source else None,
             quote_requested=listing.id in quoted,
             enquiry_id=quoted.get(listing.id),
@@ -269,18 +300,21 @@ def find_matches(db: Session, user: User, requirement_id: int, sort: SortBy = "s
         buyer_location=buyer_location,
         sort=sort,
         freight_rate_per_tonne_km=rate,
+        current_price_per_tonne=current_price,
         matches=_sort(matches, sort),
         excluded_count=len(excluded),
         excluded=excluded,
     )
 
 
-def alert_buyers(db: Session, listing: Listing) -> int:
-    """When a listing is active, alert buyers whose open requirements it matches with score ≥ 60. Returns alerts created."""
-    if listing.status != ListingStatus.active:
-        return 0
+def _open_requirements_near(db: Session, listing: Listing, cap_km: float | None = None) -> list[tuple[Requirement, Decimal]]:
+    """Open requirements of other companies whose facility is within the buyer's maximum distance of the listing
+    (and within `cap_km`, when given), with the straight-line distance in km."""
     here = _location_of(listing.facility_id)
     km = (func.ST_Distance(Facility.location, here) / 1000).label("km")
+    radius_km = cast(Requirement.max_distance_km, Float)
+    if cap_km is not None:
+        radius_km = func.least(radius_km, cap_km)
     rows = db.execute(
         select(Requirement, km)
         .join(Requirement.facility)
@@ -288,23 +322,148 @@ def alert_buyers(db: Session, listing: Listing) -> int:
             Requirement.status == RequirementStatus.open,
             Facility.location.is_not(None),
             Facility.company_id != listing.facility.company_id,
-            func.ST_DWithin(Facility.location, here, cast(Requirement.max_distance_km, Float) * 1000),
+            func.ST_DWithin(Facility.location, here, radius_km * 1000),
         )
-        .options(selectinload(Requirement.material), selectinload(Requirement.facility))
+        .options(selectinload(Requirement.material), selectinload(Requirement.facility).selectinload(Facility.company))
     ).all()
+    return [(requirement, Decimal(str(distance)).quantize(Decimal("0.1"))) for requirement, distance in rows]
+
+
+def _add_alerts(db: Session, user_ids: list[int], listing_id: int, requirement_id: int) -> int:
     created = 0
-    for requirement, distance in rows:
-        # The alert is about fit, so the buyer's SPCB status (a warning, not points) doesn't matter here.
-        result = score_listing(requirement, listing, Decimal(str(distance)), buyer_spcb_authorised=True)
-        if not isinstance(result, Scored) or result.score < ALERT_MIN_SCORE:
-            continue
-        buyers = db.scalars(select(User.id).where(User.company_id == requirement.facility.company_id, User.role == UserRole.buyer))
-        for user_id in buyers:
-            exists = db.scalar(
-                select(Alert.id).where(Alert.user_id == user_id, Alert.listing_id == listing.id, Alert.requirement_id == requirement.id)
-            )
-            if exists is None:
-                db.add(Alert(user_id=user_id, listing_id=listing.id, requirement_id=requirement.id))
-                created += 1
+    for user_id in user_ids:
+        exists = db.scalar(select(Alert.id).where(Alert.user_id == user_id, Alert.listing_id == listing_id, Alert.requirement_id == requirement_id))
+        if exists is None:
+            db.add(Alert(user_id=user_id, listing_id=listing_id, requirement_id=requirement_id))
+            created += 1
+    return created
+
+
+def _users(db: Session, company_id: int, role: UserRole) -> list[int]:
+    return list(db.scalars(select(User.id).where(User.company_id == company_id, User.role == role)))
+
+
+def _strong(requirement: Requirement, listing: Listing, km: Decimal) -> bool:
+    # The alert is about fit, so the buyer's SPCB status (a warning, not points) doesn't matter here.
+    result = score_listing(requirement, listing, km, buyer_spcb_authorised=True)
+    return isinstance(result, Scored) and result.score >= ALERT_MIN_SCORE
+
+
+def alert_buyers(db: Session, listing: Listing) -> int:
+    """When a listing is active, alert buyers whose open requirements it matches with score ≥ 60. Returns alerts created."""
+    if listing.status != ListingStatus.active:
+        return 0
+    created = 0
+    for requirement, km in _open_requirements_near(db, listing):
+        if _strong(requirement, listing, km):
+            created += _add_alerts(db, _users(db, requirement.facility.company_id, UserRole.buyer), listing.id, requirement.id)
     db.commit()
     return created
+
+
+def alert_suppliers(db: Session, requirement: Requirement) -> int:
+    """When a requirement is open, alert suppliers whose active listings within 150 km match it with score ≥ 60
+    (the same nearby demand they see under "Nearby Buyers"). Returns alerts created."""
+    if requirement.status != RequirementStatus.open:
+        return 0
+    here = _location_of(requirement.facility_id)
+    radius_m = min(float(requirement.max_distance_km), NEARBY_KM) * 1000
+    rows = db.execute(
+        select(Listing, (func.ST_Distance(Facility.location, here) / 1000).label("km"))
+        .join(Listing.facility)
+        .where(
+            Listing.status == ListingStatus.active,
+            Facility.location.is_not(None),
+            Facility.company_id != requirement.facility.company_id,
+            func.ST_DWithin(Facility.location, here, radius_m),
+        )
+        .options(selectinload(Listing.material), selectinload(Listing.facility).selectinload(Facility.company))
+    ).all()
+    created = 0
+    for listing, distance in rows:
+        if _strong(requirement, listing, Decimal(str(distance)).quantize(Decimal("0.1"))):
+            created += _add_alerts(db, _users(db, listing.facility.company_id, UserRole.supplier), listing.id, requirement.id)
+    db.commit()
+    return created
+
+
+# --- Supplier: nearby buyers (matching in reverse) ------------------------------
+
+
+def find_buyers(db: Session, user: User, disposal_cost: Decimal | None = None) -> NearbyBuyersOut:
+    """Open requirements within 150 km (and within each buyer's own maximum distance) that the supplier's active
+    listings match. Each requirement appears once, with the supplier's best-scoring listing for it.
+
+    `disposal_cost` is the supplier's own ₹/t to dispose of the by-product today (optional); when given, each
+    result carries the disposal cost avoided per month.
+    """
+    company = own_company_id(user)
+    listings = list(
+        db.scalars(
+            select(Listing)
+            .join(Listing.facility)
+            .where(Facility.company_id == company, Listing.status == ListingStatus.active, Facility.location.is_not(None))
+            .options(selectinload(Listing.material), selectinload(Listing.facility).selectinload(Facility.company))
+            .order_by(Listing.id)
+        )
+    )
+
+    best: dict[int, tuple[Requirement, Listing, Decimal, Scored]] = {}
+    for listing in listings:
+        for requirement, km in _open_requirements_near(db, listing, NEARBY_KM):
+            spcb = requirement.facility.company.spcb_authorised
+            result = score_listing(requirement, listing, km, spcb, audience="supplier")
+            if not isinstance(result, Scored):
+                continue
+            current = best.get(requirement.id)
+            if current is None or (result.score, -km) > (current[3].score, -current[2]):
+                best[requirement.id] = (requirement, listing, km, result)
+    ranked = sorted(best.values(), key=lambda row: (-row[3].score, row[2], row[0].id))[:TOP_N]
+
+    enquiries = dict(
+        db.execute(
+            select(Enquiry.requirement_id, Enquiry.id).where(
+                Enquiry.supplier_company_id == company, Enquiry.requirement_id.in_([r.id for r, *_ in ranked])
+            )
+        ).all()
+    ) if ranked else {}
+
+    facilities = {listing.facility.id: listing.facility for listing in listings}
+    buyers = [
+        NearbyBuyer(
+            requirement_id=requirement.id,
+            company_id=requirement.facility.company_id,
+            company_name=requirement.facility.company.name,
+            city=requirement.facility.city or requirement.facility.company.city,
+            location=GeoPoint.model_validate(GeoPoint.from_db(requirement.facility.location)),
+            material_wanted=requirement.material_name or (requirement.material.name if requirement.material else None),
+            category=requirement.category,
+            quantity_tonnes_per_month=requirement.quantity_tonnes_per_month,
+            max_price_per_tonne=requirement.max_price_per_tonne,
+            max_distance_km=requirement.max_distance_km,
+            spcb_authorised=requirement.facility.company.spcb_authorised,
+            trust_score=requirement.facility.company.trust_score,
+            listing_id=listing.id,
+            listing_title=listing.title,
+            score=result.score,
+            breakdown=result.breakdown,
+            spec_fit=result.spec_fit,
+            reasons=result.reasons,
+            straight_line_km=km,
+            enquiry_id=enquiries.get(requirement.id),
+            disposal_avoided=cost.disposal_avoided(
+                disposal_cost, cost.tonnes_taken(listing.quantity_tonnes_per_month, requirement.quantity_tonnes_per_month)
+            ),
+        )
+        for requirement, listing, km, result in ranked
+    ]
+    return NearbyBuyersOut(
+        radius_km=NEARBY_KM,
+        facilities=[
+            NearbyFacility(id=f.id, name=f.name, location=GeoPoint.model_validate(GeoPoint.from_db(f.location)))
+            for f in facilities.values()
+        ],
+        active_listings=len(listings),
+        disposal_cost_per_tonne=disposal_cost,
+        buyers=buyers,
+    )

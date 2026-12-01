@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { AlertsBell } from "@/components/alerts-bell";
 import { useAuth } from "@/lib/auth";
 
 export interface Tab {
@@ -26,6 +27,12 @@ export function DashboardShell({ title, subtitle, tabs }: { title: string; subti
           </Link>
           <div className="flex items-center gap-4 text-sm">
             <span className="hidden text-gray-600 sm:inline">{me?.company?.name} · {me?.user.email}</span>
+            {me?.company && (
+              <Link href={`/profile/${me.company.id}`} className="font-medium text-gray-700 hover:text-gray-900">
+                Company profile
+              </Link>
+            )}
+            <AlertsBell />
             <button
               onClick={async () => {
                 await logout();

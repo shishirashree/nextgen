@@ -7,6 +7,7 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { DealList, EnquiryList } from "@/components/deal-lists";
 import { FacilityCard } from "@/components/facility-card";
 import { ListingCard } from "@/components/listing-card";
+import { NearbyBuyers } from "@/components/nearby-buyers";
 import { Empty, ErrorMessage, Loading } from "@/components/states";
 import { useApi } from "@/lib/use-api";
 import type { SupplierListing, SupplierOverview } from "@/lib/types";
@@ -78,7 +79,7 @@ function SupplierDashboard() {
         {
           id: "nearby",
           label: "Nearby Buyers",
-          content: <Empty title="No nearby buyers to show">Buyers with open requirements near your facility will appear here once you have a listing.</Empty>,
+          content: <NearbyBuyers />,
         },
         {
           id: "deals",
