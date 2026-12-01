@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { DashboardShell } from "@/components/dashboard-shell";
+import { DealList, EnquiryList } from "@/components/deal-lists";
 import { FacilityCard } from "@/components/facility-card";
 import { RequirementCard, requirementTitle } from "@/components/requirement-card";
 import { Empty, ErrorMessage, Loading } from "@/components/states";
@@ -84,21 +85,13 @@ function BuyerDashboard() {
           id: "enquiries",
           label: "Enquiries",
           count: data.enquiries,
-          content:
-            data.enquiries === 0 ? (
-              <Empty title="No enquiries yet">Enquiries you send to suppliers will appear here.</Empty>
-            ) : (
-              <p className="text-sm text-gray-700">
-                You have sent {data.enquiries} quote {data.enquiries === 1 ? "request" : "requests"}. Each one shows as “Quote requested” on the
-                Matches page of its requirement.
-              </p>
-            ),
+          content: <EnquiryList emptyText="Use “Request quote” on a match to open a deal room with a supplier." />,
         },
         {
           id: "deals",
           label: "Deals",
           count: data.deals,
-          content: data.deals === 0 && <Empty title="No deals yet">Deals agreed with suppliers will appear here.</Empty>,
+          content: <DealList emptyText="Create a deal summary in a deal room once a supplier's quote is accepted." />,
         },
       ]}
     />

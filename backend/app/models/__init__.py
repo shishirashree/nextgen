@@ -1,7 +1,7 @@
 """Import every model so Base.metadata is complete (used by Alembic)."""
 from .accounts import Company, Facility, User
 from .catalogue import DataSource, Extraction, Listing, Material, Requirement
-from .deals import Alert, Deal, Enquiry, Meeting, Message, Quote, Rating
+from .deals import Alert, Deal, Enquiry, EnquiryRead, Meeting, Message, Quote, Rating
 from .enums import (
     DealStatus,
     EnquiryStatus,
@@ -20,6 +20,7 @@ __all__ = [
     "Deal",
     "DealStatus",
     "Enquiry",
+    "EnquiryRead",
     "EnquiryStatus",
     "Extraction",
     "Facility",

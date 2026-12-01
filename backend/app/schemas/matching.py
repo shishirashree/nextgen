@@ -72,6 +72,7 @@ class Match(BaseModel):
     cost: Cost
     source: DataSourceRead | None
     quote_requested: bool
+    enquiry_id: int | None  # the deal room, once a quote is requested
 
 
 class Excluded(BaseModel):

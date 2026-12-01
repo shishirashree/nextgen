@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { DashboardShell } from "@/components/dashboard-shell";
+import { DealList, EnquiryList } from "@/components/deal-lists";
 import { FacilityCard } from "@/components/facility-card";
 import { ListingCard } from "@/components/listing-card";
 import { Empty, ErrorMessage, Loading } from "@/components/states";
@@ -72,14 +73,7 @@ function SupplierDashboard() {
           id: "enquiries",
           label: "Enquiries",
           count: data.enquiries,
-          content:
-            data.enquiries === 0 ? (
-              <Empty title="No enquiries yet">When a buyer asks about one of your listings, the enquiry will appear here.</Empty>
-            ) : (
-              <p className="text-sm text-gray-700">
-                Buyers have sent you {data.enquiries} quote {data.enquiries === 1 ? "request" : "requests"}.
-              </p>
-            ),
+          content: <EnquiryList emptyText="When a buyer asks about one of your listings, the enquiry will appear here." />,
         },
         {
           id: "nearby",
@@ -90,7 +84,7 @@ function SupplierDashboard() {
           id: "deals",
           label: "Deals",
           count: data.deals,
-          content: data.deals === 0 && <Empty title="No deals yet">Deals agreed with buyers will appear here.</Empty>,
+          content: <DealList emptyText="Create a deal summary in a deal room once the buyer accepts your quote." />,
         },
       ]}
     />

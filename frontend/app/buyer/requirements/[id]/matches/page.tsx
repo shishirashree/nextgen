@@ -29,7 +29,7 @@ export default function RequirementMatchesPage() {
   const [sort, setSort] = useState<MatchSort>("score");
   const result = useApi<MatchesResult>(`/requirements/${id}/matches?sort=${sort}`);
 
-  const [requested, setRequested] = useState<Set<number>>(new Set());
+  const [requested, setRequested] = useState<Map<number, number>>(new Map()); // listing → enquiry
   const [chosen, setChosen] = useState<number[] | null>(null); // null = the top 3 by default
   const [activeId, setActiveId] = useState<number | null>(null);
   const [comparing, setComparing] = useState(false);
@@ -37,7 +37,10 @@ export default function RequirementMatchesPage() {
   const compareBox = useRef<HTMLDivElement>(null);
 
   const matches: Match[] = useMemo(
-    () => (result.data?.matches ?? []).map((m) => (requested.has(m.listing_id) ? { ...m, quote_requested: true } : m)),
+    () => (result.data?.matches ?? []).map((m) => {
+        const enquiryId = requested.get(m.listing_id);
+        return enquiryId === undefined ? m : { ...m, quote_requested: true, enquiry_id: enquiryId };
+      }),
     [result.data, requested],
   );
   const selected = chosen ?? matches.slice(0, MAX_COMPARE).map((m) => m.listing_id);
@@ -54,7 +57,7 @@ export default function RequirementMatchesPage() {
     setActiveId(listingId);
     cards.current.get(listingId)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   };
-  const onRequested = (listingId: number) => setRequested((s) => new Set(s).add(listingId));
+  const onRequested = (listingId: number, enquiryId: number) => setRequested((s) => new Map(s).set(listingId, enquiryId));
 
   const r = requirement.data;
   const error = requirement.error ?? (r ? result.error : null);

@@ -236,6 +236,7 @@ export interface Match {
   cost: { price_per_tonne: string | null; freight_per_tonne: string; delivered_per_tonne: string | null; monthly_cost: string | null };
   source: DataSource | null;
   quote_requested: boolean;
+  enquiry_id: number | null;
 }
 
 export interface MatchesResult {
@@ -246,4 +247,139 @@ export interface MatchesResult {
   matches: Match[];
   excluded_count: number;
   excluded: { listing_id: number; company_name: string; material_name: string; reason: string }[];
+}
+
+// --- Deal room (P11–P13) -------------------------------------------------------
+
+export type Side = "buyer" | "supplier";
+export type EnquiryStatus = "enquiry" | "quote" | "sample_test" | "terms_agreed" | "delivered" | "cancelled";
+export type FreightBy = "buyer" | "supplier";
+export type QuoteStatus = "sent" | "accepted" | "rejected";
+export type DealStatus = "draft" | "agreed" | "completed" | "cancelled";
+
+export interface PartyCompany {
+  id: number;
+  name: string;
+  city: string | null;
+  spcb_authorised: boolean;
+  trust_score: number | null;
+}
+
+export interface ChatMessage {
+  id: number;
+  enquiry_id: number;
+  sender_user_id: number;
+  sender_side: Side | null;
+  body: string;
+  is_system: boolean;
+  attachment_name: string | null;
+  created_at: string;
+}
+
+export interface QuoteInput {
+  price_per_tonne: string;
+  quantity_tonnes: string;
+  freight_by: FreightBy;
+  valid_until: string;
+}
+
+export interface Quote extends QuoteInput {
+  id: number;
+  status: QuoteStatus;
+  created_at: string;
+}
+
+export interface Meeting {
+  id: number;
+  scheduled_at: string;
+  duration_minutes: number;
+  room_name: string;
+  url: string;
+}
+
+export interface DealTerms {
+  quantity_tonnes: string;
+  price_per_tonne: string;
+  freight_by: FreightBy;
+  delivery_schedule: string;
+  payment_terms: string;
+}
+
+export interface Deal {
+  id: number;
+  enquiry_id: number;
+  status: DealStatus;
+  material_name: string;
+  terms: DealTerms;
+  deal_value: string;
+  platform_fee: string;
+  platform_fee_percent: string;
+  buyer_accepted: boolean;
+  supplier_accepted: boolean;
+  created_at: string;
+  agreed_at: string | null;
+  delivered_at: string | null;
+}
+
+export interface RatingInput {
+  quality: number;
+  timeliness: number;
+  communication: number;
+  comment: string | null;
+}
+
+export interface Rating extends RatingInput {
+  id: number;
+  from_side: Side;
+  created_at: string;
+}
+
+export interface EnquiryDetail {
+  id: number;
+  status: EnquiryStatus;
+  created_at: string;
+  my_side: Side;
+  listing_id: number;
+  listing_title: string;
+  material_name: string;
+  is_hazardous: boolean;
+  requirement_id: number | null;
+  requirement_quantity_tonnes_per_month: string | null;
+  delivered_to: string | null;
+  buyer: PartyCompany;
+  supplier: PartyCompany;
+  contacts: { buyer_emails: string[]; supplier_emails: string[] } | null;
+  quotes: Quote[];
+  meetings: Meeting[];
+  deal: Deal | null;
+  ratings: Rating[];
+  jitsi_domain: string;
+}
+
+export interface EnquirySummary {
+  id: number;
+  status: EnquiryStatus;
+  other_company: string;
+  material_name: string;
+  created_at: string;
+  last_message: string | null;
+  last_message_at: string | null;
+  unread_count: number;
+}
+
+export interface DealSummaryItem {
+  id: number;
+  enquiry_id: number;
+  status: DealStatus;
+  enquiry_status: EnquiryStatus;
+  other_company: string;
+  material_name: string;
+  deal_value: string;
+  platform_fee: string;
+  created_at: string;
+}
+
+export interface CallInfo {
+  room_name: string;
+  url: string;
 }

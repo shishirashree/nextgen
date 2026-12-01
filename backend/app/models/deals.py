@@ -53,8 +53,21 @@ class Message(Base):
     enquiry_id: Mapped[int] = mapped_column(ForeignKey("enquiries.id", ondelete="CASCADE"))
     sender_user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     body: Mapped[str] = mapped_column(Text)
+    # System notes (quote sent, meeting scheduled, ...) are posted on behalf of the user who caused them.
+    is_system: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     attachment_path: Mapped[str | None] = mapped_column(Text)
+    attachment_name: Mapped[str | None] = mapped_column(String(255))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class EnquiryRead(Base):
+    """The last message each user has seen in an enquiry; drives unread counts."""
+
+    __tablename__ = "enquiry_reads"
+
+    enquiry_id: Mapped[int] = mapped_column(ForeignKey("enquiries.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    last_read_message_id: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
 
 class Quote(Base):
@@ -73,16 +86,20 @@ class Quote(Base):
     status: Mapped[QuoteStatus] = mapped_column(
         Enum(QuoteStatus, name="quote_status"), default=QuoteStatus.sent, server_default=QuoteStatus.sent.value
     )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class Meeting(Base):
     __tablename__ = "meetings"
+    __table_args__ = (CheckConstraint("duration_minutes BETWEEN 15 AND 240", name="duration_range"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     enquiry_id: Mapped[int] = mapped_column(ForeignKey("enquiries.id", ondelete="CASCADE"), index=True)
     scheduled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    duration_minutes: Mapped[int] = mapped_column(Integer, default=30, server_default="30")
     room_name: Mapped[str] = mapped_column(String(200), unique=True)
     created_by: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class Deal(Base):
@@ -102,6 +119,11 @@ class Deal(Base):
     status: Mapped[DealStatus] = mapped_column(
         Enum(DealStatus, name="deal_status"), default=DealStatus.draft, server_default=DealStatus.draft.value, index=True
     )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    agreed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    enquiry: Mapped[Enquiry] = relationship()
 
 
 class Rating(Base):
@@ -122,6 +144,7 @@ class Rating(Base):
     timeliness: Mapped[int] = mapped_column(Integer)
     communication: Mapped[int] = mapped_column(Integer)
     comment: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class Alert(Base):

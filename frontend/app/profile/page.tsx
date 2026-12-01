@@ -7,6 +7,7 @@ import { HazardBadge } from "@/components/badges";
 import { SourceLink } from "@/components/source-link";
 import { Empty, ErrorMessage, Loading } from "@/components/states";
 import { api } from "@/lib/api";
+import { trustText } from "@/lib/format";
 import { useAuth } from "@/lib/auth";
 import type { PublicListing, PublicProfile } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
@@ -76,7 +77,7 @@ function ProfileCard({ profile }: { profile: PublicProfile }) {
             <UnclaimedBadge />
           </div>
           <p className="text-sm text-gray-600">
-            {company.industry ?? "Industry: Not provided"} · {company.city ?? "City: Not provided"}
+            {company.industry ?? "Industry: Not provided"} · {company.city ?? "City: Not provided"} · Trust score: {trustText(company.trust_score)}
           </p>
         </div>
         <ClaimButton companyId={company.id} />

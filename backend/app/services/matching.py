@@ -234,7 +234,7 @@ def find_matches(db: Session, user: User, requirement_id: int, sort: SortBy = "s
     points = [GeoPoint.model_validate(GeoPoint.from_db(listing.facility.location)) for listing, _, _ in top]
     routes = routing.road_routes(buyer_location, points, [km for _, km, _ in top])
     rate = cost.freight_rate()
-    quoted = set(db.scalars(select(Enquiry.listing_id).where(Enquiry.requirement_id == requirement.id)))
+    quoted = {listing_id: enquiry_id for listing_id, enquiry_id in db.execute(select(Enquiry.listing_id, Enquiry.id).where(Enquiry.requirement_id == requirement.id))}
 
     matches = [
         Match(
@@ -260,6 +260,7 @@ def find_matches(db: Session, user: User, requirement_id: int, sort: SortBy = "s
             cost=cost.match_cost(listing.price_per_tonne, route.road_km, rate, requirement.quantity_tonnes_per_month),
             source=DataSourceRead.model_validate(listing.data_source) if listing.data_source else None,
             quote_requested=listing.id in quoted,
+            enquiry_id=quoted.get(listing.id),
         )
         for (listing, km, result), point, route in zip(top, points, routes, strict=True)
     ]

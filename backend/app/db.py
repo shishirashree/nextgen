@@ -29,3 +29,8 @@ def get_db() -> Iterator[Session]:
         yield db
     finally:
         db.close()
+
+
+def get_session_factory() -> sessionmaker[Session]:
+    """For long-lived handlers (chat sockets) that open a short session per operation instead of holding one."""
+    return SessionLocal

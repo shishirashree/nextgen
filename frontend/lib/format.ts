@@ -81,3 +81,15 @@ export function hours(v: string | null): string {
   const m = total % 60;
   return h === 0 ? `${m} min` : `${h} h ${m} min`;
 }
+
+export function trustText(score: number | null): string {
+  return score === null ? "No ratings yet" : `${score.toFixed(1)} / 5`;
+}
+
+export function dateTime(iso: string): string {
+  return new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+}
+
+export function dateOnly(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-IN", { dateStyle: "medium" });
+}

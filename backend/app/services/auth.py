@@ -52,6 +52,22 @@ def decode_access_token(token: str) -> int:
         raise AuthError(401, "Session is invalid or has expired. Please log in again.")
 
 
+def user_from_token(db: Session, token: str | None) -> User:
+    """The logged-in user for a JWT from the cookie or an Authorization header."""
+    if not token:
+        raise AuthError(401, "Not logged in.")
+    user = db.get(User, decode_access_token(token))
+    if user is None:
+        raise AuthError(401, "Account no longer exists.")
+    return user
+
+
+def bearer_token(authorization: str | None, cookie: str | None) -> str | None:
+    if authorization and authorization.lower().startswith("bearer "):
+        return authorization[7:]
+    return cookie
+
+
 @dataclass
 class SignupResult:
     user: User

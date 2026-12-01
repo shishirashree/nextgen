@@ -1,3 +1,4 @@
+import { trustText } from "@/lib/format";
 import type { Company, Facility } from "@/lib/types";
 
 export function FacilityCard({ company, facility }: { company: Company; facility: Facility | null }) {
@@ -11,6 +12,7 @@ export function FacilityCard({ company, facility }: { company: Company; facility
         Location:{" "}
         {facility?.location ? `${facility.location.lat.toFixed(5)}, ${facility.location.lng.toFixed(5)}` : "Not provided"}
       </p>
+      <p className="text-gray-500">Trust score: {trustText(company.trust_score)}</p>
     </div>
   );
 }

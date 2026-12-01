@@ -11,12 +11,6 @@ from app.services.composition import composition_json, read_composition
 from tests.test_auth import signup_body
 
 
-@pytest.fixture()
-def uploads_dir(monkeypatch, tmp_path: Path) -> Path:
-    monkeypatch.setattr(get_settings(), "upload_dir", str(tmp_path))
-    return tmp_path
-
-
 def signup(client, role: str, email: str) -> dict[str, str]:
     r = client.post("/auth/signup", json=signup_body(role, email))
     assert r.status_code == 201, r.text

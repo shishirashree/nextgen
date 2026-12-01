@@ -1,6 +1,7 @@
 import os
 import subprocess
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from sqlalchemy import create_engine, text
@@ -53,7 +54,7 @@ def client(db_session_factory):
     """TestClient whose requests share the test's rolled-back transaction."""
     from fastapi.testclient import TestClient
 
-    from app.db import get_db
+    from app.db import get_db, get_session_factory
     from app.main import app
 
     def override():
@@ -64,6 +65,38 @@ def client(db_session_factory):
             s.close()
 
     app.dependency_overrides[get_db] = override
+    app.dependency_overrides[get_session_factory] = lambda: db_session_factory
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def uploads_dir(monkeypatch, tmp_path: Path) -> Path:
+    """Uploaded files go to a temporary folder."""
+    from app.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "upload_dir", str(tmp_path))
+    return tmp_path
+
+
+@pytest.fixture()
+def fresh_cache():
+    from app.services import routing
+
+    routing._cache.clear()
+    yield
+    routing._cache.clear()
+
+
+@pytest.fixture()
+def no_osrm(monkeypatch, fresh_cache):
+    """Routing service down (straight line × 1.3) and freight at ₹2 / t-km."""
+    from app.config import get_settings
+    from app.services import routing
+
+    def down(origin, dests):
+        raise OSError("routing service unreachable")
+
+    monkeypatch.setattr(routing, "_fetch_table", down)
+    monkeypatch.setattr(get_settings(), "freight_rate_per_tonne_km", 2.0)

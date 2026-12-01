@@ -1,8 +1,8 @@
 "use client";
 
 import { HazardBadge } from "@/components/badges";
-import { CompanyBadge, deliveredText, QuoteAction, roadText, specFitText } from "@/components/match-card";
-import { hours, rupees, tonnesPerMonth } from "@/lib/format";
+import { CompanyBadge, deliveredText, type OnRequested, QuoteAction, roadText, specFitText } from "@/components/match-card";
+import { hours, rupees, tonnesPerMonth, trustText } from "@/lib/format";
 import type { Match } from "@/lib/types";
 
 const ROWS: { label: string; value: (m: Match) => React.ReactNode }[] = [
@@ -14,7 +14,7 @@ const ROWS: { label: string; value: (m: Match) => React.ReactNode }[] = [
   { label: "Travel time", value: (m) => hours(m.route.duration_hours) },
   { label: "Quantity available", value: (m) => tonnesPerMonth(m.quantity_tonnes_per_month) },
   { label: "Spec fit", value: specFitText },
-  { label: "Trust score", value: (m) => (m.trust_score === null ? "No ratings yet" : `${m.trust_score.toFixed(1)} / 5`) },
+  { label: "Trust score", value: (m) => trustText(m.trust_score) },
   { label: "Match score", value: (m) => `${m.score} / 100` },
 ];
 
@@ -26,7 +26,7 @@ export function CompareTable({
 }: {
   matches: Match[];
   requirementId: number;
-  onRequested: (listingId: number) => void;
+  onRequested: OnRequested;
   onClose: () => void;
 }) {
   return (

@@ -149,13 +149,6 @@ BUYER = GeoPoint(lat=12.3502, lng=76.6110)
 A, B = GeoPoint(lat=12.30, lng=76.65), GeoPoint(lat=12.97, lng=77.59)
 
 
-@pytest.fixture()
-def fresh_cache():
-    routing._cache.clear()
-    yield
-    routing._cache.clear()
-
-
 def test_osrm_table_parsed_and_cached(monkeypatch, fresh_cache):
     calls = []
 
@@ -189,15 +182,6 @@ def test_routing_falls_back_to_straight_line(monkeypatch, fresh_cache):
 
 
 # --- API ----------------------------------------------------------------------
-
-
-@pytest.fixture()
-def no_osrm(monkeypatch, fresh_cache):
-    def down(origin, dests):
-        raise OSError("routing service unreachable")
-
-    monkeypatch.setattr(routing, "_fetch_table", down)
-    monkeypatch.setattr(get_settings(), "freight_rate_per_tonne_km", 2.0)
 
 
 def move(db, fid: int, lat: float, lng: float) -> None:
@@ -281,7 +265,8 @@ def test_request_quote(client, db, no_osrm):
     assert r.status_code == 201 and r.json()["status"] == "enquiry"
     again = client.post("/enquiries", json={"listing_id": listing_id, "requirement_id": rid}, headers=buyer)
     assert again.json()["id"] == r.json()["id"]
-    assert client.get(f"/requirements/{rid}/matches", headers=buyer).json()["matches"][0]["quote_requested"] is True
+    match = client.get(f"/requirements/{rid}/matches", headers=buyer).json()["matches"][0]
+    assert match["quote_requested"] is True and match["enquiry_id"] == r.json()["id"]
 
     # A public (unclaimed) profile can't receive quote requests.
     company = Company(name="Public Works Ltd", claimed=False)

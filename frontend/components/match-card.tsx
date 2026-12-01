@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { forwardRef, useState } from "react";
 import { HazardBadge } from "@/components/badges";
 import { SourceLink } from "@/components/source-link";
 import { api } from "@/lib/api";
-import { hours, km, rupees, tonnesPerMonth } from "@/lib/format";
+import { hours, km, rupees, tonnesPerMonth, trustText } from "@/lib/format";
 import type { Match, MatchReason } from "@/lib/types";
 
 export function CompanyBadge({ claimed }: { claimed: boolean }) {
@@ -56,8 +57,10 @@ export function specFitText(m: Match): string {
   return unknown === 0 ? `${met} of ${total} met` : `${met} of ${total} met, ${unknown} to verify`;
 }
 
-/** "Request quote" for companies on the platform; unclaimed public profiles get an invite link instead. */
-export function QuoteAction({ match, requirementId, onRequested }: { match: Match; requirementId: number; onRequested: (listingId: number) => void }) {
+export type OnRequested = (listingId: number, enquiryId: number) => void;
+
+/** "Request quote" opens a deal room; unclaimed public profiles get an invite link instead. */
+export function QuoteAction({ match, requirementId, onRequested }: { match: Match; requirementId: number; onRequested: OnRequested }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -87,14 +90,23 @@ export function QuoteAction({ match, requirementId, onRequested }: { match: Matc
     );
   }
 
-  if (match.quote_requested) return <p className="text-sm font-medium text-emerald-700">✓ Quote requested</p>;
+  if (match.quote_requested && match.enquiry_id !== null) {
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm font-medium text-emerald-700">✓ Quote requested</span>
+        <Link href={`/deals/${match.enquiry_id}`} className="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700">
+          Open deal room
+        </Link>
+      </div>
+    );
+  }
 
   const request = async () => {
     setBusy(true);
     setError(null);
     try {
-      await api("/enquiries", { body: { listing_id: match.listing_id, requirement_id: requirementId } });
-      onRequested(match.listing_id);
+      const enquiry = await api<{ id: number }>("/enquiries", { body: { listing_id: match.listing_id, requirement_id: requirementId } });
+      onRequested(match.listing_id, enquiry.id);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -124,7 +136,7 @@ interface CardProps {
   requirementId: number;
   onSelect: () => void;
   onFocus: () => void;
-  onRequested: (listingId: number) => void;
+  onRequested: OnRequested;
 }
 
 export const MatchCard = forwardRef<HTMLElement, CardProps>(function MatchCard(
@@ -193,6 +205,10 @@ export const MatchCard = forwardRef<HTMLElement, CardProps>(function MatchCard(
         <div>
           <dt className="text-gray-500">Freight / tonne</dt>
           <dd className="text-gray-900">{rupees(m.cost.freight_per_tonne)}</dd>
+        </div>
+        <div>
+          <dt className="text-gray-500">Trust score</dt>
+          <dd className="text-gray-900">{trustText(m.trust_score)}</dd>
         </div>
       </dl>
 

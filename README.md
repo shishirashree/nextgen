@@ -179,4 +179,56 @@ npm run dev                                 # http://localhost:3000
 - `pytest` (91 tests in total) adds: exact, alias and category, unknown-spec, failed-spec, hazardous and no-spec scoring cases; spec checks; cost math and null price; OSRM parsing, caching and fallback; the matches endpoint (ranking, exclusion, cost, sort, own-only and 403); quote requests (unclaimed 409, duplicates, drafts); alerts (threshold, no duplicates).
 - **Try it:** log in as a buyer → Matches tab → **View matches** (1) → **Compare selected** (2) → **Request quote** (3). There must be active listings of the same material or category within range; the matches page shows a clear empty state otherwise.
 
+### P11 — Deal room: live chat and shared files ✅
+- **Request quote** now opens an enquiry with a first automatic message holding the delivered-cost estimate. The estimate is worked out as on the Matches page: listed price + road km × the freight rate ("assumption").
+- `/deals/{enquiryId}` is shared by buyer and supplier:
+  - **Top:** a status bar: Enquiry → Quote → Sample test → Terms agreed → Delivered.
+  - **Chat:** a live WebSocket at `/ws/enquiries/{id}`. The login JWT (cookie or `Authorization` header) is checked on connect. Only the two companies in the enquiry can join, and other websites' origins are refused. Messages are saved in the DB and history loads when you open the room. The socket reconnects on its own.
+  - **Files:** **Attach file** shares a PDF, image, Word, Excel, CSV or text file. Files are saved in `backend/uploads/`; the DB stores only the path. A **Shared documents** list sits beside the chat.
+  - Contact details (login emails) stay hidden until a quote is accepted (code.md §5).
+- The supplier and buyer **Enquiries** tabs list each enquiry with the other company, status, last message and an **unread** count.
+- Anyone else gets 404 on the messages, files and enquiry, and can't join the socket.
+
+### P12 — Quotes, calls, meetings, sample test ✅
+- **Send quote** (supplier only): price per tonne, quantity, freight paid by, valid until. One pending quote at a time. The buyer can **Accept** or **Reject** it. Accepting moves the status to Quote and reveals contact details to both companies.
+- **Start call:** creates a unique, unguessable room name and opens Jitsi (`JITSI_DOMAIN`) in a modal with a **Video / Voice only** toggle. **Open meeting in new tab** is always there as the fallback. The other company gets a **Join call** button in the chat.
+- **Schedule meeting:** a date/time picker saves a `meetings` row, posts a note in the chat, and offers **Add to calendar (.ics)** with the meeting link.
+- **Move to Sample test** (either company, from Quote) takes a note.
+- Status rules live in `services/deals.py` (`TRANSITIONS`): Quote is reached only by accepting a quote, and Terms agreed only by both companies accepting the deal summary.
+- With `meet.jit.si`, the free public server limits embedded calls. For production, set `JITSI_DOMAIN` to a JaaS or self-hosted domain.
+
+### P13 — Deal summary, delivery and ratings ✅
+- **Create deal summary** (after a quote is accepted):
+  - Fills in material, quantity, price and freight terms from the accepted quote.
+  - Fills in the delivery schedule from the buyer's requirement.
+  - Payment terms are left for the companies to write.
+  - All of these can be edited. Editing clears both acceptances.
+  - The platform fee = deal value × `PLATFORM_FEE_PERCENT` and is labelled "Assumption".
+- **Printable summary** (`/deals/{id}/summary`): "Deal summary / Letter of Intent — not a legal contract." **Download PDF** uses the browser's print dialog.
+- Both companies click **Accept terms**, and the status becomes Terms agreed.
+  - Accepting twice is refused.
+  - A hazardous material is blocked unless the buyer's company is `spcb_authorised`. There is no screen for setting that yet; an admin sets it in the database.
+- **Mark delivered** (from Terms agreed). After that, each company can rate the other once: quality, timeliness and communication, 1–5, plus an optional comment.
+- `trust_score` = the average of the ratings a company has received, where each rating counts as the mean of its three scores. It is null with no ratings. It is shown on match cards, the compare table, profiles, the dashboard company card and the deal room.
+- The supplier and buyer **Deals** tabs list deals with deal value, platform fee and status.
+- `pytest` (115 tests in total) adds:
+  - status transitions, allowed and blocked;
+  - fee calculation, rounded half-up to the paisa;
+  - the `.ics` format;
+  - non-parties refused by the API and the socket;
+  - live chat and file sharing between the two sockets;
+  - quotes and contact reveal;
+  - calls and meetings;
+  - accepting twice;
+  - the hazardous block;
+  - one rating per deal and trust-score updates.
+- **Try it:** use two browsers (or one normal window and one private window), one logged in as the buyer and one as the supplier.
+  1. Buyer: Matches → **Request quote** → **Open deal room**.
+  2. Supplier: Enquiries tab → open the enquiry.
+  3. Chat and attach a PDF.
+  4. Supplier: **Send quote**. Buyer: **Accept quote**.
+  5. **Start call** and **Schedule meeting**, then download the .ics.
+  6. **Create deal summary**, fill in the payment terms, and both click **Accept terms**.
+  7. **Mark delivered**, then rate.
+
 > The earlier prototype (with illustrative demo data, which code.md §4/§8 forbid) is kept for reference in `legacy/`. It is not part of the product.
