@@ -217,3 +217,11 @@ def confirm_extraction(db: Session, user: User, extraction_id: int, fields: Extr
     extraction.reviewed = True
     db.commit()
     return extraction
+
+
+def reviewed_extraction(db: Session, user: User, extraction_id: int) -> Extraction:
+    """An extraction the user uploaded and confirmed. AI output is never saved unreviewed (§4.8)."""
+    extraction = get_own_extraction(db, user, extraction_id)
+    if not extraction.reviewed:
+        raise ServiceError(409, "Review and confirm the extracted values first.")
+    return extraction

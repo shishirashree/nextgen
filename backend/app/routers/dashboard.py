@@ -7,6 +7,8 @@ from ..models import Company, User
 from ..schemas.accounts import CompanyRead, FacilityRead
 from ..schemas.dashboard import BuyerOverview, SupplierOverview
 from ..services import dashboard as dashboard_service
+from ..services.errors import ServiceError
+from ..services.facilities import own_facilities
 from ..services.auth import primary_facility
 
 router = APIRouter(tags=["dashboard"])
@@ -39,3 +41,12 @@ def buyer_overview(user: User = Depends(require_role("buyer")), db: Session = De
         facility=FacilityRead.model_validate(facility) if facility else None,
         **dashboard_service.buyer_counts(db, company.id),
     )
+
+
+@router.get("/facilities", response_model=list[FacilityRead])
+def my_facilities(user: User = Depends(require_role("supplier", "buyer")), db: Session = Depends(get_db)) -> list[FacilityRead]:
+    """Facilities of the logged-in user's company."""
+    try:
+        return [FacilityRead.model_validate(f) for f in own_facilities(db, user)]
+    except ServiceError as e:
+        raise HTTPException(e.status_code, e.detail)

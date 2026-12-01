@@ -6,7 +6,6 @@ from ..config import get_settings
 from ..db import get_db
 from ..deps import require_role
 from ..models import Listing, User
-from ..schemas.accounts import FacilityRead
 from ..schemas.catalogue import DataSourceRead
 from ..schemas.listings import ListingCreateIn, ListingStatusIn, ListingUpdateIn, SupplierListingRead
 from ..services import listings as svc
@@ -37,15 +36,6 @@ def _read(listing: Listing) -> SupplierListingRead:
         source=DataSourceRead.model_validate(listing.data_source) if listing.data_source else None,
         created_at=listing.created_at,
     )
-
-
-@router.get("/facilities", response_model=list[FacilityRead])
-def my_facilities(user: User = Depends(require_role("supplier", "buyer")), db: Session = Depends(get_db)) -> list[FacilityRead]:
-    """Facilities of the logged-in user's company."""
-    try:
-        return [FacilityRead.model_validate(f) for f in svc.own_facilities(db, user)]
-    except ServiceError as e:
-        raise HTTPException(e.status_code, e.detail)
 
 
 @router.get("/listings", response_model=list[SupplierListingRead])

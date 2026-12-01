@@ -35,7 +35,10 @@ const PROPERTY_LABELS: Record<string, string> = {
 export const STANDARD_PROPERTIES = ["moisture_pct", "ph", "particle_size", "density", "calorific_value"];
 
 export function propertyLabel(name: string): string {
-  return PROPERTY_LABELS[name] ?? name.replace(/_/g, " ");
+  if (PROPERTY_LABELS[name]) return PROPERTY_LABELS[name];
+  const pct = /_pct$/i.test(name);
+  const base = name.replace(/_pct$/i, "").replace(/_/g, " ");
+  return pct ? `${base} (%)` : base;
 }
 
 /** Text typed in a property box: blank → null, a plain number → number, anything else stays text. */
@@ -43,4 +46,25 @@ export function propertyValue(s: string): string | number | null {
   const t = s.trim();
   if (t === "") return null;
   return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : t;
+}
+
+const MONTHLY_TONNES = /^(t|ton|tons|tonne|tonnes|mt|metric tonnes?)\s*(\/|per)\s*(month|mo|mon)$/i;
+
+/** The stated quantity, but only when the document itself says tonnes per month. No unit conversion (code.md §4). */
+export function statedMonthlyTonnes(quantity: number | null, unit: string | null): string {
+  return quantity !== null && unit && MONTHLY_TONNES.test(unit.trim()) ? String(quantity) : "";
+}
+
+/** "SiO2 %" → "SiO2_pct"-style key: letters, digits and _ only, starting with a letter. */
+export function specKey(name: string): string {
+  return name.trim().replace(/%/g, "pct").replace(/[^A-Za-z0-9]+/g, "_").replace(/^[^A-Za-z]+|_+$/g, "");
+}
+
+export function rangeText(r: { min: number | null; max: number | null }): string {
+  if (r.min !== null && r.max !== null) return `${r.min} – ${r.max}`;
+  return r.min !== null ? `≥ ${r.min}` : `≤ ${r.max}`;
+}
+
+export function km(v: string): string {
+  return `${Number(v).toLocaleString("en-IN", { maximumFractionDigits: 1 })} km`;
 }

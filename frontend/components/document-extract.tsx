@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ReviewForm } from "@/components/review-form";
 import { ErrorMessage, Loading } from "@/components/states";
 import { api } from "@/lib/api";
 import type { Extraction } from "@/lib/types";
@@ -14,8 +13,8 @@ interface Props {
   backLabel?: string;
   title?: string;
   hint: string;
-  /** What to show once the document is read. Defaults to the plain ReviewForm. */
-  review?: (extraction: Extraction) => React.ReactNode;
+  /** What to show once the document is read, usually a ReviewForm with extra fields. */
+  review: (extraction: Extraction) => React.ReactNode;
 }
 
 export function DocumentExtract({ backHref, backLabel = "← Back to dashboard", title = "Read a document", hint, review }: Props) {
@@ -72,7 +71,7 @@ export function DocumentExtract({ backHref, backLabel = "← Back to dashboard",
 
       {extraction && (
         <div className="mt-6">
-          {review ? review(extraction) : <ReviewForm extraction={extraction} />}
+          {review(extraction)}
           <button onClick={() => setExtraction(null)} className="mt-6 text-sm text-gray-600 underline">
             Read another document
           </button>

@@ -89,5 +89,7 @@ class RequirementCreate(RequirementBase):
 
 class RequirementRead(RequirementBase):
     id: int
+    material_name: str | None
     status: RequirementStatus
+    extraction_id: int | None
     created_at: datetime

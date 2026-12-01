@@ -6,40 +6,26 @@ anything else is reported as "not found" so other companies' listing ids are not
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import Select, exists, func, select
+from sqlalchemy import Select, exists, select
 from sqlalchemy.orm import Session, selectinload
 
-from ..models import Enquiry, Extraction, Facility, Listing, ListingStatus, Material, User
+from ..models import Enquiry, Extraction, Facility, Listing, ListingStatus, User
 from ..schemas.extraction import Component
 from ..schemas.listings import ListingContent, ListingCreateIn, ListingUpdateIn
 from . import uploads
+from .extraction import reviewed_extraction
+from .facilities import company_id, own_facility
+from .materials import get_or_create_material
 from .errors import ServiceError
 
 DOCUMENT_SUFFIXES = {".pdf", ".docx", ".png", ".jpg", ".jpeg"}
-
-
-def _company_id(user: User) -> int:
-    if user.company_id is None:
-        raise ServiceError(404, "Your account is not linked to a company.")
-    return user.company_id
-
-
-def own_facilities(db: Session, user: User) -> list[Facility]:
-    return list(db.scalars(select(Facility).where(Facility.company_id == _company_id(user)).order_by(Facility.id)))
-
-
-def _own_facility(db: Session, user: User, facility_id: int) -> Facility:
-    facility = db.get(Facility, facility_id)
-    if facility is None or facility.company_id != _company_id(user):
-        raise ServiceError(422, "Choose one of your own facilities.")
-    return facility
 
 
 def _listing_query(user: User) -> Select[tuple[Listing]]:
     return (
         select(Listing)
         .join(Facility)
-        .where(Facility.company_id == _company_id(user))
+        .where(Facility.company_id == company_id(user))
         .options(selectinload(Listing.material), selectinload(Listing.facility), selectinload(Listing.data_source))
     )
 
@@ -53,16 +39,6 @@ def get_own(db: Session, user: User, listing_id: int) -> Listing:
     if listing is None:
         raise ServiceError(404, "Listing not found.")
     return listing
-
-
-def get_or_create_material(db: Session, name: str, category: str, is_hazardous: bool) -> Material:
-    """Materials are shared and matched by name, ignoring case. Existing catalogue entries are not changed."""
-    material = db.scalar(select(Material).where(func.lower(Material.name) == name.lower()))
-    if material is None:
-        material = Material(name=name, category=category, is_hazardous=is_hazardous, aliases=[])
-        db.add(material)
-        db.flush()
-    return material
 
 
 def composition_json(components: list[Component], notes: str | None) -> dict[str, Any] | None:
@@ -82,7 +58,7 @@ def read_composition(stored: dict[str, Any] | None) -> tuple[list[Component], st
 
 
 def _apply(db: Session, user: User, listing: Listing, body: ListingContent) -> None:
-    _own_facility(db, user, body.facility_id)
+    own_facility(db, user, body.facility_id)
     material = get_or_create_material(db, body.material_name, body.category, body.is_hazardous)
     listing.facility_id = body.facility_id
     listing.material_id = material.id
@@ -97,13 +73,7 @@ def _apply(db: Session, user: User, listing: Listing, body: ListingContent) -> N
 def create(db: Session, user: User, body: ListingCreateIn) -> Listing:
     listing = Listing(status=ListingStatus(body.status))
     if body.extraction_id is not None:
-        extraction = db.scalar(
-            select(Extraction).where(Extraction.id == body.extraction_id, Extraction.uploaded_by == user.id)
-        )
-        if extraction is None:
-            raise ServiceError(404, "Document extraction not found.")
-        if not extraction.reviewed:
-            raise ServiceError(409, "Review and confirm the extracted values before creating a listing.")
+        extraction = reviewed_extraction(db, user, body.extraction_id)
         listing.extraction_id = extraction.id
         listing.document_path = extraction.document_path
     _apply(db, user, listing, body)

@@ -120,4 +120,21 @@ npm run dev                                 # http://localhost:3000
 - `pytest` (55 tests in total) covers CRUD, validation, the 403 role guard, own-listings-only access, the unreviewed-extraction block, the delete guard, and document attach, replace and cleanup.
 - **Try it:** log in as a supplier → My Listings → **Add by-product** → **Upload SDS or test report** → choose a PDF → check the values, enter tonnes/month → **Publish listing**. You need `LLM_API_KEY` in `.env` for the read step. Without it you get a clear 503, and the manual form still works.
 
+### P7 — Buyer requirements ✅
+- **My Requirements → "Post a need"** offers two ways:
+  - **Fill in a simple form:** material (optional), category, tonnes/month, optional maximum ₹/tonne, maximum distance (**default 150 km**) and required ranges.
+  - **Upload a requirement spec:** the `ReviewForm` shows each AI-suggested value beside its source text. "Post and see matches" confirms the review and posts the requirement in one click.
+- Required ranges are stored in `spec` jsonb as `{"moisture_pct": {"max": 10}, "SiO2_pct": {"min": 35}}`. Every range needs a minimum, a maximum or both, and the minimum can't be above the maximum.
+  - From a spec sheet, the confirmed composition ranges become required ranges (SiO2 ≥ 35 % → `SiO2_pct {min: 35}`).
+  - Properties the document states (e.g. "moisture 10 %") are offered with **blank** bounds. Whether that is a minimum or a maximum is the buyer's call, not the AI's.
+- **After saving, the buyer lands on `/buyer/requirements/{id}/matches`.** That page shows the requirement, the "Potential match — companies must verify technical suitability" line, and an empty state until P8 adds matching. The dashboard's Matches tab links to each open requirement.
+- Endpoints (buyer only, 403 otherwise; another company's requirement returns 404):
+  - `GET/POST /requirements`, `GET/PUT/DELETE /requirements/{id}`, `PATCH /requirements/{id}/status` (`open`/`closed`);
+  - delete is blocked once enquiries exist (close it instead).
+- New migration: `requirements.material_name` (what the buyer typed) and `requirements.extraction_id`. `material_id` is linked only when the name matches a catalogue material or alias. Buyers never create catalogue materials.
+- Shared helpers: `services/facilities.py`, `services/materials.py` (`find_material` by name or alias) and `extraction.reviewed_extraction`. `GET /facilities` moved to the dashboard router (both roles).
+- `/buyer/extract` was removed; the upload path in "Post a need" replaces it.
+- `pytest` (73 tests in total) adds: spec range rules, alias lookup, CRUD, the default distance, validation, the 403 and own-only checks, the unreviewed-extraction block and the delete guard.
+- **Try it:** log in as a buyer → **Post a need** → **Fill in a simple form** → category, tonnes/month → **Post and see matches**.
+
 > The earlier prototype (with illustrative demo data, which code.md §4/§8 forbid) is kept for reference in `legacy/`. It is not part of the product.

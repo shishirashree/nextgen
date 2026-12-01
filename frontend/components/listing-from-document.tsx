@@ -5,15 +5,8 @@ import { useState } from "react";
 import { FacilitySelect, QuantityPriceFields } from "@/components/listing-form";
 import { ReviewForm, type ReviewAction } from "@/components/review-form";
 import { api } from "@/lib/api";
-import { checkAmount, decimalOrNull } from "@/lib/format";
+import { checkAmount, decimalOrNull, statedMonthlyTonnes } from "@/lib/format";
 import type { Extraction, ExtractionFields, Facility, ListingInput, SupplierListing } from "@/lib/types";
-
-const MONTHLY_TONNES = /^(t|ton|tons|tonne|tonnes|mt|metric tonnes?)\s*(\/|per)\s*(month|mo|mon)$/i;
-
-/** Prefill only when the document itself states tonnes per month. No unit conversion (code.md §4). */
-function monthlyTonnes(f: ExtractionFields): string {
-  return f.quantity !== null && f.unit && MONTHLY_TONNES.test(f.unit.trim()) ? String(f.quantity) : "";
-}
 
 /**
  * Review the AI suggestion and publish it as a listing in one step:
@@ -23,9 +16,9 @@ export function ListingFromDocument({ extraction, facilities }: { extraction: Ex
   const router = useRouter();
   const f = extraction.fields;
   const [facilityId, setFacilityId] = useState(String(facilities[0]?.id ?? ""));
-  const [quantity, setQuantity] = useState(monthlyTonnes(f));
+  const [quantity, setQuantity] = useState(statedMonthlyTonnes(f.quantity, f.unit));
   const [price, setPrice] = useState("");
-  const statedOther = f.quantity !== null && !monthlyTonnes(f);
+  const statedOther = f.quantity !== null && !statedMonthlyTonnes(f.quantity, f.unit);
 
   const validate = (fields: ExtractionFields): string | null => {
     if (!fields.material_name || fields.material_name.length < 2) return "Enter the material name (Material section).";

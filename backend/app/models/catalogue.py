@@ -89,6 +89,8 @@ class Requirement(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     facility_id: Mapped[int] = mapped_column(ForeignKey("facilities.id", ondelete="CASCADE"), index=True)
     material_id: Mapped[int | None] = mapped_column(ForeignKey("materials.id"), index=True)
+    # What the buyer asked for, as typed. material_id is set only when it names a catalogue material.
+    material_name: Mapped[str | None] = mapped_column(String(160))
     category: Mapped[str] = mapped_column(String(120), index=True)
     quantity_tonnes_per_month: Mapped[Decimal] = mapped_column(Numeric(14, 3))
     max_price_per_tonne: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
@@ -97,6 +99,8 @@ class Requirement(Base):
     status: Mapped[RequirementStatus] = mapped_column(
         Enum(RequirementStatus, name="requirement_status"), default=RequirementStatus.open, server_default=RequirementStatus.open.value, index=True
     )
+    # The reviewed requirement-spec extraction this was posted from; keeps the source snippets (§4.8).
+    extraction_id: Mapped[int | None] = mapped_column(ForeignKey("extractions.id", ondelete="SET NULL"), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     facility: Mapped[Facility] = relationship()

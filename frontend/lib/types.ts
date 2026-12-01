@@ -167,3 +167,39 @@ export interface SupplierListing {
   source: DataSource | null;
   created_at: string;
 }
+
+export interface SpecRange {
+  min: number | null;
+  max: number | null;
+}
+
+export type RequirementStatus = "open" | "closed";
+
+/** Body for POST /requirements and PUT /requirements/{id}. Decimal amounts are sent as strings. */
+export interface RequirementInput {
+  facility_id: number;
+  material_name: string | null;
+  category: string;
+  quantity_tonnes_per_month: string;
+  max_price_per_tonne: string | null;
+  max_distance_km: string;
+  spec: Record<string, Partial<SpecRange>>;
+  status?: RequirementStatus;
+  extraction_id?: number | null;
+}
+
+export interface BuyerRequirement {
+  id: number;
+  facility_id: number;
+  facility_name: string;
+  material_id: number | null;
+  material_name: string | null;
+  category: string;
+  quantity_tonnes_per_month: string;
+  max_price_per_tonne: string | null;
+  max_distance_km: string;
+  spec: Record<string, SpecRange>;
+  status: RequirementStatus;
+  extraction_id: number | null;
+  created_at: string;
+}
