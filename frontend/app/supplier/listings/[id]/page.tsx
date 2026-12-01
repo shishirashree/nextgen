@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { HazardBadge, StatusBadge } from "@/components/badges";
+import { HazardBadge, NoLabReportBadge, StatusBadge } from "@/components/badges";
 import { ListingForm } from "@/components/listing-form";
+import { ReuseIdeas } from "@/components/reuse-ideas";
 import { SourceLink } from "@/components/source-link";
 import { ErrorMessage, Loading } from "@/components/states";
 import { api, API_URL } from "@/lib/api";
@@ -62,6 +63,7 @@ function EditListing() {
         <h1 className="text-2xl font-semibold text-gray-900">Edit listing</h1>
         <StatusBadge status={l.status} />
         {l.is_hazardous && <HazardBadge />}
+        {l.no_lab_report && <NoLabReportBadge />}
       </div>
       <div className="mt-1 flex flex-wrap gap-4 text-sm">
         {l.has_document ? (
@@ -96,6 +98,10 @@ function EditListing() {
             listing.reload();
           }}
         />
+      </div>
+
+      <div className="mt-10 border-t border-gray-200 pt-6">
+        <ReuseIdeas listingId={l.id} />
       </div>
 
       <div className="mt-10 border-t border-gray-200 pt-6">

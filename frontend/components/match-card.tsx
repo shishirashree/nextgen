@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { forwardRef, useState } from "react";
-import { HazardBadge } from "@/components/badges";
+import { HazardBadge, NoLabReportBadge } from "@/components/badges";
 import { savingText } from "@/components/savings";
 import { SourceLink } from "@/components/source-link";
 import { api } from "@/lib/api";
@@ -162,6 +162,7 @@ export const MatchCard = forwardRef<HTMLElement, CardProps>(function MatchCard(
             </h3>
             <CompanyBadge claimed={m.company_claimed} />
             {m.is_hazardous && <HazardBadge />}
+            {m.no_lab_report && <NoLabReportBadge />}
             {bestPick && <span className="rounded bg-emerald-600 px-2 py-0.5 text-xs font-medium text-white">AI suggested pick</span>}
           </div>
           <p className="mt-0.5 text-sm text-gray-600">

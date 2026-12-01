@@ -41,6 +41,7 @@ export function ListingFromDocument({ extraction, facilities }: { extraction: Ex
       composition_notes: null,
       properties: { ...v.properties, physical_form: v.physical_form, hazard_classification: v.hazard_classification },
       is_hazardous: v.is_hazardous === true,
+      allow_cluster_pooling: true,
       status: action === "primary" ? "active" : "draft",
       extraction_id: saved.id,
     };

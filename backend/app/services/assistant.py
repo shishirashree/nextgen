@@ -166,10 +166,13 @@ def user_context(db: Session, user: User, page: str) -> tuple[OwnData, dict]:
 # --- Link checks ------------------------------------------------------------------------------
 
 HOME_TABS: dict[UserRole, tuple[str, set[str]]] = {
-    UserRole.buyer: ("/buyer", {"requirements", "matches", "enquiries", "deals"}),
+    UserRole.buyer: ("/buyer", {"requirements", "matches", "local", "enquiries", "deals"}),
     UserRole.supplier: ("/supplier", {"listings", "enquiries", "nearby", "deals"}),
 }
-NEW_ITEM = {UserRole.buyer: "/buyer/requirements/new", UserRole.supplier: "/supplier/listings/new"}
+NEW_ITEM: dict[UserRole, set[str]] = {
+    UserRole.buyer: {"/buyer/requirements/new"},
+    UserRole.supplier: {"/supplier/listings/new", "/supplier/listings/simple"},
+}
 _REQUIREMENT = re.compile(r"^/buyer/requirements/(\d+)/(matches|edit)$")
 _LISTING = re.compile(r"^/supplier/listings/(\d+)$")
 _DEAL = re.compile(r"^/deals/(\d+)(/summary)?$")
@@ -192,7 +195,7 @@ def allowed_href(href: str, role: UserRole, own: OwnData) -> bool:
         return fragment in ("", "contact")
     if fragment:
         return False
-    if path == "/profile" or path == NEW_ITEM.get(role):
+    if path in ("/profile", "/map") or path in NEW_ITEM.get(role, set()):
         return True
     if (m := _PROFILE.match(path)) is not None:
         return int(m.group(1)) == own.company_id

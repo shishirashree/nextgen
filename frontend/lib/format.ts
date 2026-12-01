@@ -93,3 +93,11 @@ export function dateTime(iso: string): string {
 export function dateOnly(iso: string): string {
   return new Date(iso).toLocaleDateString("en-IN", { dateStyle: "medium" });
 }
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** [10, 11, 12] → "Oct, Nov, Dec"; null → "Not provided". */
+export function monthList(months: number[] | null): string {
+  if (!months || months.length === 0) return NOT_PROVIDED;
+  return months.length === 12 ? "All year" : months.map((m) => MONTHS[m - 1]).join(", ");
+}

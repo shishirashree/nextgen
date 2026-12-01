@@ -315,4 +315,40 @@ npm run dev                                 # http://localhost:3000
 - `pytest` (147 tests in total) adds: refusal of "Is this material safe for my process?" with no LLM call (also in Kannada), invalid hrefs dropped (outside link, other role, another user's requirement, unknown tab), no other user's data in the prompt, the 120-word cut, unsure and failure offering a ticket, the hourly rate limit, every FAQ link being a real route, and ticket access by role (own tickets only, admin-only list and resolve).
 - **Try it:** log in as a supplier or buyer and open **Help** in the header. Search the FAQ and send a ticket. Press **Ask SymbioGuide** and try a starter chip, or ask "Is this material safe for my process?" to see the refusal. Answers need `LLM_API_KEY` in `.env`; without it SymbioGuide says it is unavailable and offers a ticket. To resolve tickets, create an admin with `python -m app.seed.create_admin you@example.com` (from `backend/`), log in and open `/admin/support`.
 
+### P18 — Reuse ideas, local resources, symbiosis map, combined suppliers, small producers ✅
+- **Migration `9c5670c52ffb`**: new table `reuse_pathways(id, material_category, use_case, receiving_industry, reference_url, notes)`; `listings.allow_cluster_pooling` (default true), `listings.available_months`, `listings.photo_path`; `companies.producer_scale` enum `enterprise|sme|micro_rural` (default enterprise); `enquiries.group_id`.
+- **Reuse ideas** (supplier). Ideas only: never recipes or compatibility verdicts.
+  - `data/reuse_pathways.csv` is created **header only**. The team fills it from reference sources and imports it with `python -m app.seed.import_reuse_pathways` (from `backend/`). Rows without a `reference_url` (or with a non-http one) are skipped and reported. Re-importing is safe.
+  - `GET /listings/{id}/reuse-ideas`: pathways for the listing's material category, each with its reference link, the label "Reuse idea from reference source — needs technical trial.", and real companies within 150 km whose industry equals the receiving industry (signed-up or public profiles, marked Unclaimed).
+  - The LLM gets only the CSV row and writes a 2-line explanation. The text is dropped if it has more than 2 lines, a number not in the row, or a recipe/verdict word ("ratio", "safe", "compatible", "approved", …). Without the LLM, the row itself is shown.
+  - On the listing page, under **Reuse ideas**; every listing card links there.
+- **Local resources** (buyer): `GET /facilities/{id}/local-resources` and the **Local resources** dashboard tab. By-products within 50 km grouped by category: number of listings (public ones counted separately), total t/month of the quantities given, how many have no quantity, average delivered ₹/t of the priced listings (road distance from `routing.py`, cost from `cost.py`), nearest road km.
+- **Symbiosis map** (`/map`, header link for both roles, `GET /symbiosis-map`): your own company's enquiries and deals as supplier → buyer lines, coloured by stage (in discussion / agreed / delivered), with totals of tonnes in each. Tonnes come from the deal summary, else the latest quote; enquiries without a quote are counted separately, not guessed. Other companies' flows are never shown.
+- **Combined suppliers** (`matching.combine_suppliers`, `GET /requirements/{id}/combined`). If no single active match covers the buyer's tonnes/month, the best set of up to 3 active, pooling-allowed listings with a stated quantity (failed-spec listings are already excluded) that together cover it:
+  - "Best" means fewest suppliers, then the highest total score, then the lowest weighted delivered cost.
+  - Tonnes are allocated in score order. Each supplier delivers separately (no multi-pickup routing).
+  - A **Combined option** card sits on top of the Matches page with each part, the tonnage-weighted delivered ₹/t, and "Quality may vary — test each supplier's material separately."
+  - **Request quotes from all** (`POST /enquiries/group`) opens one enquiry per supplier sharing a `group_id`. Every listing is checked first, so either all are sent or none is.
+  - Suppliers can opt out with "Buyers may combine this with other suppliers" on the listing form.
+- **Small producers**:
+  - Signup has a third option, **Small producer / farmer group** (supplier with `producer_scale = micro_rural`). It lands on `/supplier/listings/simple`, a big-button form in English, Kannada and Hindi (JSON dictionaries in `frontend/lib/locales/`).
+  - The form: material from a list (rice husk, coconut husk, coffee husk, bagasse, areca husk, other → category "Agricultural residue"), tonnes/month, available months, pickup point on the map (or "Use my location"), optional photo.
+  - No SDS is needed (`POST /listings/simple`, `POST/GET /listings/{id}/photo`). The listing goes live with "Price on request". Buyers see the badge **"No lab report — sample test needed"** until a document is attached.
+  - The Kannada and Hindi texts should be checked by a native speaker.
+- SymbioGuide's link allow-list and the FAQ cover the new pages (`/map`, `/buyer?tab=local`, `/supplier/listings/simple`).
+- `pytest` (162 tests in total) adds:
+  - a pathway without a reference is skipped;
+  - the 150 km radius and industry filter for reuse companies, and only the CSV row being sent to the LLM;
+  - explanation checks;
+  - the 50 km radius and grouping for local resources;
+  - combinations: best set, at most 3, none if impossible, opt-out and active-only respected, weighted cost;
+  - group quotes are all or nothing;
+  - the map shows only your own flows;
+  - a micro_rural listing saves without an SDS, plus the photo upload.
+- **Try it:**
+  - Sign up as **Small producer / farmer group**, switch the form to ಕನ್ನಡ, tap a material, a quantity, months and a map point, then **ಪಟ್ಟಿ ಮಾಡಿ**.
+  - As a buyer, open **Local resources** and a requirement's **View matches**. A combined option appears when no single supplier covers the need.
+  - Open **Symbiosis map** from the header.
+  - Reuse ideas appear once `data/reuse_pathways.csv` has rows and is imported.
+
 > The earlier prototype (with illustrative demo data, which code.md §4/§8 forbid) is kept for reference in `legacy/`. It is not part of the product.

@@ -62,9 +62,20 @@ function SupplierDashboard() {
             <div className="space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <FacilityCard company={data.company} facility={data.facility} />
-                <Link href="/supplier/listings/new" className="rounded-md bg-emerald-600 px-5 py-2.5 font-medium text-white hover:bg-emerald-700">
-                  Add by-product
-                </Link>
+                {data.company.producer_scale === "micro_rural" ? (
+                  <div className="flex flex-col items-end gap-1">
+                    <Link href="/supplier/listings/simple" className="rounded-lg bg-emerald-600 px-6 py-3 text-lg font-semibold text-white hover:bg-emerald-700">
+                      Add crop residue · ಸೇರಿಸಿ · जोड़ें
+                    </Link>
+                    <Link href="/supplier/listings/new" className="text-sm text-emerald-700 underline">
+                      Full form (with lab report)
+                    </Link>
+                  </div>
+                ) : (
+                  <Link href="/supplier/listings/new" className="rounded-md bg-emerald-600 px-5 py-2.5 font-medium text-white hover:bg-emerald-700">
+                    Add by-product
+                  </Link>
+                )}
               </div>
               <MyListings />
             </div>

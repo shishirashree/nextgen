@@ -3,7 +3,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from ..models.enums import EnquiryStatus, ListingStatus
 from .catalogue import DataSourceRead
@@ -81,6 +81,8 @@ class Match(BaseModel):
     source: DataSourceRead | None
     quote_requested: bool
     enquiry_id: int | None  # the deal room, once a quote is requested
+    allow_cluster_pooling: bool  # the supplier lets buyers combine this listing with others
+    no_lab_report: bool  # small producer without an SDS / test report: "No lab report — sample test needed"
 
 
 class Excluded(BaseModel):
@@ -158,4 +160,53 @@ class EnquiryOut(BaseModel):
     listing_id: int
     requirement_id: int | None
     status: EnquiryStatus
+    group_id: str | None
     created_at: datetime
+
+
+COMBINED_WARNING = "Quality may vary — test each supplier's material separately."
+
+
+class CombinedPart(BaseModel):
+    listing_id: int
+    company_id: int
+    company_name: str
+    material_name: str
+    score: int
+    location: GeoPoint
+    quantity_tonnes_per_month: Decimal  # what the supplier offers
+    tonnes_allocated: Decimal  # what this supplier would deliver towards the need
+    road_km: Decimal
+    road_km_estimated: bool
+    price_per_tonne: Decimal | None
+    delivered_per_tonne: Decimal | None  # this supplier delivering separately (no shared pickup route)
+    is_hazardous: bool
+    no_lab_report: bool
+    enquiry_id: int | None
+
+
+class CombinedOption(BaseModel):
+    parts: list[CombinedPart]
+    total_tonnes_per_month: Decimal
+    weighted_delivered_per_tonne: Decimal | None  # tonnage-weighted; null if any part has no price
+    warning: str = COMBINED_WARNING
+
+
+class CombinedOut(BaseModel):
+    requirement_id: int
+    need_tonnes_per_month: Decimal
+    buyer_location: GeoPoint
+    freight_rate_per_tonne_km: Decimal  # "Assumption" in the UI
+    single_supplier_covers: bool
+    combined: CombinedOption | None
+    message: str | None  # why there is no combined option
+
+
+class GroupQuoteIn(BaseModel):
+    requirement_id: int
+    listing_ids: list[int] = Field(min_length=2, max_length=3)
+
+
+class GroupQuoteOut(BaseModel):
+    group_id: str
+    enquiries: list[EnquiryOut]

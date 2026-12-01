@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { DealList, EnquiryList } from "@/components/deal-lists";
 import { FacilityCard } from "@/components/facility-card";
+import { LocalResources } from "@/components/local-resources";
 import { RequirementCard, requirementTitle } from "@/components/requirement-card";
 import { Empty, ErrorMessage, Loading } from "@/components/states";
 import { useApi } from "@/lib/use-api";
@@ -80,6 +81,11 @@ function BuyerDashboard() {
           id: "matches",
           label: "Matches",
           content: <MatchesTab />,
+        },
+        {
+          id: "local",
+          label: "Local resources",
+          content: <LocalResources />,
         },
         {
           id: "enquiries",

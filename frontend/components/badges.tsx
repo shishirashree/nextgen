@@ -16,3 +16,8 @@ export function StatusBadge({ status }: { status: ListingStatus }) {
   const s = STATUS[status];
   return <span className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${s.style}`}>{s.label}</span>;
 }
+
+/** Small producer listing without an SDS or test report. */
+export function NoLabReportBadge() {
+  return <span className="inline-block rounded bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800">No lab report — sample test needed</span>;
+}

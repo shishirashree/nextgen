@@ -18,6 +18,7 @@ from .materials import get_or_create_material
 from .errors import ServiceError
 
 DOCUMENT_SUFFIXES = {".pdf", ".docx", ".png", ".jpg", ".jpeg"}
+PHOTO_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 
 
 def _listing_query(user: User) -> Select[tuple[Listing]]:
@@ -25,7 +26,11 @@ def _listing_query(user: User) -> Select[tuple[Listing]]:
         select(Listing)
         .join(Facility)
         .where(Facility.company_id == company_id(user))
-        .options(selectinload(Listing.material), selectinload(Listing.facility), selectinload(Listing.data_source))
+        .options(
+            selectinload(Listing.material),
+            selectinload(Listing.facility).selectinload(Facility.company),
+            selectinload(Listing.data_source),
+        )
     )
 
 
@@ -51,6 +56,7 @@ def _apply(db: Session, user: User, listing: Listing, body: ListingContent) -> N
     listing.composition = composition_json(body.composition, body.composition_notes)
     listing.properties = body.properties or None
     listing.is_hazardous = body.is_hazardous
+    listing.allow_cluster_pooling = body.allow_cluster_pooling
 
 
 def _published(db: Session, user: User, listing_id: int) -> Listing:
@@ -87,6 +93,12 @@ def set_status(db: Session, user: User, listing_id: int, status: str) -> Listing
     return _published(db, user, listing_id)
 
 
+def _release_photo(db: Session, listing: Listing) -> None:
+    path = listing.photo_path
+    if path and not db.scalar(select(exists().where(Listing.photo_path == path, Listing.id != listing.id))):
+        uploads.remove(path)
+
+
 def _release_document(db: Session, listing: Listing) -> None:
     """Delete the listing's file unless an extraction or another listing still uses it."""
     path = listing.document_path
@@ -107,6 +119,7 @@ def delete(db: Session, user: User, listing_id: int) -> None:
     if db.scalar(select(exists().where(Enquiry.listing_id == listing.id))):
         raise ServiceError(409, "Buyers have enquired about this listing, so it can't be deleted. Close it instead.")
     _release_document(db, listing)
+    _release_photo(db, listing)
     db.delete(listing)
     db.commit()
 
@@ -128,3 +141,27 @@ def document_file(db: Session, user: User, listing_id: int) -> Path:
     if not listing.document_path:
         raise ServiceError(404, "This listing has no document.")
     return uploads.resolve(listing.document_path)
+
+
+def attach_photo(db: Session, user: User, listing_id: int, filename: str, data: bytes) -> Listing:
+    """An optional photo of the material (small producers). Replaces any earlier photo."""
+    listing = get_own(db, user, listing_id)
+    if Path(filename).suffix.lower() not in PHOTO_SUFFIXES:
+        raise ServiceError(415, "Attach a JPG, PNG or WebP photo.")
+    uploads.check_size(data)
+    new_path = uploads.save_upload(filename, data)
+    _release_photo(db, listing)
+    listing.photo_path = new_path
+    db.commit()
+    return listing
+
+
+def photo_file(db: Session, user: User, listing_id: int) -> Path:
+    """The owner always; other logged-in users only while the listing is active."""
+    listing = db.get(Listing, listing_id)
+    if listing is None or not listing.photo_path:
+        raise ServiceError(404, "This listing has no photo.")
+    owner = db.scalar(select(Facility.company_id).where(Facility.id == listing.facility_id))
+    if owner != user.company_id and listing.status != ListingStatus.active:
+        raise ServiceError(404, "This listing has no photo.")
+    return uploads.resolve(listing.photo_path)

@@ -1,6 +1,6 @@
 "use client";
 
-import { HazardBadge } from "@/components/badges";
+import { HazardBadge, NoLabReportBadge } from "@/components/badges";
 import { CompanyBadge, deliveredText, type OnRequested, QuoteAction, roadText, specFitText } from "@/components/match-card";
 import { hours, rupees, tonnesPerMonth, trustText } from "@/lib/format";
 import type { Match } from "@/lib/types";
@@ -53,6 +53,7 @@ export function CompareTable({
                   <div className="mt-1 flex flex-wrap gap-1">
                     <CompanyBadge claimed={m.company_claimed} />
                     {m.is_hazardous && <HazardBadge />}
+                    {m.no_lab_report && <NoLabReportBadge />}
                   </div>
                 </th>
               ))}

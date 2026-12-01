@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { HazardBadge, StatusBadge } from "@/components/badges";
+import { HazardBadge, NoLabReportBadge, StatusBadge } from "@/components/badges";
 import { SourceLink } from "@/components/source-link";
 import { api, API_URL } from "@/lib/api";
-import { rupeesPerTonne, tonnesPerMonth } from "@/lib/format";
+import { monthList, rupeesPerTonne, tonnesPerMonth } from "@/lib/format";
 import type { SupplierListing, SupplierStatus } from "@/lib/types";
 
 const NEXT_STEP: Record<SupplierListing["status"], { status: SupplierStatus; label: string } | null> = {
@@ -42,6 +42,7 @@ export function ListingCard({ listing, highlight, onChange }: { listing: Supplie
             <h3 className="font-semibold text-gray-900">{listing.title}</h3>
             <StatusBadge status={listing.status} />
             {listing.is_hazardous && <HazardBadge />}
+            {listing.no_lab_report && <NoLabReportBadge />}
           </div>
           <p className="text-sm text-gray-600">
             {listing.material_name} ({listing.material_category}) · {listing.facility_name}
@@ -71,6 +72,12 @@ export function ListingCard({ listing, highlight, onChange }: { listing: Supplie
           <dt className="text-gray-500">Composition</dt>
           <dd className="truncate text-gray-900">{components || listing.composition_notes || "Not provided"}</dd>
         </div>
+        {listing.available_months !== null && (
+          <div>
+            <dt className="text-gray-500">Available</dt>
+            <dd className="text-gray-900">{monthList(listing.available_months)}</dd>
+          </div>
+        )}
       </dl>
       <div className="mt-2 flex flex-wrap gap-4 text-xs">
         {listing.has_document && (
@@ -78,6 +85,14 @@ export function ListingCard({ listing, highlight, onChange }: { listing: Supplie
             View document
           </a>
         )}
+        {listing.has_photo && (
+          <a href={`${API_URL}/listings/${listing.id}/photo`} target="_blank" rel="noopener noreferrer" className="text-emerald-700 underline">
+            View photo
+          </a>
+        )}
+        <Link href={`/supplier/listings/${listing.id}#reuse-ideas`} className="text-emerald-700 underline">
+          Reuse ideas
+        </Link>
         {listing.extraction_id !== null && <span className="text-gray-500">Values checked from an uploaded document</span>}
         {listing.source && <SourceLink source={listing.source} />}
       </div>

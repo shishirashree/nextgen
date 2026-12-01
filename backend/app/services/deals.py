@@ -1,4 +1,5 @@
 """Deal flow between a buyer and a supplier: enquiry → quote → sample test → terms agreed → delivered, then ratings."""
+import uuid
 from datetime import UTC, date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 
@@ -155,10 +156,7 @@ def _estimate_text(db: Session, listing: Listing, requirement: Requirement) -> s
     )
 
 
-def request_quote(db: Session, user: User, listing_id: int, requirement_id: int) -> Enquiry:
-    """Open an enquiry for a listing against one of the buyer's requirements, with a first message holding the
-    delivered-cost estimate. Asking twice returns the same enquiry."""
-    requirement = get_own_requirement(db, user, requirement_id)
+def _quotable_listing(db: Session, listing_id: int, requirement: Requirement) -> Listing:
     listing = db.scalar(
         select(Listing)
         .where(Listing.id == listing_id)
@@ -170,7 +168,16 @@ def request_quote(db: Session, user: User, listing_id: int, requirement_id: int)
         raise ServiceError(409, "This company hasn't joined SymbioMatch yet, so it can't receive quote requests. Invite them instead.")
     if listing.facility.company_id == requirement.facility.company_id:
         raise ServiceError(422, "You can't request a quote from your own company.")
+    return listing
 
+
+def request_quote(db: Session, user: User, listing_id: int, requirement_id: int, group: tuple[str, int] | None = None) -> Enquiry:
+    """Open an enquiry for a listing against one of the buyer's requirements, with a first message holding the
+    delivered-cost estimate. Asking twice returns the same enquiry.
+
+    `group` = (group id, number of suppliers) when the buyer asks several suppliers together for a combined option."""
+    requirement = get_own_requirement(db, user, requirement_id)
+    listing = _quotable_listing(db, listing_id, requirement)
     existing = db.scalar(select(Enquiry).where(Enquiry.listing_id == listing.id, Enquiry.requirement_id == requirement.id))
     if existing is not None:
         return existing
@@ -180,6 +187,7 @@ def request_quote(db: Session, user: User, listing_id: int, requirement_id: int)
         buyer_company_id=requirement.facility.company_id,
         supplier_company_id=listing.facility.company_id,
         status=EnquiryStatus.enquiry,
+        group_id=group[0] if group else None,
     )
     db.add(enquiry)
     db.flush()
@@ -187,10 +195,29 @@ def request_quote(db: Session, user: User, listing_id: int, requirement_id: int)
     body = (
         f"Quote request for {listing.material.name} (“{listing.title}”): {tonnes(requirement.quantity_tonnes_per_month)} per month "
         f"delivered to {delivered_to}.\n{_estimate_text(db, listing, requirement)}\n"
-        "Potential match — companies must verify technical suitability."
+        + (
+            f"The buyer asked {group[1]} suppliers together so that combined they cover the need; each delivers separately. "
+            "Quality may vary between suppliers, so each material is tested on its own.\n"
+            if group
+            else ""
+        )
+        + "Potential match — companies must verify technical suitability."
     )
     chat.post_system(db, user, enquiry, body)
     return enquiry
+
+
+def request_group_quotes(db: Session, user: User, requirement_id: int, listing_ids: list[int]) -> tuple[str, list[Enquiry]]:
+    """"Request quotes from all" for a combined option: one enquiry per supplier, sharing a group id.
+    A listing already asked keeps its own enquiry."""
+    if len(set(listing_ids)) != len(listing_ids):
+        raise ServiceError(422, "Choose different listings.")
+    requirement = get_own_requirement(db, user, requirement_id)
+    for lid in listing_ids:  # check them all first, so either every enquiry is sent or none is
+        _quotable_listing(db, lid, requirement)
+    group_id = uuid.uuid4().hex
+    enquiries = [request_quote(db, user, lid, requirement_id, (group_id, len(listing_ids))) for lid in listing_ids]
+    return group_id, enquiries
 
 
 def list_enquiries(db: Session, user: User) -> list[EnquirySummary]:

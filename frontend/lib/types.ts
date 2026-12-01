@@ -21,7 +21,11 @@ export interface Company {
   spcb_authorised: boolean;
   claimed: boolean;
   trust_score: number | null;
+  producer_scale: ProducerScale;
 }
+
+/** "micro_rural" = small producer / farmer group. */
+export type ProducerScale = "enterprise" | "sme" | "micro_rural";
 
 export interface Facility {
   id: number;
@@ -63,6 +67,7 @@ export interface SignupInput {
   city: string;
   facility_address: string;
   location: GeoPoint;
+  producer_scale?: ProducerScale;
 }
 
 export type SourceType = "BRSR" | "SDS" | "EC_REPORT" | "KSPCB" | "COMPANY";
@@ -144,6 +149,7 @@ export interface ListingInput {
   composition_notes: string | null;
   properties: Record<string, PropertyValue>;
   is_hazardous: boolean;
+  allow_cluster_pooling: boolean;
   status: SupplierStatus;
   extraction_id?: number | null;
 }
@@ -161,8 +167,12 @@ export interface SupplierListing {
   composition_notes: string | null;
   properties: Record<string, PropertyValue>;
   is_hazardous: boolean;
+  allow_cluster_pooling: boolean;
+  available_months: number[] | null;
   status: ListingStatus;
   has_document: boolean;
+  has_photo: boolean;
+  no_lab_report: boolean;
   extraction_id: number | null;
   source: DataSource | null;
   created_at: string;
@@ -244,6 +254,8 @@ export interface Match {
   source: DataSource | null;
   quote_requested: boolean;
   enquiry_id: number | null;
+  allow_cluster_pooling: boolean;
+  no_lab_report: boolean;
 }
 
 export interface MatchesResult {
@@ -530,3 +542,116 @@ export interface GuideReply {
   refused: boolean;
   remaining_this_hour: number;
 }
+
+// --- Circular economy (P18) ----------------------------------------------------
+
+export interface NearbyCompany {
+  company_id: number;
+  name: string;
+  city: string | null;
+  claimed: boolean;
+  straight_line_km: string;
+}
+
+export interface ReuseIdea {
+  pathway_id: number;
+  use_case: string;
+  receiving_industry: string;
+  reference_url: string;
+  notes: string | null;
+  explanation: string | null;
+  companies: NearbyCompany[];
+}
+
+export interface ReuseIdeasResult {
+  listing_id: number;
+  material_category: string;
+  radius_km: number;
+  label: string;
+  ideas: ReuseIdea[];
+  explanation_unavailable: string | null;
+}
+
+export interface ResourceGroup {
+  category: string;
+  materials: string[];
+  listings: number;
+  unclaimed_public: number;
+  total_tonnes_per_month: string;
+  quantity_not_provided: number;
+  avg_delivered_per_tonne: string | null;
+  priced_listings: number;
+  nearest_road_km: string;
+  road_km_estimated: boolean;
+}
+
+export interface LocalResourcesResult {
+  facility_id: number;
+  facility_name: string;
+  radius_km: number;
+  freight_rate_per_tonne_km: string;
+  groups: ResourceGroup[];
+  listings_considered: number;
+  capped: boolean;
+}
+
+export type FlowStage = "discussion" | "agreed" | "delivered";
+
+export interface Flow {
+  enquiry_id: number;
+  status: EnquiryStatus;
+  stage: FlowStage;
+  material_name: string;
+  supplier_name: string;
+  buyer_name: string;
+  supplier_location: GeoPoint;
+  buyer_location: GeoPoint;
+  tonnes: string | null;
+  tonnes_basis: "deal" | "quote" | null;
+}
+
+export interface FlowsResult {
+  flows: Flow[];
+  totals: { discussion: string; agreed: string; delivered: string; without_quantity: number };
+  hidden_without_location: number;
+}
+
+export interface CombinedPart {
+  listing_id: number;
+  company_id: number;
+  company_name: string;
+  material_name: string;
+  score: number;
+  location: GeoPoint;
+  quantity_tonnes_per_month: string;
+  tonnes_allocated: string;
+  road_km: string;
+  road_km_estimated: boolean;
+  price_per_tonne: string | null;
+  delivered_per_tonne: string | null;
+  is_hazardous: boolean;
+  no_lab_report: boolean;
+  enquiry_id: number | null;
+}
+
+export interface CombinedResult {
+  requirement_id: number;
+  need_tonnes_per_month: string;
+  buyer_location: GeoPoint;
+  freight_rate_per_tonne_km: string;
+  single_supplier_covers: boolean;
+  combined: {
+    parts: CombinedPart[];
+    total_tonnes_per_month: string;
+    weighted_delivered_per_tonne: string | null;
+    warning: string;
+  } | null;
+  message: string | null;
+}
+
+export interface GroupQuoteResult {
+  group_id: string;
+  enquiries: { id: number; listing_id: number; requirement_id: number | null; status: EnquiryStatus; group_id: string | null; created_at: string }[];
+}
+
+export type SimpleMaterial = "rice_husk" | "coconut_husk" | "coffee_husk" | "bagasse" | "areca_husk" | "other";

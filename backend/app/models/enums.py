@@ -8,6 +8,12 @@ class UserRole(str, enum.Enum):
     admin = "admin"
 
 
+class ProducerScale(str, enum.Enum):
+    enterprise = "enterprise"
+    sme = "sme"
+    micro_rural = "micro_rural"  # small producer / farmer group
+
+
 class SourceType(str, enum.Enum):
     BRSR = "BRSR"
     SDS = "SDS"

@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
-from ..models import Company, Facility, User, UserRole
+from ..models import Company, Facility, ProducerScale, User, UserRole
 from ..schemas.auth import SignupRequest
 from .errors import ServiceError
 
@@ -80,7 +80,13 @@ def signup(db: Session, data: SignupRequest) -> SignupResult:
     if db.scalar(select(User.id).where(User.email == email)) is not None:
         raise AuthError(409, "An account with this email already exists.")
 
-    company = Company(name=data.company_name.strip(), industry=data.industry, city=data.city.strip(), claimed=True)
+    company = Company(
+        name=data.company_name.strip(),
+        industry=data.industry,
+        city=data.city.strip(),
+        claimed=True,
+        producer_scale=ProducerScale(data.producer_scale),
+    )
     db.add(company)
     db.flush()
     facility = Facility(

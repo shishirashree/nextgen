@@ -4,13 +4,17 @@ from sqlalchemy.orm import Session
 
 from ..config import get_settings
 from ..db import get_db
-from ..deps import require_role
+from ..deps import get_current_user, require_role
 from ..models import Listing, User
 from ..schemas.catalogue import DataSourceRead
 from ..schemas.listings import ListingCreateIn, ListingStatusIn, ListingUpdateIn, SupplierListingRead
+from ..schemas.reuse import ReuseIdeasOut
+from ..schemas.small_producers import SimpleListingIn
 from ..services import listings as svc
+from ..services import reuse, small_producers
 from ..services.composition import read_composition
 from ..services.errors import ServiceError
+from ..services.matching import no_lab_report
 
 router = APIRouter(tags=["listings"])
 supplier = require_role("supplier")
@@ -31,8 +35,12 @@ def _read(listing: Listing) -> SupplierListingRead:
         composition_notes=notes,
         properties=listing.properties or {},
         is_hazardous=listing.is_hazardous,
+        allow_cluster_pooling=listing.allow_cluster_pooling,
+        available_months=listing.available_months,
         status=listing.status,
         has_document=listing.document_path is not None,
+        has_photo=listing.photo_path is not None,
+        no_lab_report=no_lab_report(listing),
         extraction_id=listing.extraction_id,
         source=DataSourceRead.model_validate(listing.data_source) if listing.data_source else None,
         created_at=listing.created_at,
@@ -111,3 +119,42 @@ def download_document(listing_id: int, user: User = Depends(supplier), db: Sessi
     except ServiceError as e:
         raise HTTPException(e.status_code, e.detail)
     return FileResponse(path, filename=f"listing-{listing_id}-document{path.suffix}", content_disposition_type="inline")
+
+
+@router.post("/listings/simple", response_model=SupplierListingRead, status_code=201)
+def create_simple_listing(body: SimpleListingIn, user: User = Depends(supplier), db: Session = Depends(get_db)) -> SupplierListingRead:
+    """Small producers: material from a short list, tonnes/month, months available and a pickup point. No SDS needed."""
+    try:
+        return _read(small_producers.create_simple_listing(db, user, body))
+    except ServiceError as e:
+        raise HTTPException(e.status_code, e.detail)
+
+
+@router.post("/listings/{listing_id}/photo", response_model=SupplierListingRead)
+def upload_photo(
+    listing_id: int, file: UploadFile = File(...), user: User = Depends(supplier), db: Session = Depends(get_db)
+) -> SupplierListingRead:
+    data = file.file.read(get_settings().max_upload_mb * 1024 * 1024 + 1)
+    try:
+        return _read(svc.attach_photo(db, user, listing_id, file.filename or "photo", data))
+    except ServiceError as e:
+        raise HTTPException(e.status_code, e.detail)
+
+
+@router.get("/listings/{listing_id}/photo", response_class=FileResponse)
+def listing_photo(listing_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> FileResponse:
+    try:
+        path = svc.photo_file(db, user, listing_id)
+    except ServiceError as e:
+        raise HTTPException(e.status_code, e.detail)
+    return FileResponse(path, content_disposition_type="inline")
+
+
+@router.get("/listings/{listing_id}/reuse-ideas", response_model=ReuseIdeasOut)
+def reuse_ideas(listing_id: int, user: User = Depends(supplier), db: Session = Depends(get_db)) -> ReuseIdeasOut:
+    """Reference-backed reuse ideas for the listing's material category and real companies within 150 km in each
+    receiving industry. Ideas only: each needs a technical trial."""
+    try:
+        return reuse.reuse_ideas(db, user, listing_id)
+    except ServiceError as e:
+        raise HTTPException(e.status_code, e.detail)

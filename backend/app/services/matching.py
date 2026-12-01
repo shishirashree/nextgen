@@ -9,15 +9,31 @@ Score 0–100:
 """
 from dataclasses import dataclass
 from decimal import Decimal
+from itertools import combinations
 from typing import Any, Literal
 
 from sqlalchemy import Float, cast, func, select
 from sqlalchemy.orm import Session, selectinload
 
-from ..models import Alert, Company, Enquiry, Facility, Listing, ListingStatus, Requirement, RequirementStatus, User, UserRole
+from ..models import (
+    Alert,
+    Company,
+    Enquiry,
+    Facility,
+    Listing,
+    ListingStatus,
+    ProducerScale,
+    Requirement,
+    RequirementStatus,
+    User,
+    UserRole,
+)
 from ..schemas.catalogue import DataSourceRead
 from ..schemas.common import GeoPoint
 from ..schemas.matching import (
+    CombinedOption,
+    CombinedOut,
+    CombinedPart,
     Excluded,
     Match,
     MatchesOut,
@@ -40,6 +56,7 @@ TRUST_SCALE = 5.0
 TOP_N = 20
 ALERT_MIN_SCORE = 60
 NEARBY_KM = 150  # supplier "Nearby Buyers" radius, also capped by each buyer's own maximum distance
+MAX_PARTS = 3  # a combined option uses at most 3 suppliers
 MATCHABLE = (ListingStatus.active, ListingStatus.unclaimed_public)
 
 SpecResult = Literal["met", "unknown", "failed"]
@@ -65,6 +82,11 @@ def _num(v: float | Decimal) -> str:
 
 
 # --- Rules -------------------------------------------------------------------
+
+
+def no_lab_report(listing: Listing) -> bool:
+    """A small producer's listing without an SDS or test report: buyers see "No lab report — sample test needed"."""
+    return listing.facility.company.producer_scale == ProducerScale.micro_rural and listing.document_path is None and listing.extraction_id is None
 
 
 def material_points(requirement: Requirement, listing: Listing) -> tuple[int, Reason] | None:
@@ -292,6 +314,8 @@ def find_matches(
             source=DataSourceRead.model_validate(listing.data_source) if listing.data_source else None,
             quote_requested=listing.id in quoted,
             enquiry_id=quoted.get(listing.id),
+            allow_cluster_pooling=listing.allow_cluster_pooling,
+            no_lab_report=no_lab_report(listing),
         )
         for (listing, km, result), point, route in zip(top, points, routes, strict=True)
     ]
@@ -304,6 +328,102 @@ def find_matches(
         matches=_sort(matches, sort),
         excluded_count=len(excluded),
         excluded=excluded,
+    )
+
+
+# --- Combined suppliers ----------------------------------------------------------
+
+
+def _poolable(m: Match) -> bool:
+    """Active (so it can receive a quote request), pooling allowed by the supplier, and a stated quantity.
+    Listings with a failed spec range never reach here: find_matches excludes them."""
+    return m.listing_status == ListingStatus.active and m.allow_cluster_pooling and bool(m.quantity_tonnes_per_month)
+
+
+def allocate(need: Decimal, parts: list[Match]) -> list[Decimal]:
+    """Tonnes/month each part delivers, taken in the given order until the need is covered."""
+    left, out = need, []
+    for m in parts:
+        take = min(m.quantity_tonnes_per_month or Decimal(0), left)
+        out.append(take)
+        left -= take
+    return out
+
+
+def weighted_delivered(parts: list[Match], tonnes: list[Decimal]) -> Decimal | None:
+    """Tonnage-weighted delivered ₹/t; null if any part has no price."""
+    if any(m.cost.delivered_per_tonne is None for m in parts) or sum(tonnes) <= 0:
+        return None
+    total = sum(((m.cost.delivered_per_tonne or Decimal(0)) * t for m, t in zip(parts, tonnes, strict=True)), Decimal(0))
+    return (total / sum(tonnes)).quantize(cost.RUPEES)
+
+
+def best_combination(need: Decimal, matches: list[Match]) -> list[Match] | None:
+    """Up to 3 poolable listings that together cover the need, or None.
+
+    Best = fewest suppliers, then the highest total score, then the lowest weighted delivered cost.
+    Parts come back in score order (highest first), which is also the order tonnes are allocated in."""
+    pool = sorted([m for m in matches if _poolable(m)], key=lambda m: (-m.score, m.listing_id))
+    best: tuple[tuple, list[Match]] | None = None
+    for size in range(2, MAX_PARTS + 1):
+        for combo in combinations(pool, size):
+            if sum((m.quantity_tonnes_per_month or Decimal(0) for m in combo), Decimal(0)) < need:
+                continue
+            parts = list(combo)
+            delivered = weighted_delivered(parts, allocate(need, parts))
+            key = (size, -sum(m.score for m in parts), delivered is None, delivered or Decimal(0))
+            if best is None or key < best[0]:
+                best = (key, parts)
+        if best is not None:
+            return best[1]
+    return None
+
+
+def combine_suppliers(db: Session, user: User, requirement_id: int) -> CombinedOut:
+    """If no single active match covers the buyer's tonnes/month, the best set of up to 3 that do together.
+    Each supplier delivers separately (no multi-pickup routing)."""
+    result = find_matches(db, user, requirement_id, "score")
+    need = requirements.get_own(db, user, requirement_id).quantity_tonnes_per_month
+    base = dict(requirement_id=requirement_id, need_tonnes_per_month=need, buyer_location=result.buyer_location, freight_rate_per_tonne_km=result.freight_rate_per_tonne_km)
+    if any(m.listing_status == ListingStatus.active and (m.quantity_tonnes_per_month or 0) >= need for m in result.matches):
+        return CombinedOut(**base, single_supplier_covers=True, combined=None, message="A single supplier can cover your full need.")
+    parts = best_combination(need, result.matches)
+    if parts is None:
+        return CombinedOut(
+            **base,
+            single_supplier_covers=False,
+            combined=None,
+            message="No set of up to 3 active suppliers that allow combining covers your full need yet.",
+        )
+    tonnes = allocate(need, parts)
+    return CombinedOut(
+        **base,
+        single_supplier_covers=False,
+        combined=CombinedOption(
+            parts=[
+                CombinedPart(
+                    listing_id=m.listing_id,
+                    company_id=m.company_id,
+                    company_name=m.company_name,
+                    material_name=m.material_name,
+                    score=m.score,
+                    location=m.location,
+                    quantity_tonnes_per_month=m.quantity_tonnes_per_month or Decimal(0),
+                    tonnes_allocated=t,
+                    road_km=m.route.road_km,
+                    road_km_estimated=m.route.estimated,
+                    price_per_tonne=m.cost.price_per_tonne,
+                    delivered_per_tonne=m.cost.delivered_per_tonne,
+                    is_hazardous=m.is_hazardous,
+                    no_lab_report=m.no_lab_report,
+                    enquiry_id=m.enquiry_id,
+                )
+                for m, t in zip(parts, tonnes, strict=True)
+            ],
+            total_tonnes_per_month=sum(tonnes, Decimal(0)),
+            weighted_delivered_per_tonne=weighted_delivered(parts, tonnes),
+        ),
+        message=None,
     )
 
 

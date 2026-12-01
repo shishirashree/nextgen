@@ -27,6 +27,7 @@ class ListingContent(BaseModel):
     composition_notes: str | None = Field(default=None, max_length=2000)
     properties: dict[str, Scalar] = {}
     is_hazardous: bool
+    allow_cluster_pooling: bool = True  # buyers may combine this listing with others to cover a larger need
 
     @field_validator("material_name", "category", "title", "composition_notes", mode="before")
     @classmethod
@@ -71,8 +72,12 @@ class SupplierListingRead(ORMModel):
     composition_notes: str | None
     properties: dict[str, Scalar]
     is_hazardous: bool
+    allow_cluster_pooling: bool
+    available_months: list[int] | None
     status: ListingStatus
     has_document: bool
+    has_photo: bool
+    no_lab_report: bool
     extraction_id: int | None
     source: DataSourceRead | None
     created_at: datetime

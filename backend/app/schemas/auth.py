@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
 from .accounts import CompanyRead, FacilityRead, UserRead
 from .common import GeoPoint
@@ -17,11 +17,19 @@ class SignupRequest(BaseModel):
     facility_name: str | None = Field(default=None, max_length=255)
     facility_address: str = Field(min_length=5, max_length=500)
     location: GeoPoint
+    # "micro_rural" = small producer / farmer group (suppliers only): simple listing form, no SDS needed.
+    producer_scale: Literal["enterprise", "sme", "micro_rural"] = "enterprise"
 
     @field_validator("industry", "facility_name", mode="before")
     @classmethod
     def blank_to_none(cls, v: object) -> object:
         return None if isinstance(v, str) and not v.strip() else v
+
+    @model_validator(mode="after")
+    def small_producers_supply(self) -> "SignupRequest":
+        if self.producer_scale == "micro_rural" and self.role != "supplier":
+            raise ValueError("Small producer accounts are for suppliers.")
+        return self
 
 
 class LoginRequest(BaseModel):

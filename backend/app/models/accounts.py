@@ -5,7 +5,7 @@ from sqlalchemy import Boolean, DateTime, Enum, Float, ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..db import Base
-from .enums import UserRole
+from .enums import ProducerScale, UserRole
 
 
 class Company(Base):
@@ -21,6 +21,9 @@ class Company(Base):
     # Claim rules for public (unclaimed) profiles, set by an admin.
     email_domain: Mapped[str | None] = mapped_column(String(255))
     claim_approved_email: Mapped[str | None] = mapped_column(String(255))
+    producer_scale: Mapped[ProducerScale] = mapped_column(
+        Enum(ProducerScale, name="producer_scale"), default=ProducerScale.enterprise, server_default=ProducerScale.enterprise.value
+    )
 
     users: Mapped[list["User"]] = relationship(back_populates="company")
     facilities: Mapped[list["Facility"]] = relationship(back_populates="company")

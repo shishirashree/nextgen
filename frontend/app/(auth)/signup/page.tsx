@@ -12,11 +12,16 @@ const MapPicker = dynamic(() => import("@/components/map-picker").then((m) => m.
   loading: () => <div className="h-72 w-full rounded-md border border-gray-300 bg-gray-50" />,
 });
 
-type SignupRole = "supplier" | "buyer";
+type SignupChoice = "supplier" | "buyer" | "small";
 
-const ROLES: { value: SignupRole; title: string; text: string }[] = [
+const ROLES: { value: SignupChoice; title: string; text: string }[] = [
   { value: "supplier", title: "Supplier", text: "My plant produces a by-product (for example fly ash, slag, foundry sand)." },
   { value: "buyer", title: "Buyer", text: "I want to use a by-product as raw material." },
+  {
+    value: "small",
+    title: "Small producer / farmer group",
+    text: "We have crop residue such as rice husk, coconut husk or bagasse. Simple form, no lab report needed. (ಕನ್ನಡ / हिन्दी)",
+  },
 ];
 
 const input = "mt-1 w-full rounded-md border border-gray-300 px-3 py-2";
@@ -25,7 +30,9 @@ function SignupForm() {
   const { signup } = useAuth();
   const router = useRouter();
   const initialRole = useSearchParams().get("role");
-  const [role, setRole] = useState<SignupRole | null>(initialRole === "supplier" || initialRole === "buyer" ? initialRole : null);
+  const [role, setRole] = useState<SignupChoice | null>(
+    initialRole === "supplier" || initialRole === "buyer" || initialRole === "small" ? initialRole : null,
+  );
   const [form, setForm] = useState({ email: "", password: "", company_name: "", industry: "", city: "", facility_address: "" });
   const [location, setLocation] = useState<GeoPoint | null>(null);
   const [busy, setBusy] = useState(false);
@@ -47,8 +54,15 @@ function SignupForm() {
     setBusy(true);
     setError(null);
     try {
-      const me = await signup({ ...form, industry: form.industry || undefined, role, location });
-      router.replace(homeFor(me.user.role));
+      const small = role === "small";
+      const me = await signup({
+        ...form,
+        industry: form.industry || undefined,
+        role: small ? "supplier" : role,
+        producer_scale: small ? "micro_rural" : "enterprise",
+        location,
+      });
+      router.replace(small ? "/supplier/listings/simple" : homeFor(me.user.role));
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);
@@ -64,7 +78,7 @@ function SignupForm() {
 
       <fieldset>
         <legend className="text-sm font-medium text-gray-800">I am a…</legend>
-        <div className="mt-2 grid gap-3 sm:grid-cols-2" role="radiogroup">
+        <div className="mt-2 grid gap-3 sm:grid-cols-3" role="radiogroup">
           {ROLES.map((r) => (
             <button
               key={r.value}
@@ -92,7 +106,7 @@ function SignupForm() {
           <span className="text-xs text-gray-500">At least 8 characters</span>
         </label>
         <label className="block text-sm">
-          <span className="font-medium text-gray-800">Company name</span>
+          <span className="font-medium text-gray-800">{role === "small" ? "Group or farm name" : "Company name"}</span>
           <input required minLength={2} value={form.company_name} onChange={set("company_name")} className={input} />
         </label>
         <label className="block text-sm">
@@ -110,7 +124,7 @@ function SignupForm() {
           </datalist>
         </label>
         <label className="block text-sm">
-          <span className="font-medium text-gray-800">Facility address</span>
+          <span className="font-medium text-gray-800">{role === "small" ? "Village / address" : "Facility address"}</span>
           <input required minLength={5} value={form.facility_address} onChange={set("facility_address")} placeholder="Plot no., industrial area" className={input} />
         </label>
       </div>

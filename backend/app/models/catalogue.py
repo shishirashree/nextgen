@@ -12,8 +12,10 @@ from sqlalchemy import (
     Index,
     Integer,
     Numeric,
+    SmallInteger,
     String,
     Text,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -71,6 +73,11 @@ class Listing(Base):
     document_path: Mapped[str | None] = mapped_column(Text)
     # The reviewed AI extraction this listing was published from; keeps the source snippets (§4.8).
     extraction_id: Mapped[int | None] = mapped_column(ForeignKey("extractions.id", ondelete="SET NULL"), index=True)
+    # The supplier lets buyers combine this listing with others to cover a larger need ("Combined option").
+    allow_cluster_pooling: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    # Months of the year (1–12) the by-product is available, e.g. seasonal crop residue. Null = not provided.
+    available_months: Mapped[list[int] | None] = mapped_column(ARRAY(SmallInteger))
+    photo_path: Mapped[str | None] = mapped_column(Text)  # file in UPLOAD_DIR, never in the DB
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     facility: Mapped[Facility] = relationship()
@@ -121,3 +128,20 @@ class Extraction(Base):
     source_snippets: Mapped[dict[str, Any]] = mapped_column(JSONB)
     reviewed: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ReusePathway(Base):
+    """A documented reuse of a material category, from a reference source (data/reuse_pathways.csv).
+    An idea for the supplier to explore, never a recipe or a compatibility verdict."""
+
+    __tablename__ = "reuse_pathways"
+    __table_args__ = (
+        UniqueConstraint("material_category", "use_case", "receiving_industry", "reference_url", name="uq_reuse_pathways_row"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    material_category: Mapped[str] = mapped_column(String(120), index=True)
+    use_case: Mapped[str] = mapped_column(Text)
+    receiving_industry: Mapped[str] = mapped_column(String(160))
+    reference_url: Mapped[str] = mapped_column(Text)
+    notes: Mapped[str | None] = mapped_column(Text)

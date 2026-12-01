@@ -37,6 +37,8 @@ class Enquiry(Base):
     status: Mapped[EnquiryStatus] = mapped_column(
         Enum(EnquiryStatus, name="enquiry_status"), default=EnquiryStatus.enquiry, server_default=EnquiryStatus.enquiry.value, index=True
     )
+    # Shared by the enquiries a buyer sent together for a "Combined option" (one per supplier).
+    group_id: Mapped[str | None] = mapped_column(String(32), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     listing: Mapped[Listing] = relationship()

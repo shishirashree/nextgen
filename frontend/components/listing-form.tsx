@@ -68,6 +68,7 @@ export function ListingForm({ facilities, listing, onSaved }: Props) {
   const [quantity, setQuantity] = useState(listing?.quantity_tonnes_per_month ?? "");
   const [price, setPrice] = useState(listing?.price_per_tonne ?? "");
   const [hazardous, setHazardous] = useState<"" | "yes" | "no">(listing ? (listing.is_hazardous ? "yes" : "no") : "");
+  const [pooling, setPooling] = useState(listing?.allow_cluster_pooling ?? true);
   const [components, setComponents] = useState<ComponentRow[]>(
     (listing?.composition ?? []).map((c) => ({ component: c.component, cas_no: text(c.cas_no), percent_min: text(c.percent_min), percent_max: text(c.percent_max) })),
   );
@@ -115,6 +116,7 @@ export function ListingForm({ facilities, listing, onSaved }: Props) {
       composition_notes: notes.trim() || null,
       properties: Object.fromEntries(properties.map((p) => [p.name, propertyValue(p.value)])),
       is_hazardous: hazardous === "yes",
+      allow_cluster_pooling: pooling,
       status: nextStatus,
     };
     setBusy(true);
@@ -175,6 +177,13 @@ export function ListingForm({ facilities, listing, onSaved }: Props) {
             </div>
           )}
         </Field>
+        <label className="flex items-start gap-2 text-sm sm:col-span-2">
+          <input type="checkbox" checked={pooling} onChange={(e) => setPooling(e.target.checked)} className="mt-1" />
+          <span>
+            <span className="font-medium text-gray-800">Buyers may combine this with other suppliers</span>
+            <span className="block text-gray-500">When no single supplier covers a buyer&apos;s need, they can ask you and up to 2 others together. Each supplier delivers separately.</span>
+          </span>
+        </label>
       </section>
 
       <section>

@@ -3,7 +3,7 @@ from typing import Any
 
 from pydantic import EmailStr, Field, field_validator
 
-from ..models.enums import UserRole
+from ..models.enums import ProducerScale, UserRole
 from .common import GeoPoint, ORMModel
 
 
@@ -22,6 +22,7 @@ class CompanyRead(CompanyBase):
     spcb_authorised: bool
     claimed: bool
     trust_score: float | None
+    producer_scale: ProducerScale
 
 
 class UserCreate(ORMModel):
