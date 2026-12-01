@@ -149,8 +149,8 @@ function CompareInner() {
                   {inr(best.cost.delivered_cost_per_tonne)}/t delivered · {shortInr(best.cost.total_estimated_cost!)} for {tonnes(quantity)}
                 </p>
                 {cheapestMaterial && cheapestMaterial.m.id !== best.m.id && cheapestMaterial.cost.available && (
-                  <p className="mt-1.5 flex items-center gap-1.5 text-xs text-ink">
-                    <TrendingDown className="size-3.5 text-emerald-600" />
+                  <p className="mt-1.5 text-xs text-ink">
+                    <TrendingDown className="mr-1 inline size-3.5 align-[-2px] text-emerald-600" />
                     Cheaper than the lowest-price material ({cheapestMaterial.m.listing.facility.name}, {inr(cheapestMaterial.m.listing.price_per_tonne)}/t) by{" "}
                     <span className="font-semibold">{inr(cheapestMaterial.cost.delivered_cost_per_tonne! - best.cost.delivered_cost_per_tonne!)}/t</span> once freight is included.
                   </p>

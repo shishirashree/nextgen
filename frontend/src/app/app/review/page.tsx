@@ -15,11 +15,11 @@ import type { Listing } from "@/lib/types";
 
 const FILTERS = ["", "review_pending", "more_information_required", "lab_verification_recommended", "information_complete"];
 
-export default function ReviewQueue() {
+function ReviewQueueInner() {
   const [status, setStatus] = useState("review_pending");
   const { data, error, loading, reload } = useApi<Listing[]>(`/review/listings${status ? `?review_status=${status}` : ""}`);
   return (
-    <RoleGate roles={["reviewer"]}>
+    <>
       <PageHeader eyebrow="Technical material review" title="Review queue" description="Inspect supplier-reported specifications, identify gaps and recommend verification. Reviews assess information completeness — never safety or regulatory approval." />
       <div className="mb-5 flex flex-wrap gap-2">
         {FILTERS.map((f) => (
@@ -67,6 +67,14 @@ export default function ReviewQueue() {
           </table>
         </Card>
       )}
+    </>
+  );
+}
+
+export default function ReviewQueue() {
+  return (
+    <RoleGate roles={["reviewer"]}>
+      <ReviewQueueInner />
     </RoleGate>
   );
 }

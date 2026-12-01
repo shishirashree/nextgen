@@ -265,14 +265,16 @@ function MapInner() {
 
       {/* map */}
       <div className="relative order-1 min-h-[45vh] flex-1 lg:order-2">
+        <div className="absolute inset-0">
         <MapView
-          className="absolute inset-0"
+          className="h-full w-full"
           markers={markers}
           route={route?.status === "ok" ? route.geometry ?? null : null}
           radius={requirement ? { lat: requirement.latitude, lng: requirement.longitude, km: requirement.radius_km } : place && !reqId ? { lat: place.lat, lng: place.lng, km: radius } : null}
           onMarkerClick={(id) => id.startsWith("l-") && setSelected(Number(id.slice(2)))}
           fitKey={fitKey}
         />
+        </div>
         <div className="pointer-events-none absolute left-3 top-3 flex flex-col gap-1.5 rounded-xl bg-white/95 p-3 text-xs shadow-card">
           <span className="flex items-center gap-2"><span className="size-3 rounded-full bg-forest ring-2 ring-white" /> {requirement ? "Buyer delivery point" : "Reference location"}</span>
           <span className="flex items-center gap-2"><span className="size-3 rounded-full bg-emerald ring-2 ring-white" /> Supplier listing</span>

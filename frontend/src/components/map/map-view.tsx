@@ -18,6 +18,11 @@ export interface MapMarker {
   badge?: string;
 }
 
+// Serve the worker from /public (copied by scripts/copy-maplibre-worker.mjs).
+if (typeof window !== "undefined") {
+  maplibregl.setWorkerUrl(`${window.location.origin}/maplibre/maplibre-gl-worker.mjs`);
+}
+
 const OSM_STYLE: maplibregl.StyleSpecification = {
   version: 8,
   sources: {
