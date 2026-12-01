@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #123c32;
+  --color-forest-800: #184a3e;
+  --color-forest-700: #1f5a4b;
+  --color-emerald: #16a36a;
+  --color-emerald-600: #128a59;
+  --color-emerald-50: #e8f6ef;
+  --color-paper: #f7f9f6;
+  --color-ink: #202a28;
+  --color-ink-muted: #5b6763;
+  --color-mist: #e9efeb;
+  --color-line: #dde5e0;
+  --color-amber: #b7791f;
+  --color-amber-50: #fdf5e6;
+  --color-danger: #c2410c;
+  --color-danger-50: #fdf0ea;
+  --color-sky: #2563a8;
+  --color-sky-50: #eaf1fa;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(18 60 50 / 0.04), 0 4px 16px -4px rgb(18 60 50 / 0.08);
+  --shadow-pop: 0 12px 40px -8px rgb(18 60 50 / 0.22);
+
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+:root {
+  color-scheme: light;
+}
+
+html, body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* MapLibre popups in brand style */
+.maplibregl-popup-content {
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  box-shadow: var(--shadow-pop) !important;
+  font-family: var(--font-sans);
+}
+.maplibregl-ctrl-attrib { font-size: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
