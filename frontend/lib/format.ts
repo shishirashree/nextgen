@@ -68,3 +68,16 @@ export function rangeText(r: { min: number | null; max: number | null }): string
 export function km(v: string): string {
   return `${Number(v).toLocaleString("en-IN", { maximumFractionDigits: 1 })} km`;
 }
+
+export function rupees(v: string): string {
+  return `₹${Number(v).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+}
+
+/** Travel time from OSRM; null when routing was unavailable (never guessed). */
+export function hours(v: string | null): string {
+  if (v === null) return "Not available";
+  const total = Math.round(Number(v) * 60);
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return h === 0 ? `${m} min` : `${h} h ${m} min`;
+}

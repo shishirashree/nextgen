@@ -137,4 +137,46 @@ npm run dev                                 # http://localhost:3000
 - `pytest` (73 tests in total) adds: spec range rules, alias lookup, CRUD, the default distance, validation, the 403 and own-only checks, the unreviewed-extraction block and the delete guard.
 - **Try it:** log in as a buyer → **Post a need** → **Fill in a simple form** → category, tonnes/month → **Post and see matches**.
 
+### P8 — Matching engine with reasons ✅
+- `services/matching.py` is rules-based, with no AI and no black box. `GET /requirements/{id}/matches` (buyer, own requirements only) returns the top 20.
+- **Candidates:** `active` and `unclaimed_public` listings whose facility is within the requirement's maximum distance in a straight line (`ST_DWithin`). The buyer's own company is left out.
+  - Listings of an unrelated material (not the same material, not an alias, not the same category) are not candidates. Showing them would be misleading.
+- **Score 0–100.** Each rule's points are returned in `breakdown` and shown under "All reasons and points".
+
+  | Rule | Points |
+  |---|---|
+  | Material | same material 35; alias or same category 20 |
+  | Quantity | 20 × share of the buyer's tonnes/month covered (0 when not provided) |
+  | Spec | 25 shared equally by the required ranges: met = full share, not provided = half; none set = 25 |
+  | Distance | 10 at the buyer's facility, falling to 0 at the maximum distance |
+  | Trust | trust score (0–5) scaled to 10; 5 (neutral) when there are no ratings yet |
+- **Reasons** in plain English, for example "Same material: Fly ash", "Quantity 400 t/month covers 80% of need", "Moisture 8% ≤ 10% max", "SiO2 not provided — verify".
+  - Spec values come from the listing's properties (`moisture_pct`) or its composition (`SiO2_pct` ↔ component "SiO2").
+  - A range that is only partly inside the requirement counts as "verify", not as a fail.
+- **Hard fail:** a listing whose value is clearly outside a required range is excluded. It is counted in `excluded` with the reason, e.g. "Moisture 14% is above the 10% maximum".
+- **Hazardous** listing and the buyer is not `spcb_authorised`: the match is kept, with a warning reason at the top. It is a warning, not a penalty.
+- **Alerts:** whenever a listing is saved or set as `active`, every open requirement it matches with a score ≥ 60 gets an alert for that company's buyers (no duplicates). The alerts are stored; showing them is part of P14.
+
+### P9 — Road distance and delivered cost ✅
+- `services/routing.py` calls the OSRM `/table` API, one buyer to N suppliers, with `OSRM_URL` from `.env` and an 8 s timeout.
+  - If routing fails, or OSRM finds no road, it falls back to straight line × 1.3. That result is flagged as estimated, the UI says "estimated — routing unavailable", and no travel time is given (we don't guess a speed).
+  - Real OSRM results are cached in memory by coordinate pair.
+- `services/cost.py`:
+  - freight / t = road km × `FREIGHT_RATE_PER_TONNE_KM` (shown as "Assumption");
+  - delivered / t = price + freight ("Price on request" when the supplier gave no price; freight is still shown);
+  - monthly cost = delivered / t × the buyer's tonnes/month.
+- `?sort=score` (default) or `?sort=delivered_cost`. When sorting by cost, priced matches come first, cheapest first, then "Price on request" matches by score. Re-sorting happens within the top 20.
+
+### P10 — Buyer Matches page (map, cards, compare) ✅
+- `/buyer/requirements/{id}/matches`:
+  - **Left:** ranked cards with company, city, an "On SymbioMatch" or "Public data — Unclaimed" badge, score, the top 3 reasons (warnings always shown), delivered ₹/t, road km, travel time, material ₹/t, freight ₹/t, Source link and the hazard badge. A sort toggle switches between **Best match** and **Lowest delivered cost**.
+  - **Right:** a MapLibre map with your facility pin and numbered supplier pins. Clicking a pin highlights its card. "© OpenStreetMap contributors" is shown.
+  - **Compare:** the top 3 are ticked by default and you can change the selection (up to 3). **Compare selected** opens a table of material price, freight, delivered cost, monthly cost, road distance, travel time, quantity, spec fit, trust score and match score.
+  - The disclaimer "Potential match — companies must verify technical suitability." and the freight "Assumption" note are on the page.
+  - **Request quote** (`POST /enquiries`, buyer only) opens an enquiry for that listing and requirement. Asking twice returns the same enquiry.
+  - For unclaimed public profiles, "Request quote" is disabled (409 from the API). **Invite this company** copies a claim link (`/profile#company-{id}`).
+- The badge says "On SymbioMatch" rather than "Verified": code.md §8 forbids claiming verification we don't do.
+- `pytest` (91 tests in total) adds: exact, alias and category, unknown-spec, failed-spec, hazardous and no-spec scoring cases; spec checks; cost math and null price; OSRM parsing, caching and fallback; the matches endpoint (ranking, exclusion, cost, sort, own-only and 403); quote requests (unclaimed 409, duplicates, drafts); alerts (threshold, no duplicates).
+- **Try it:** log in as a buyer → Matches tab → **View matches** (1) → **Compare selected** (2) → **Request quote** (3). There must be active listings of the same material or category within range; the matches page shows a clear empty state otherwise.
+
 > The earlier prototype (with illustrative demo data, which code.md §4/§8 forbid) is kept for reference in `legacy/`. It is not part of the product.

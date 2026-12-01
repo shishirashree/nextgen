@@ -84,7 +84,15 @@ function BuyerDashboard() {
           id: "enquiries",
           label: "Enquiries",
           count: data.enquiries,
-          content: data.enquiries === 0 && <Empty title="No enquiries yet">Enquiries you send to suppliers will appear here.</Empty>,
+          content:
+            data.enquiries === 0 ? (
+              <Empty title="No enquiries yet">Enquiries you send to suppliers will appear here.</Empty>
+            ) : (
+              <p className="text-sm text-gray-700">
+                You have sent {data.enquiries} quote {data.enquiries === 1 ? "request" : "requests"}. Each one shows as “Quote requested” on the
+                Matches page of its requirement.
+              </p>
+            ),
         },
         {
           id: "deals",

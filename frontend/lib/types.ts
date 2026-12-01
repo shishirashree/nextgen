@@ -203,3 +203,47 @@ export interface BuyerRequirement {
   extraction_id: number | null;
   created_at: string;
 }
+
+/* --- Matches (P8–P10) --- */
+export type ReasonKind = "good" | "verify" | "warning";
+export type MatchSort = "score" | "delivered_cost";
+
+export interface MatchReason {
+  kind: ReasonKind;
+  text: string;
+}
+
+export interface Match {
+  listing_id: number;
+  title: string;
+  material_name: string;
+  material_category: string;
+  listing_status: ListingStatus;
+  company_id: number;
+  company_name: string;
+  company_claimed: boolean;
+  city: string | null;
+  location: GeoPoint;
+  is_hazardous: boolean;
+  quantity_tonnes_per_month: string | null;
+  trust_score: number | null;
+  score: number;
+  breakdown: { material: number; quantity: number; spec: number; distance: number; trust: number };
+  spec_fit: { met: number; unknown: number; total: number };
+  reasons: MatchReason[];
+  straight_line_km: string;
+  route: { road_km: string; duration_hours: string | null; estimated: boolean };
+  cost: { price_per_tonne: string | null; freight_per_tonne: string; delivered_per_tonne: string | null; monthly_cost: string | null };
+  source: DataSource | null;
+  quote_requested: boolean;
+}
+
+export interface MatchesResult {
+  requirement_id: number;
+  buyer_location: GeoPoint;
+  sort: MatchSort;
+  freight_rate_per_tonne_km: string;
+  matches: Match[];
+  excluded_count: number;
+  excluded: { listing_id: number; company_name: string; material_name: string; reason: string }[];
+}

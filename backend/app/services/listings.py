@@ -4,15 +4,14 @@ A supplier only ever sees and changes listings at their own company's facilities
 anything else is reported as "not found" so other companies' listing ids are not revealed.
 """
 from pathlib import Path
-from typing import Any
 
 from sqlalchemy import Select, exists, select
 from sqlalchemy.orm import Session, selectinload
 
 from ..models import Enquiry, Extraction, Facility, Listing, ListingStatus, User
-from ..schemas.extraction import Component
 from ..schemas.listings import ListingContent, ListingCreateIn, ListingUpdateIn
-from . import uploads
+from . import matching, uploads
+from .composition import composition_json
 from .extraction import reviewed_extraction
 from .facilities import company_id, own_facility
 from .materials import get_or_create_material
@@ -41,22 +40,6 @@ def get_own(db: Session, user: User, listing_id: int) -> Listing:
     return listing
 
 
-def composition_json(components: list[Component], notes: str | None) -> dict[str, Any] | None:
-    """Stored shape: {"components": [...], "notes": "..."}; null when nothing is provided."""
-    data: dict[str, Any] = {}
-    if components:
-        data["components"] = [c.model_dump(mode="json") for c in components]
-    if notes:
-        data["notes"] = notes
-    return data or None
-
-
-def read_composition(stored: dict[str, Any] | None) -> tuple[list[Component], str | None]:
-    if not stored:
-        return [], None
-    return [Component.model_validate(c) for c in stored.get("components", [])], stored.get("notes")
-
-
 def _apply(db: Session, user: User, listing: Listing, body: ListingContent) -> None:
     own_facility(db, user, body.facility_id)
     material = get_or_create_material(db, body.material_name, body.category, body.is_hazardous)
@@ -70,6 +53,13 @@ def _apply(db: Session, user: User, listing: Listing, body: ListingContent) -> N
     listing.is_hazardous = body.is_hazardous
 
 
+def _published(db: Session, user: User, listing_id: int) -> Listing:
+    """Reload after a save; if the listing is active, alert buyers it matches well (P8)."""
+    listing = get_own(db, user, listing_id)
+    matching.alert_buyers(db, listing)
+    return listing
+
+
 def create(db: Session, user: User, body: ListingCreateIn) -> Listing:
     listing = Listing(status=ListingStatus(body.status))
     if body.extraction_id is not None:
@@ -79,7 +69,7 @@ def create(db: Session, user: User, body: ListingCreateIn) -> Listing:
     _apply(db, user, listing, body)
     db.add(listing)
     db.commit()
-    return get_own(db, user, listing.id)
+    return _published(db, user, listing.id)
 
 
 def update(db: Session, user: User, listing_id: int, body: ListingUpdateIn) -> Listing:
@@ -87,14 +77,14 @@ def update(db: Session, user: User, listing_id: int, body: ListingUpdateIn) -> L
     _apply(db, user, listing, body)
     listing.status = ListingStatus(body.status)
     db.commit()
-    return get_own(db, user, listing_id)
+    return _published(db, user, listing_id)
 
 
 def set_status(db: Session, user: User, listing_id: int, status: str) -> Listing:
     listing = get_own(db, user, listing_id)
     listing.status = ListingStatus(status)
     db.commit()
-    return listing
+    return _published(db, user, listing_id)
 
 
 def _release_document(db: Session, listing: Listing) -> None:

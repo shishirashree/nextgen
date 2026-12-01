@@ -1,0 +1,66 @@
+"""Road distance and travel time from the OSRM /table API: one buyer to N suppliers.
+
+If OSRM fails or times out, the distance falls back to straight line × 1.3 and is flagged
+as estimated. No travel time is given for an estimate: we don't guess a speed.
+"""
+import json
+import logging
+import urllib.request
+from decimal import Decimal
+
+from ..config import get_settings
+from ..schemas.common import GeoPoint
+from ..schemas.matching import Route
+
+log = logging.getLogger(__name__)
+
+TIMEOUT_SECONDS = 8
+FALLBACK_FACTOR = Decimal("1.3")
+CACHE_LIMIT = 10_000
+
+CoordKey = tuple[float, float, float, float]
+_cache: dict[CoordKey, Route] = {}
+
+
+def _key(a: GeoPoint, b: GeoPoint) -> CoordKey:
+    return (round(a.lat, 5), round(a.lng, 5), round(b.lat, 5), round(b.lng, 5))
+
+
+def _fetch_table(origin: GeoPoint, destinations: list[GeoPoint]) -> dict:
+    coords = ";".join(f"{p.lng:.6f},{p.lat:.6f}" for p in [origin, *destinations])
+    url = f"{get_settings().osrm_url.rstrip('/')}/table/v1/driving/{coords}?sources=0&annotations=distance,duration"
+    request = urllib.request.Request(url, headers={"User-Agent": "SymbioMatch/1.0"})
+    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        return json.load(response)
+
+
+def estimated_route(straight_line_km: Decimal) -> Route:
+    return Route(road_km=(straight_line_km * FALLBACK_FACTOR).quantize(Decimal("0.1")), duration_hours=None, estimated=True)
+
+
+def road_routes(origin: GeoPoint, destinations: list[GeoPoint], straight_line_km: list[Decimal]) -> list[Route]:
+    """One route per destination, in order. Cached in memory by coordinate pair (real OSRM results only)."""
+    routes: list[Route | None] = [_cache.get(_key(origin, d)) for d in destinations]
+    missing = [i for i, r in enumerate(routes) if r is None]
+    if missing:
+        try:
+            data = _fetch_table(origin, [destinations[i] for i in missing])
+            if data.get("code") != "Ok":
+                raise ValueError(data.get("message") or data.get("code"))
+            distances, durations = data["distances"][0], data["durations"][0]
+            if len(_cache) > CACHE_LIMIT:
+                _cache.clear()
+            for j, i in enumerate(missing, start=1):
+                metres, seconds = distances[j], durations[j]
+                if metres is None or seconds is None:
+                    continue  # OSRM found no road; this one falls back below
+                route = Route(
+                    road_km=Decimal(str(metres / 1000)).quantize(Decimal("0.1")),
+                    duration_hours=Decimal(str(seconds / 3600)).quantize(Decimal("0.01")),
+                    estimated=False,
+                )
+                _cache[_key(origin, destinations[i])] = route
+                routes[i] = route
+        except (OSError, ValueError, KeyError, IndexError, TypeError) as e:
+            log.warning("Routing unavailable, using straight line × %s: %s", FALLBACK_FACTOR, e)
+    return [r if r is not None else estimated_route(straight_line_km[i]) for i, r in enumerate(routes)]

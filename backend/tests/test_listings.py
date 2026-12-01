@@ -7,7 +7,7 @@ from sqlalchemy import select
 from app.config import get_settings
 from app.models import DataSource, Enquiry, Extraction, Facility, Listing, SourceType, User
 from app.schemas.extraction import Component
-from app.services.listings import composition_json, read_composition
+from app.services.composition import composition_json, read_composition
 from tests.test_auth import signup_body
 
 

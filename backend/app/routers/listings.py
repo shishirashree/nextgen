@@ -9,6 +9,7 @@ from ..models import Listing, User
 from ..schemas.catalogue import DataSourceRead
 from ..schemas.listings import ListingCreateIn, ListingStatusIn, ListingUpdateIn, SupplierListingRead
 from ..services import listings as svc
+from ..services.composition import read_composition
 from ..services.errors import ServiceError
 
 router = APIRouter(tags=["listings"])
@@ -16,7 +17,7 @@ supplier = require_role("supplier")
 
 
 def _read(listing: Listing) -> SupplierListingRead:
-    components, notes = svc.read_composition(listing.composition)
+    components, notes = read_composition(listing.composition)
     return SupplierListingRead(
         id=listing.id,
         facility_id=listing.facility_id,

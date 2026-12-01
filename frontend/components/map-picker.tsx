@@ -5,7 +5,7 @@ import maplibregl from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import type { GeoPoint } from "@/lib/types";
 
-const STYLE: maplibregl.StyleSpecification = {
+export const OSM_STYLE: maplibregl.StyleSpecification = {
   version: 8,
   sources: {
     osm: {
@@ -34,7 +34,7 @@ export function MapPicker({ value, onChange }: { value: GeoPoint | null; onChang
     if (!box.current) return;
     let m: maplibregl.Map;
     try {
-      m = new maplibregl.Map({ container: box.current, style: STYLE, center: START, zoom: 8 });
+      m = new maplibregl.Map({ container: box.current, style: OSM_STYLE, center: START, zoom: 8 });
     } catch {
       setFailed(true);
       return;

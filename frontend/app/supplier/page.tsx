@@ -72,7 +72,14 @@ function SupplierDashboard() {
           id: "enquiries",
           label: "Enquiries",
           count: data.enquiries,
-          content: data.enquiries === 0 && <Empty title="No enquiries yet">When a buyer asks about one of your listings, the enquiry will appear here.</Empty>,
+          content:
+            data.enquiries === 0 ? (
+              <Empty title="No enquiries yet">When a buyer asks about one of your listings, the enquiry will appear here.</Empty>
+            ) : (
+              <p className="text-sm text-gray-700">
+                Buyers have sent you {data.enquiries} quote {data.enquiries === 1 ? "request" : "requests"}.
+              </p>
+            ),
         },
         {
           id: "nearby",

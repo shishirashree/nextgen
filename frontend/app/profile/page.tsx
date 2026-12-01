@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { HazardBadge } from "@/components/badges";
 import { SourceLink } from "@/components/source-link";
 import { Empty, ErrorMessage, Loading } from "@/components/states";
@@ -68,7 +68,7 @@ function ClaimButton({ companyId }: { companyId: number }) {
 function ProfileCard({ profile }: { profile: PublicProfile }) {
   const { company, facilities, listings } = profile;
   return (
-    <article className="rounded-lg border border-gray-200 p-5">
+    <article id={`company-${company.id}`} className="scroll-mt-6 rounded-lg border border-gray-200 p-5 target:border-emerald-600">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -110,6 +110,11 @@ function ProfileCard({ profile }: { profile: PublicProfile }) {
 
 export default function PublicProfilesPage() {
   const { data, error, loading, reload } = useApi<PublicProfile[]>("/profiles");
+
+  // An invite link (/profile#company-12) points at one company; scroll to it once the list has loaded.
+  useEffect(() => {
+    if (data && window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, [data]);
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-10">
