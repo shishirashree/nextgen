@@ -22,6 +22,13 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/pytest                            # creates and drops <db>_test
 ```
 
+### Frontend
+```bash
+cd frontend && npm install
+echo NEXT_PUBLIC_API_URL=http://localhost:8000 > .env.local
+npm run dev                                 # http://localhost:3000
+```
+
 ## Progress
 
 ### P2 — Database schema ✅
@@ -34,5 +41,14 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 - Pydantic v2 schemas for every table in `backend/app/schemas/`. `GeoPoint` converts lat/lng to and from PostGIS.
 - Missing values stay `null` (no defaults that invent data).
 - **Try it:** `alembic upgrade head`, then `psql -d symbiomatch -c '\dt'`. `pytest` checks the tables, the GIST index, the location round-trip and an `ST_DWithin` radius search.
+
+### P3 — Auth and role dashboards ✅
+- `POST /auth/signup` creates the company, the main facility (with map-picked lat/lng) and the user. `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` and `GET /auth/session` are also available.
+- JWTs are signed with bcrypt-hashed passwords behind them. The JWT is stored in an **httpOnly cookie**, not localStorage, and a `Bearer` header also works. `require_role()` returns 403 for the wrong role.
+- Frontend: signup with role cards and a MapLibre click-to-pick location (© OpenStreetMap contributors), a login page, and a redirect by role.
+  - `/supplier` tabs: My Listings, Enquiries, Nearby Buyers, Deals.
+  - `/buyer` tabs: My Requirements, Matches, Enquiries, Deals.
+  - Visiting the other role's dashboard redirects you to your own.
+- `pytest`: signup, login and me; duplicate email; admin signup blocked; wrong password; tampered token; **403 role guard in both directions**.
 
 > The earlier prototype (with illustrative demo data, which code.md §4/§8 forbid) is kept for reference in `legacy/`. It is not part of the product.

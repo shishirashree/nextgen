@@ -1,0 +1,62 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { homeFor, useAuth } from "@/lib/auth";
+
+function LoginForm() {
+  const { login } = useAuth();
+  const router = useRouter();
+  const next = useSearchParams().get("next");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const me = await login(email, password);
+      const home = homeFor(me.user.role);
+      router.replace(next && next.startsWith(home) ? next : home);
+    } catch (err) {
+      setError((err as Error).message);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="max-w-sm space-y-4">
+      <h1 className="text-2xl font-semibold">Log in</h1>
+      <label className="block text-sm">
+        <span className="font-medium text-gray-800">Email</span>
+        <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2" />
+      </label>
+      <label className="block text-sm">
+        <span className="font-medium text-gray-800">Password</span>
+        <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2" />
+      </label>
+      {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
+      <button type="submit" disabled={busy} className="w-full rounded-md bg-emerald-600 px-4 py-2.5 font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
+        {busy ? "Logging in…" : "Log in"}
+      </button>
+      <p className="text-sm text-gray-600">
+        No account?{" "}
+        <Link href="/signup" className="font-medium text-emerald-700 underline">
+          Sign up
+        </Link>
+      </p>
+    </form>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  );
+}

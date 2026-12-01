@@ -1,0 +1,154 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { homeFor, useAuth } from "@/lib/auth";
+import type { GeoPoint } from "@/lib/types";
+
+const MapPicker = dynamic(() => import("@/components/map-picker").then((m) => m.MapPicker), {
+  ssr: false,
+  loading: () => <div className="h-72 w-full rounded-md border border-gray-300 bg-gray-50" />,
+});
+
+type SignupRole = "supplier" | "buyer";
+
+const ROLES: { value: SignupRole; title: string; text: string }[] = [
+  { value: "supplier", title: "Supplier", text: "My plant produces a by-product (for example fly ash, slag, foundry sand)." },
+  { value: "buyer", title: "Buyer", text: "I want to use a by-product as raw material." },
+];
+
+const input = "mt-1 w-full rounded-md border border-gray-300 px-3 py-2";
+
+function SignupForm() {
+  const { signup } = useAuth();
+  const router = useRouter();
+  const initialRole = useSearchParams().get("role");
+  const [role, setRole] = useState<SignupRole | null>(initialRole === "supplier" || initialRole === "buyer" ? initialRole : null);
+  const [form, setForm] = useState({ email: "", password: "", company_name: "", industry: "", city: "", facility_address: "" });
+  const [location, setLocation] = useState<GeoPoint | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
+
+  const setCoord = (k: keyof GeoPoint) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const v = e.target.value === "" ? NaN : Number(e.target.value);
+    const next = { lat: location?.lat ?? NaN, lng: location?.lng ?? NaN, [k]: v };
+    setLocation(Number.isFinite(next.lat) && Number.isFinite(next.lng) ? next : { ...next });
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!role) return setError("Choose whether you are a supplier or a buyer.");
+    if (!location || !Number.isFinite(location.lat) || !Number.isFinite(location.lng)) {
+      return setError("Click the map to mark where your facility is.");
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const me = await signup({ ...form, industry: form.industry || undefined, role, location });
+      router.replace(homeFor(me.user.role));
+    } catch (err) {
+      setError((err as Error).message);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold">Create your account</h1>
+        <p className="mt-1 text-sm text-gray-600">This registers your company and its main facility.</p>
+      </div>
+
+      <fieldset>
+        <legend className="text-sm font-medium text-gray-800">I am a…</legend>
+        <div className="mt-2 grid gap-3 sm:grid-cols-2" role="radiogroup">
+          {ROLES.map((r) => (
+            <button
+              key={r.value}
+              type="button"
+              role="radio"
+              aria-checked={role === r.value}
+              onClick={() => setRole(r.value)}
+              className={`rounded-lg border p-4 text-left ${role === r.value ? "border-emerald-600 bg-emerald-50" : "border-gray-200 hover:border-gray-400"}`}
+            >
+              <span className="block font-semibold text-gray-900">{r.title}</span>
+              <span className="mt-1 block text-sm text-gray-600">{r.text}</span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block text-sm">
+          <span className="font-medium text-gray-800">Work email</span>
+          <input type="email" required autoComplete="email" value={form.email} onChange={set("email")} className={input} />
+        </label>
+        <label className="block text-sm">
+          <span className="font-medium text-gray-800">Password</span>
+          <input type="password" required minLength={8} autoComplete="new-password" value={form.password} onChange={set("password")} className={input} />
+          <span className="text-xs text-gray-500">At least 8 characters</span>
+        </label>
+        <label className="block text-sm">
+          <span className="font-medium text-gray-800">Company name</span>
+          <input required minLength={2} value={form.company_name} onChange={set("company_name")} className={input} />
+        </label>
+        <label className="block text-sm">
+          <span className="font-medium text-gray-800">
+            Industry <span className="font-normal text-gray-500">(optional)</span>
+          </span>
+          <input value={form.industry} onChange={set("industry")} placeholder="e.g. Foundry, Cement, Brick making" className={input} />
+        </label>
+        <label className="block text-sm">
+          <span className="font-medium text-gray-800">City</span>
+          <input required minLength={2} list="cities" value={form.city} onChange={set("city")} className={input} />
+          <datalist id="cities">
+            <option value="Mysuru" />
+            <option value="Bengaluru" />
+          </datalist>
+        </label>
+        <label className="block text-sm">
+          <span className="font-medium text-gray-800">Facility address</span>
+          <input required minLength={5} value={form.facility_address} onChange={set("facility_address")} placeholder="Plot no., industrial area" className={input} />
+        </label>
+      </div>
+
+      <div>
+        <p className="text-sm font-medium text-gray-800">Facility location</p>
+        <p className="mb-2 text-sm text-gray-600">Click the map to place a pin on your facility. Zoom in for accuracy.</p>
+        <MapPicker value={location && Number.isFinite(location.lat) && Number.isFinite(location.lng) ? location : null} onChange={setLocation} />
+        <div className="mt-2 grid grid-cols-2 gap-3">
+          <label className="block text-sm">
+            <span className="text-gray-700">Latitude</span>
+            <input type="number" step="any" min={-90} max={90} value={location && Number.isFinite(location.lat) ? location.lat : ""} onChange={setCoord("lat")} className={input} />
+          </label>
+          <label className="block text-sm">
+            <span className="text-gray-700">Longitude</span>
+            <input type="number" step="any" min={-180} max={180} value={location && Number.isFinite(location.lng) ? location.lng : ""} onChange={setCoord("lng")} className={input} />
+          </label>
+        </div>
+      </div>
+
+      {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
+      <button type="submit" disabled={busy} className="w-full rounded-md bg-emerald-600 px-4 py-2.5 font-medium text-white hover:bg-emerald-700 disabled:opacity-60 sm:w-auto">
+        {busy ? "Creating account…" : "Create account"}
+      </button>
+      <p className="text-sm text-gray-600">
+        Already registered?{" "}
+        <Link href="/login" className="font-medium text-emerald-700 underline">
+          Log in
+        </Link>
+      </p>
+    </form>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense>
+      <SignupForm />
+    </Suspense>
+  );
+}

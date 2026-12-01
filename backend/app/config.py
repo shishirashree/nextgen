@@ -10,6 +10,8 @@ class Settings(BaseSettings):
 
     database_url: str
     jwt_secret: str
+    jwt_expiry_minutes: int = 60 * 12
+    cookie_secure: bool = False  # set true behind HTTPS
     cors_origins: str = "http://localhost:3000"
 
     llm_provider: str | None = None
