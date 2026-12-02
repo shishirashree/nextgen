@@ -17,9 +17,9 @@ export function sourceLabel(source: DataSource): string {
 }
 
 export function SourceLink({ source }: { source: DataSource | null }) {
-  if (!source) return <span className="text-xs text-gray-500">Source: Not provided</span>;
+  if (!source) return <span className="text-xs text-slate-500">Source: Not provided</span>;
   return (
-    <a href={source.source_url} target="_blank" rel="noopener noreferrer" className="text-xs text-emerald-700 underline">
+    <a href={source.source_url} target="_blank" rel="noopener noreferrer" className="text-xs text-brand-700 underline">
       Source: {sourceLabel(source)}
     </a>
   );

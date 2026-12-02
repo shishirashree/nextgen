@@ -30,19 +30,19 @@ export function WhatsAppPanel({ detail, onPhoneSaved }: { detail: EnquiryDetail;
   }
 
   return (
-    <div className="space-y-2 border-t border-gray-100 pt-3 text-sm">
+    <div className="space-y-2 border-t border-slate-100 pt-3 text-sm">
       {detail.contacts && (
         <>
-          {theirPhone && <p className="text-gray-900">Phone: {theirPhone}</p>}
+          {theirPhone && <p className="text-slate-900">Phone: {theirPhone}</p>}
           <a
             href={detail.contacts.whatsapp_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex rounded-md bg-emerald-600 px-3 py-1.5 font-medium text-white hover:bg-emerald-700"
+            className="inline-flex rounded-full bg-brand-600 px-3 py-1.5 font-medium text-white hover:bg-brand-700"
           >
             Chat on WhatsApp
           </a>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-slate-500">
             {theirPhone
               ? `Opens WhatsApp with a message about enquiry #${detail.id}.`
               : `The other company has not added a phone number, so WhatsApp will ask whom to send the message about enquiry #${detail.id} to.`}{" "}
@@ -52,24 +52,24 @@ export function WhatsAppPanel({ detail, onPhoneSaved }: { detail: EnquiryDetail;
       )}
       <form onSubmit={save} className="flex flex-wrap items-end gap-2">
         <label className="block">
-          <span className="text-xs text-gray-600">Your company&apos;s WhatsApp number</span>
+          <span className="text-xs text-slate-600">Your company&apos;s WhatsApp number</span>
           <input
             type="tel"
             inputMode="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="98450 12345"
-            className="mt-0.5 block w-40 rounded-md border border-gray-300 px-2 py-1"
+            className="mt-0.5 block w-40 rounded-xl border border-slate-300 px-2 py-1"
           />
         </label>
-        <button type="submit" disabled={busy} className="rounded-md border border-gray-300 px-3 py-1 font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60">
+        <button type="submit" disabled={busy} className="rounded-full border border-slate-300 px-3 py-1 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60">
           {busy ? "Saving…" : "Save"}
         </button>
       </form>
-      <p className="text-xs text-gray-500">Shared with the other company only after a quote is accepted.</p>
-      {saved && <p className="text-xs text-emerald-700" role="status">Saved.</p>}
+      <p className="text-xs text-slate-500">Shared with the other company only after a quote is accepted.</p>
+      {saved && <p className="text-xs text-brand-700" role="status">Saved.</p>}
       {error && (
-        <p className="text-xs text-red-700" role="alert">
+        <p className="text-xs text-hazard-700" role="alert">
           {error}
         </p>
       )}

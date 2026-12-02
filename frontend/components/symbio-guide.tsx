@@ -111,23 +111,23 @@ function Guide({ userId, role }: { userId: number; role: Member }) {
 
   const t = TEXT[language];
   return (
-    <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
+    <div className={`fixed right-4 z-40 flex flex-col items-end gap-2 md:bottom-4 ${pathname === "/" ? "bottom-4" : "bottom-20"}`}>
       {open && (
         <section
           aria-label="SymbioGuide help chat"
-          className="flex h-[32rem] max-h-[calc(100vh-6rem)] w-[22rem] max-w-[calc(100vw-2rem)] flex-col rounded-lg border border-gray-200 bg-white shadow-lg"
+          className="flex h-[32rem] max-h-[calc(100vh-6rem)] w-[22rem] max-w-[calc(100vw-2rem)] flex-col rounded-lg border border-slate-200 bg-white shadow-lg"
         >
-          <header className="flex items-center justify-between gap-2 border-b border-gray-200 px-3 py-2">
+          <header className="flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-2">
             <div>
-              <p className="text-sm font-semibold text-gray-900">SymbioGuide</p>
-              <p className="text-xs text-gray-500">Help with using SymbioMatch</p>
+              <p className="text-sm font-semibold text-slate-900">SymbioGuide</p>
+              <p className="text-xs text-slate-500">Help with using SymbioMatch</p>
             </div>
             <div className="flex items-center gap-2">
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value as GuideLanguage)}
                 aria-label="Reply language"
-                className="rounded-md border border-gray-300 px-1.5 py-1 text-xs"
+                className="rounded-xl border border-slate-300 px-1.5 py-1 text-xs"
               >
                 {LANGUAGES.map((l) => (
                   <option key={l.id} value={l.id}>
@@ -135,21 +135,21 @@ function Guide({ userId, role }: { userId: number; role: Member }) {
                   </option>
                 ))}
               </select>
-              <button onClick={() => setOpen(false)} aria-label="Close SymbioGuide" className="px-1 text-lg leading-none text-gray-500 hover:text-gray-900">
+              <button onClick={() => setOpen(false)} aria-label="Close SymbioGuide" className="px-1 text-lg leading-none text-slate-500 hover:text-slate-900">
                 ×
               </button>
             </div>
           </header>
 
           <div className="flex-1 space-y-3 overflow-y-auto px-3 py-3 text-sm">
-            <p className="rounded-md bg-gray-50 p-2 text-xs text-gray-600">
+            <p className="rounded-md bg-slate-50 p-2 text-xs text-slate-600">
               Answers come from the help articles and your own account. SymbioGuide can&apos;t judge material safety or compatibility, or give legal or price
               advice, and it never makes changes for you.
             </p>
             {turns.length === 0 && (
               <div className="flex flex-wrap gap-2">
                 {STARTERS[role][language].map((s) => (
-                  <button key={s} onClick={() => send(s)} className="rounded-full border border-emerald-600 px-3 py-1 text-left text-xs text-emerald-700 hover:bg-emerald-50">
+                  <button key={s} onClick={() => send(s)} className="rounded-full border border-brand-600 px-3 py-1 text-left text-xs text-brand-700 hover:bg-brand-50">
                     {s}
                   </button>
                 ))}
@@ -157,17 +157,17 @@ function Guide({ userId, role }: { userId: number; role: Member }) {
             )}
             {turns.map((turn, i) => (
               <div key={i} className={turn.role === "user" ? "flex justify-end" : ""}>
-                <div className={`max-w-[85%] rounded-lg px-3 py-2 ${turn.role === "user" ? "bg-emerald-600 text-white" : "bg-gray-100 text-gray-900"}`}>
+                <div className={`max-w-[85%] rounded-lg px-3 py-2 ${turn.role === "user" ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-900"}`}>
                   <p className="whitespace-pre-wrap">{turn.content}</p>
                   {turn.role === "assistant" && ((turn.actions?.length ?? 0) > 0 || turn.suggestTicket) && (
                     <div className="mt-2 flex flex-wrap gap-2">
                       {turn.actions?.map((a) => (
-                        <Link key={a.href} href={a.href} className="rounded-md border border-emerald-600 bg-white px-2 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50">
+                        <Link key={a.href} href={a.href} className="rounded-full border border-brand-600 bg-white px-2 py-1 text-xs font-medium text-brand-700 hover:bg-brand-50">
                           {a.label}
                         </Link>
                       ))}
                       {turn.suggestTicket && !turn.actions?.some((a) => a.href === "/help#contact") && (
-                        <Link href="/help#contact" className="rounded-md bg-emerald-600 px-2 py-1 text-xs font-medium text-white hover:bg-emerald-700">
+                        <Link href="/help#contact" className="rounded-full bg-brand-600 px-2 py-1 text-xs font-medium text-white hover:bg-brand-700">
                           {t.ticket}
                         </Link>
                       )}
@@ -177,12 +177,12 @@ function Guide({ userId, role }: { userId: number; role: Member }) {
               </div>
             ))}
             {sending && (
-              <p className="text-xs text-gray-500" role="status">
+              <p className="text-xs text-slate-500" role="status">
                 {t.thinking}
               </p>
             )}
             {error && (
-              <div className="rounded-md border border-red-200 bg-red-50 p-2 text-xs text-red-700" role="alert">
+              <div className="rounded-md border border-hazard-100 bg-hazard-50 p-2 text-xs text-hazard-700" role="alert">
                 <p>{error}</p>
                 <Link href="/help#contact" className="mt-1 inline-block font-medium underline">
                   {t.ticket}
@@ -197,7 +197,7 @@ function Guide({ userId, role }: { userId: number; role: Member }) {
               e.preventDefault();
               send(input);
             }}
-            className="flex gap-2 border-t border-gray-200 p-2"
+            className="flex gap-2 border-t border-slate-200 p-2"
           >
             <input
               value={input}
@@ -205,12 +205,12 @@ function Guide({ userId, role }: { userId: number; role: Member }) {
               maxLength={500}
               placeholder={t.placeholder}
               aria-label="Message SymbioGuide"
-              className="min-w-0 flex-1 rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:border-emerald-600 focus:outline-none"
+              className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:outline-none"
             />
             <button
               type="submit"
               disabled={sending || !input.trim()}
-              className="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+              className="rounded-full bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
             >
               {t.send}
             </button>
@@ -220,7 +220,7 @@ function Guide({ userId, role }: { userId: number; role: Member }) {
       <button
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="rounded-full bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-md hover:bg-emerald-700"
+        className="rounded-full bg-brand-600 px-4 py-2.5 text-sm font-medium text-white shadow-md hover:bg-brand-700"
       >
         {open ? "Close help" : "Ask SymbioGuide"}
       </button>

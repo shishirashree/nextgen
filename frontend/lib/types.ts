@@ -698,3 +698,14 @@ export interface GroupQuoteResult {
 }
 
 export type SimpleMaterial = "rice_husk" | "coconut_husk" | "coffee_husk" | "bagasse" | "areca_husk" | "other";
+
+// --- Landing page -----------------------------------------------------------------
+
+/** GET /stats — live platform totals (no login). */
+export interface PublicStats {
+  active_listings: number;
+  open_requirements: number;
+  companies_joined: number;
+  public_profiles: number;
+  tonnes_delivered: string;
+}

@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import { DICTIONARIES, LANGUAGES, type Lang, useLang } from "@/lib/i18n";
 import type { CallbackInput } from "@/lib/types";
 
-const input = "mt-1 w-full rounded-md border border-gray-300 px-3 py-2 focus:border-emerald-600 focus:outline-none";
+const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 focus:border-brand-600 focus:outline-none";
 
 function CallbackForm({ lang, onClose }: { lang: Lang; onClose: () => void }) {
   const t = DICTIONARIES[lang];
@@ -32,8 +32,8 @@ function CallbackForm({ lang, onClose }: { lang: Lang; onClose: () => void }) {
   if (done) {
     return (
       <div className="space-y-4" role="status">
-        <p className="text-base text-emerald-800">{t.cb_done}</p>
-        <button onClick={onClose} className="rounded-md border border-gray-300 px-4 py-2 font-medium text-gray-700 hover:bg-gray-50">
+        <p className="text-base text-brand-800">{t.cb_done}</p>
+        <button onClick={onClose} className="rounded-full border border-slate-300 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50">
           {t.cb_close}
         </button>
       </div>
@@ -41,17 +41,17 @@ function CallbackForm({ lang, onClose }: { lang: Lang; onClose: () => void }) {
   }
   return (
     <form onSubmit={submit} className="space-y-3 text-sm">
-      <p className="text-gray-600">{t.cb_intro}</p>
+      <p className="text-slate-600">{t.cb_intro}</p>
       <label className="block">
-        <span className="font-medium text-gray-800">{t.cb_name}</span>
+        <span className="font-medium text-slate-800">{t.cb_name}</span>
         <input required minLength={2} maxLength={120} autoComplete="name" value={form.name} onChange={set("name")} className={input} />
       </label>
       <label className="block">
-        <span className="font-medium text-gray-800">{t.cb_phone}</span>
+        <span className="font-medium text-slate-800">{t.cb_phone}</span>
         <input required type="tel" inputMode="tel" autoComplete="tel" placeholder="98450 12345" value={form.phone} onChange={set("phone")} className={input} />
       </label>
       <label className="block">
-        <span className="font-medium text-gray-800">{t.cb_language}</span>
+        <span className="font-medium text-slate-800">{t.cb_language}</span>
         <select value={form.preferred_language} onChange={set("preferred_language")} className={input}>
           {LANGUAGES.map((l) => (
             <option key={l.id} value={l.id}>
@@ -61,24 +61,24 @@ function CallbackForm({ lang, onClose }: { lang: Lang; onClose: () => void }) {
         </select>
       </label>
       <label className="block">
-        <span className="font-medium text-gray-800">{t.cb_time}</span>
+        <span className="font-medium text-slate-800">{t.cb_time}</span>
         <input required minLength={2} maxLength={60} placeholder={t.cb_time_hint} value={form.preferred_time} onChange={set("preferred_time")} className={input} />
       </label>
       <label className="block">
-        <span className="font-medium text-gray-800">{t.cb_topic}</span>
+        <span className="font-medium text-slate-800">{t.cb_topic}</span>
         <input required minLength={3} maxLength={200} value={form.topic} onChange={set("topic")} className={input} />
       </label>
-      <p className="text-xs text-gray-500">{t.cb_privacy}</p>
+      <p className="text-xs text-slate-500">{t.cb_privacy}</p>
       {error && (
-        <p className="text-red-700" role="alert">
+        <p className="text-hazard-700" role="alert">
           {error}
         </p>
       )}
       <div className="flex gap-2">
-        <button type="submit" disabled={busy} className="rounded-md bg-emerald-600 px-4 py-2 font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
+        <button type="submit" disabled={busy} className="rounded-full bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60">
           {busy ? t.cb_sending : t.cb_send}
         </button>
-        <button type="button" onClick={onClose} className="rounded-md border border-gray-300 px-4 py-2 font-medium text-gray-700 hover:bg-gray-50">
+        <button type="button" onClick={onClose} className="rounded-full border border-slate-300 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50">
           {t.cb_close}
         </button>
       </div>
@@ -95,8 +95,8 @@ export function CallbackButton({ variant = "link", lang }: { variant?: "link" | 
   const [open, setOpen] = useState(false);
   const style =
     variant === "big"
-      ? "w-full rounded-lg border-2 border-emerald-600 px-5 py-4 text-lg font-semibold text-emerald-800 hover:bg-emerald-50"
-      : "font-medium text-gray-700 hover:text-gray-900";
+      ? "w-full rounded-lg border-2 border-brand-600 px-5 py-4 text-lg font-semibold text-brand-800 hover:bg-brand-50"
+      : "font-medium text-slate-700 hover:text-slate-900";
 
   return (
     <>
@@ -106,7 +106,7 @@ export function CallbackButton({ variant = "link", lang }: { variant?: "link" | 
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="callback-title">
           <div className="max-h-full w-full max-w-md overflow-y-auto rounded-lg bg-white p-5 shadow-xl">
-            <h2 id="callback-title" className="mb-3 text-lg font-semibold text-gray-900">
+            <h2 id="callback-title" className="mb-3 text-lg font-semibold text-slate-900">
               {t.cb_button}
             </h2>
             <CallbackForm key={current} lang={current} onClose={() => setOpen(false)} />

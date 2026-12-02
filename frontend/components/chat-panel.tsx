@@ -21,13 +21,13 @@ function MessageText({ text, callBase, onJoinCall }: { text: string; callBase: s
         const url = part.replace(/[.,)]+$/, "");
         if (url.startsWith(callBase)) {
           return (
-            <button key={i} onClick={() => onJoinCall(url)} className="mx-1 rounded bg-emerald-600 px-2 py-0.5 text-xs font-medium text-white hover:bg-emerald-700">
+            <button key={i} onClick={() => onJoinCall(url)} className="mx-1 rounded-full bg-brand-600 px-2 py-0.5 text-xs font-medium text-white hover:bg-brand-700">
               Join call
             </button>
           );
         }
         return (
-          <a key={i} href={url} target="_blank" rel="noopener noreferrer" className="text-emerald-700 underline">
+          <a key={i} href={url} target="_blank" rel="noopener noreferrer" className="text-brand-700 underline">
             {url}
           </a>
         );
@@ -37,9 +37,9 @@ function MessageText({ text, callBase, onJoinCall }: { text: string; callBase: s
 }
 
 const CONNECTION_TEXT: Record<Connection, { label: string; style: string }> = {
-  live: { label: "Live", style: "bg-emerald-500" },
-  connecting: { label: "Connecting…", style: "bg-amber-400" },
-  offline: { label: "Offline — reconnecting", style: "bg-red-500" },
+  live: { label: "Live", style: "bg-brand-500" },
+  connecting: { label: "Connecting…", style: "bg-accent-400" },
+  offline: { label: "Offline — reconnecting", style: "bg-hazard-500" },
 };
 
 interface Props {
@@ -87,25 +87,25 @@ export function ChatPanel({ detail, myUserId, messages, connection, error, onSen
 
   const c = CONNECTION_TEXT[connection];
   return (
-    <section className="flex flex-col rounded-lg border border-gray-200" aria-label="Chat">
-      <div className="flex items-center justify-between border-b border-gray-200 px-4 py-2">
-        <h2 className="font-semibold text-gray-900">Chat</h2>
-        <span className="flex items-center gap-2 text-xs text-gray-600">
+    <section className="flex flex-col rounded-lg border border-slate-200" aria-label="Chat">
+      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2">
+        <h2 className="font-semibold text-slate-900">Chat</h2>
+        <span className="flex items-center gap-2 text-xs text-slate-600">
           <span className={`h-2 w-2 rounded-full ${c.style}`} aria-hidden />
           {c.label}
         </span>
       </div>
 
       <div ref={list} className="h-[28rem] space-y-3 overflow-y-auto p-4 text-sm" aria-live="polite">
-        {messages === null && <p className="text-gray-500">Loading messages…</p>}
-        {messages?.length === 0 && <p className="text-gray-500">No messages yet. Say hello.</p>}
+        {messages === null && <p className="text-slate-500">Loading messages…</p>}
+        {messages?.length === 0 && <p className="text-slate-500">No messages yet. Say hello.</p>}
         {messages?.map((m) => {
           const mine = m.sender_user_id === myUserId;
           const who = m.sender_side ? company[m.sender_side] : "Former member";
           if (m.is_system) {
             return (
-              <div key={m.id} className="mx-auto max-w-[90%] rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-gray-700">
-                <p className="mb-0.5 text-xs text-gray-500">
+              <div key={m.id} className="mx-auto max-w-[90%] rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-slate-700">
+                <p className="mb-0.5 text-xs text-slate-500">
                   {who} · {dateTime(m.created_at)}
                 </p>
                 <MessageText text={m.body} callBase={callBase} onJoinCall={onJoinCall} />
@@ -114,8 +114,8 @@ export function ChatPanel({ detail, myUserId, messages, connection, error, onSen
           }
           return (
             <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-[80%] rounded-lg px-3 py-2 ${mine ? "bg-emerald-600 text-white" : "bg-gray-100 text-gray-900"}`}>
-                <p className={`mb-0.5 text-xs ${mine ? "text-emerald-100" : "text-gray-500"}`}>
+              <div className={`max-w-[80%] rounded-lg px-3 py-2 ${mine ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-900"}`}>
+                <p className={`mb-0.5 text-xs ${mine ? "text-brand-100" : "text-slate-500"}`}>
                   {mine ? "You" : who} · {dateTime(m.created_at)}
                 </p>
                 {m.attachment_name ? (
@@ -134,9 +134,9 @@ export function ChatPanel({ detail, myUserId, messages, connection, error, onSen
         })}
       </div>
 
-      <div className="border-t border-gray-200 p-3">
+      <div className="border-t border-slate-200 p-3">
         {(error || uploadError) && (
-          <p className="mb-2 text-xs text-red-700" role="alert">
+          <p className="mb-2 text-xs text-hazard-700" role="alert">
             {uploadError ?? error}
           </p>
         )}
@@ -156,10 +156,10 @@ export function ChatPanel({ detail, myUserId, messages, connection, error, onSen
           }}
           maxLength={5000}
           placeholder="Write a message. Enter to send, Shift+Enter for a new line."
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:outline-none"
         />
         <div className="mt-2 flex items-center justify-between gap-2">
-          <label className={`cursor-pointer rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 ${uploading ? "opacity-60" : ""}`}>
+          <label className={`cursor-pointer rounded-full border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 ${uploading ? "opacity-60" : ""}`}>
             {uploading ? "Uploading…" : "Attach file"}
             <input
               ref={fileInput}
@@ -173,12 +173,12 @@ export function ChatPanel({ detail, myUserId, messages, connection, error, onSen
           <button
             onClick={submit}
             disabled={!text.trim() || connection !== "live"}
-            className="rounded-md bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-full bg-brand-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Send
           </button>
         </div>
-        <p className="mt-1 text-xs text-gray-500">Text typed in the box is sent as the file&apos;s note when you attach a file.</p>
+        <p className="mt-1 text-xs text-slate-500">Text typed in the box is sent as the file&apos;s note when you attach a file.</p>
       </div>
     </section>
   );
@@ -187,18 +187,18 @@ export function ChatPanel({ detail, myUserId, messages, connection, error, onSen
 export function SharedDocs({ enquiryId, messages }: { enquiryId: number; messages: ChatMessage[] | null }) {
   const files = (messages ?? []).filter((m) => m.attachment_name);
   return (
-    <section className="rounded-lg border border-gray-200 p-4" aria-label="Shared documents">
-      <h2 className="font-semibold text-gray-900">Shared documents</h2>
+    <section className="rounded-card border border-slate-200 p-4 bg-white" aria-label="Shared documents">
+      <h2 className="font-semibold text-slate-900">Shared documents</h2>
       {files.length === 0 ? (
-        <p className="mt-1 text-sm text-gray-500">No files yet. Use “Attach file” in the chat to share a test report or SDS.</p>
+        <p className="mt-1 text-sm text-slate-500">No files yet. Use “Attach file” in the chat to share a test report or SDS.</p>
       ) : (
         <ul className="mt-2 space-y-1 text-sm">
           {files.map((m) => (
             <li key={m.id} className="flex justify-between gap-2">
-              <a href={attachmentUrl(enquiryId, m.id)} target="_blank" rel="noopener noreferrer" className="truncate text-emerald-700 underline">
+              <a href={attachmentUrl(enquiryId, m.id)} target="_blank" rel="noopener noreferrer" className="truncate text-brand-700 underline">
                 {m.attachment_name}
               </a>
-              <span className="shrink-0 text-xs text-gray-500">{dateTime(m.created_at)}</span>
+              <span className="shrink-0 text-xs text-slate-500">{dateTime(m.created_at)}</span>
             </li>
           ))}
         </ul>

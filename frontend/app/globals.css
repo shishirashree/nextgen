@@ -1,6 +1,78 @@
 @import "tailwindcss";
 
+/*
+ * "Industrial Circular" design tokens. Tailwind v4 keeps theme tokens in CSS (@theme), not tailwind.config.
+ * brand  = forest green primary (#0F5132 at 700)
+ * accent = warm amber, used sparingly for highlights
+ * slate  = neutral greys (Tailwind default)
+ * Material family colours are only used as small chips and card banners.
+ */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: #fafaf7;
+
+  --color-brand-50: #eef7f1;
+  --color-brand-100: #d5ebdd;
+  --color-brand-200: #abd6bc;
+  --color-brand-300: #77ba94;
+  --color-brand-400: #44996c;
+  --color-brand-500: #237a4e;
+  --color-brand-600: #17653f;
+  --color-brand-700: #0f5132;
+  --color-brand-800: #0c4029;
+  --color-brand-900: #0a3321;
+
+  --color-accent-50: #fff8eb;
+  --color-accent-100: #fdecc8;
+  --color-accent-200: #fbd68c;
+  --color-accent-400: #f2a93b;
+  --color-accent-500: #e08a12;
+  --color-accent-700: #9a4f0a;
+  --color-accent-800: #7c3f0c;
+
+  --color-biomass-50: #eef8e8;
+  --color-biomass-100: #d9efcc;
+  --color-biomass-700: #36701b;
+  --color-mineral-50: #f3f1ee;
+  --color-mineral-100: #e4e0da;
+  --color-mineral-700: #57524d;
+  --color-metal-50: #edf3f9;
+  --color-metal-100: #d6e4f1;
+  --color-metal-700: #335a7f;
+  --color-chemical-50: #f3effc;
+  --color-chemical-100: #e3d9f7;
+  --color-chemical-700: #5b3ba3;
+  --color-hazard-50: #fdeeee;
+  --color-hazard-100: #f9d5d2;
+  --color-hazard-700: #a8301f;
+
+  --radius-card: 16px;
+  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.05);
+  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.06), 0 12px 32px rgb(15 23 42 / 0.12);
+}
+
 body {
-  background: #ffffff;
-  color: #111827;
+  background: var(--color-canvas);
+  color: var(--color-slate-900);
+}
+
+/* One visible focus ring everywhere, for keyboard users. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Map attribution links sit inside text, so they need an underline as well as colour (beats maplibre-gl.css). */
+.maplibregl-map .maplibregl-ctrl-attrib a {
+  text-decoration: underline;
 }

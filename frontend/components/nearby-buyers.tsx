@@ -12,43 +12,43 @@ import { useApi } from "@/lib/use-api";
 
 const PinMap = dynamic(() => import("@/components/pin-map").then((m) => m.PinMap), {
   ssr: false,
-  loading: () => <div className="h-full min-h-80 rounded-lg border border-gray-200 bg-gray-50" />,
+  loading: () => <div className="h-full min-h-80 rounded-lg border border-slate-200 bg-slate-50" />,
 });
 
 function BuyerCard({ b, rank, active, onFocus }: { b: NearbyBuyer; rank: number; active: boolean; onFocus: () => void }) {
   return (
-    <article onClick={onFocus} className={`rounded-lg border p-4 transition-colors ${active ? "border-emerald-600 bg-emerald-50/40" : "border-gray-200"}`}>
+    <article onClick={onFocus} className={`rounded-card border p-4 transition-colors ${active ? "border-brand-600 bg-brand-50" : "border-slate-200 bg-white"}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-xs font-semibold text-white">{rank}</span>
-            <h3 className="font-semibold text-gray-900">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-500 text-xs font-semibold text-white">{rank}</span>
+            <h2 className="font-semibold text-slate-900">
               <Link href={`/profile/${b.company_id}`} onClick={(e) => e.stopPropagation()} className="hover:underline">
                 {b.company_name}
               </Link>
-            </h3>
-            {b.spcb_authorised && <span className="rounded bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">SPCB-authorised receiver</span>}
+            </h2>
+            {b.spcb_authorised && <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">SPCB-authorised receiver</span>}
           </div>
-          <p className="mt-0.5 text-sm text-gray-600">
+          <p className="mt-0.5 text-sm text-slate-600">
             Needs {b.material_wanted ?? b.category} · {b.city ?? "City not provided"}
           </p>
-          <p className="text-sm text-gray-600">
-            Matches your listing: <span className="font-medium text-gray-900">{b.listing_title}</span>
+          <p className="text-sm text-slate-600">
+            Matches your listing: <span className="font-medium text-slate-900">{b.listing_title}</span>
           </p>
         </div>
         <div className="text-right">
-          <p className="text-2xl font-semibold text-gray-900">{b.score}</p>
-          <p className="text-xs text-gray-500">match score / 100</p>
+          <p className="text-2xl font-semibold text-slate-900">{b.score}</p>
+          <p className="text-xs text-slate-500">match score / 100</p>
         </div>
       </div>
 
       <div className="mt-3">
         <ReasonList reasons={topReasons(b.reasons)} />
         <details className="mt-1 text-sm" onClick={(e) => e.stopPropagation()}>
-          <summary className="cursor-pointer text-xs text-emerald-700 underline">All reasons and points</summary>
+          <summary className="cursor-pointer text-xs text-brand-700 underline">All reasons and points</summary>
           <div className="mt-2 space-y-2">
             <ReasonList reasons={b.reasons} />
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-slate-500">
               Points: material {b.breakdown.material}/35 · quantity {b.breakdown.quantity}/20 · spec {b.breakdown.spec}/25 · distance{" "}
               {b.breakdown.distance}/10 · trust {b.breakdown.trust}/10
             </p>
@@ -58,39 +58,39 @@ function BuyerCard({ b, rank, active, onFocus }: { b: NearbyBuyer; rank: number;
 
       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-4">
         <div>
-          <dt className="text-gray-500">Needs</dt>
-          <dd className="font-medium text-gray-900">{tonnesPerMonth(b.quantity_tonnes_per_month)}</dd>
+          <dt className="text-slate-500">Needs</dt>
+          <dd className="font-medium text-slate-900">{tonnesPerMonth(b.quantity_tonnes_per_month)}</dd>
         </div>
         <div>
-          <dt className="text-gray-500">Max price</dt>
-          <dd className="text-gray-900">{rupeesPerTonne(b.max_price_per_tonne)}</dd>
+          <dt className="text-slate-500">Max price</dt>
+          <dd className="text-slate-900">{rupeesPerTonne(b.max_price_per_tonne)}</dd>
         </div>
         <div>
-          <dt className="text-gray-500">Distance</dt>
-          <dd className="text-gray-900">{km(b.straight_line_km)} (straight line)</dd>
+          <dt className="text-slate-500">Distance</dt>
+          <dd className="text-slate-900">{km(b.straight_line_km)} (straight line)</dd>
         </div>
         <div>
-          <dt className="text-gray-500">Buyer trust score</dt>
-          <dd className="text-gray-900">{trustText(b.trust_score)}</dd>
+          <dt className="text-slate-500">Buyer trust score</dt>
+          <dd className="text-slate-900">{trustText(b.trust_score)}</dd>
         </div>
         {b.disposal_avoided && (
           <div className="col-span-2">
-            <dt className="text-gray-500">Disposal cost avoided / month</dt>
-            <dd className="font-medium text-emerald-700">
-              {rupees(b.disposal_avoided.per_month)} <span className="font-normal text-gray-500">for {tonnesPerMonth(b.disposal_avoided.tonnes_per_month)}</span>
+            <dt className="text-slate-500">Disposal cost avoided / month</dt>
+            <dd className="font-medium text-brand-700">
+              {rupees(b.disposal_avoided.per_month)} <span className="font-normal text-slate-500">for {tonnesPerMonth(b.disposal_avoided.tonnes_per_month)}</span>
             </dd>
           </div>
         )}
       </dl>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3" onClick={(e) => e.stopPropagation()}>
-        <p className="text-xs text-gray-500">The buyer sends the quote request from their Matches page.</p>
+        <p className="text-xs text-slate-500">The buyer sends the quote request from their Matches page.</p>
         {b.enquiry_id !== null ? (
-          <Link href={`/deals/${b.enquiry_id}`} className="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700">
+          <Link href={`/deals/${b.enquiry_id}`} className="rounded-full bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700">
             Open deal room
           </Link>
         ) : (
-          <Link href={`/profile/${b.company_id}`} className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
+          <Link href={`/profile/${b.company_id}`} className="rounded-full border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
             View buyer profile
           </Link>
         )}
@@ -109,7 +109,7 @@ function DisposalSavings({ data }: { data: NearbyBuyersResult }) {
     <SavingsCard title="Disposal cost avoided per month" amount={`Up to ${rupees(best.disposal_avoided.per_month)}`}>
       With {best.company_name}: {rupees(data.disposal_cost_per_tonne!)} / tonne × {tonnesPerMonth(best.disposal_avoided.tonnes_per_month)} (the smaller of your
       supply and their need).
-      <span className="block text-xs text-emerald-800">Estimate from your own figure. It does not include any sale price.</span>
+      <span className="block text-xs text-brand-800">Estimate from your own figure. It does not include any sale price.</span>
     </SavingsCard>
   );
 }
@@ -145,7 +145,7 @@ export function NearbyBuyers() {
 
   return (
     <div className="space-y-4">
-      <div className="space-y-1 text-sm text-gray-600">
+      <div className="space-y-1 text-sm text-slate-600">
         <p>
           Open buyer requirements within {data.radius_km} km of your facilities (and within each buyer&apos;s own maximum distance) that your active
           listings match. You get an alert when a new one is posted.
@@ -159,7 +159,7 @@ export function NearbyBuyers() {
         </Empty>
       ) : (
         <>
-          <div className="grid gap-4 rounded-lg border border-gray-200 p-4 md:grid-cols-2">
+          <div className="grid gap-4 rounded-card border border-slate-200 p-4 md:grid-cols-2 bg-white">
             <FigureInput
               id="disposal-cost"
               label="What you pay per tonne to dispose of it today"

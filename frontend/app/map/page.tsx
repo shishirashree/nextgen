@@ -11,7 +11,7 @@ import { useApi } from "@/lib/use-api";
 
 const FlowMap = dynamic(() => import("@/components/flow-map").then((m) => m.FlowMap), {
   ssr: false,
-  loading: () => <div className="h-full min-h-96 rounded-lg border border-gray-200 bg-gray-50" />,
+  loading: () => <div className="h-full min-h-96 rounded-lg border border-slate-200 bg-slate-50" />,
 });
 
 const STAGES: { id: FlowStage; label: string }[] = [
@@ -30,14 +30,14 @@ export default function SymbiosisMapPage() {
   const [activeId, setActiveId] = useState<number | null>(null);
 
   return (
-    <main className="mx-auto max-w-7xl px-6 py-8">
+    <div className="mx-auto max-w-7xl">
       {me && (
-        <Link href={homeFor(me.user.role)} className="text-sm text-emerald-700 underline">
+        <Link href={homeFor(me.user.role)} className="text-sm font-medium text-brand-700 hover:underline">
           ← Back to dashboard
         </Link>
       )}
-      <h1 className="mt-4 text-2xl font-semibold text-gray-900">Symbiosis map</h1>
-      <p className="mt-1 text-sm text-gray-600">
+      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900">Symbiosis map</h1>
+      <p className="mt-1 text-sm text-slate-600">
         Your company&apos;s real enquiries and deals as material flows from supplier to buyer. Other companies&apos; deals are never shown.
       </p>
       {loading && <Loading label="Loading your flows…" />}
@@ -50,16 +50,16 @@ export default function SymbiosisMapPage() {
         <>
           <dl className="mt-4 grid gap-3 sm:grid-cols-3">
             {STAGES.map((s) => (
-              <div key={s.id} className="rounded-lg border border-gray-200 p-4">
-                <dt className="flex items-center gap-2 text-sm text-gray-600">
+              <div key={s.id} className="rounded-card border border-slate-200 p-4 bg-white">
+                <dt className="flex items-center gap-2 text-sm text-slate-600">
                   <span className="h-2.5 w-6 rounded" style={{ background: STAGE_COLORS[s.id] }} aria-hidden />
                   Tonnes {s.label.toLowerCase()}
                 </dt>
-                <dd className="mt-1 text-2xl font-semibold text-gray-900">{tonnes(data.totals[s.id])}</dd>
+                <dd className="mt-1 text-2xl font-semibold text-slate-900">{tonnes(data.totals[s.id])}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-xs text-slate-500">
             Tonnes come from the deal summary, or else the latest quote.
             {data.totals.without_quantity > 0 && ` ${data.totals.without_quantity} enquiries have no quote yet and are not counted.`}
             {data.hidden_without_location > 0 && ` ${data.hidden_without_location} flows are not drawn because a facility has no map location.`}
@@ -75,21 +75,21 @@ export default function SymbiosisMapPage() {
                   <li key={f.enquiry_id}>
                     <button
                       onClick={() => setActiveId(f.enquiry_id)}
-                      className={`w-full rounded-lg border p-3 text-left text-sm ${activeId === f.enquiry_id ? "border-emerald-600 ring-1 ring-emerald-600" : "border-gray-200 hover:border-gray-400"}`}
+                      className={`w-full rounded-card border bg-white p-3 text-left text-sm ${activeId === f.enquiry_id ? "border-brand-600 ring-1 ring-brand-600" : "border-slate-200 hover:border-slate-400"}`}
                     >
-                      <span className="flex items-center gap-2 font-medium text-gray-900">
+                      <span className="flex items-center gap-2 font-medium text-slate-900">
                         <span className="h-2.5 w-2.5 rounded-full" style={{ background: STAGE_COLORS[f.stage] }} aria-hidden />
                         {f.material_name}
-                        <span className="font-normal text-gray-500">· {STAGES.find((s) => s.id === f.stage)?.label}</span>
+                        <span className="font-normal text-slate-500">· {STAGES.find((s) => s.id === f.stage)?.label}</span>
                       </span>
-                      <span className="block text-gray-600">
+                      <span className="block text-slate-600">
                         {f.supplier_name} → {f.buyer_name}
                       </span>
-                      <span className="block text-gray-500">
+                      <span className="block text-slate-500">
                         {f.tonnes === null ? "Quantity: no quote yet" : `${tonnes(f.tonnes)} (${f.tonnes_basis === "deal" ? "deal summary" : "latest quote"})`}
                       </span>
                     </button>
-                    <Link href={`/deals/${f.enquiry_id}`} className="ml-3 text-xs text-emerald-700 underline">
+                    <Link href={`/deals/${f.enquiry_id}`} className="ml-3 text-xs text-brand-700 underline">
                       Open deal room
                     </Link>
                   </li>
@@ -102,6 +102,6 @@ export default function SymbiosisMapPage() {
           )}
         </>
       )}
-    </main>
+    </div>
   );
 }

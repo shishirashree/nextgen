@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ErrorMessage, Loading } from "@/components/states";
+import { FormSteps } from "@/components/ui";
 import { api } from "@/lib/api";
 import type { Extraction } from "@/lib/types";
 
@@ -40,20 +41,23 @@ export function DocumentExtract({ backHref, backLabel = "← Back to dashboard",
   };
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-8">
-      <Link href={backHref} className="text-sm text-emerald-700 underline">
+    <div className="mx-auto max-w-3xl">
+      <Link href={backHref} className="text-sm font-medium text-brand-700 hover:underline">
         {backLabel}
       </Link>
-      <h1 className="mt-4 text-2xl font-semibold text-gray-900">{title}</h1>
-      <p className="mt-1 text-sm text-gray-600">{hint}</p>
+      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
+      <p className="mt-1 text-sm text-slate-600">{hint}</p>
+      <div className="mt-6">
+        <FormSteps current={extraction ? 2 : 1} />
+      </div>
 
       {!extraction && (
-        <div className="mt-6 space-y-4 rounded-lg border border-gray-200 p-5">
+        <div className="mx-auto max-w-2xl space-y-4 rounded-card border border-slate-200 bg-white p-5 shadow-soft">
           {busy ? (
             <Loading label="Reading the document… this can take up to a minute." />
           ) : (
             <label className="block text-sm">
-              <span className="font-medium text-gray-800">Choose a PDF or Word (.docx) file. We start reading it straight away.</span>
+              <span className="font-medium text-slate-800">Choose a PDF or Word (.docx) file. We start reading it straight away.</span>
               <input
                 type="file"
                 accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -61,7 +65,7 @@ export function DocumentExtract({ backHref, backLabel = "← Back to dashboard",
                   upload(e.target.files?.[0]);
                   e.target.value = "";
                 }}
-                className="mt-2 block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-emerald-600 file:px-4 file:py-2 file:font-medium file:text-white hover:file:bg-emerald-700"
+                className="mt-2 block w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-brand-600 file:px-4 file:py-2 file:font-medium file:text-white hover:file:bg-brand-700"
               />
             </label>
           )}
@@ -72,11 +76,11 @@ export function DocumentExtract({ backHref, backLabel = "← Back to dashboard",
       {extraction && (
         <div className="mt-6">
           {review(extraction)}
-          <button onClick={() => setExtraction(null)} className="mt-6 text-sm text-gray-600 underline">
+          <button onClick={() => setExtraction(null)} className="mt-6 text-sm text-slate-600 underline">
             Read another document
           </button>
         </div>
       )}
-    </main>
+    </div>
   );
 }

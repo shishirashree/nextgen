@@ -1,11 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Empty, ErrorMessage, Loading } from "@/components/states";
 import { CATEGORY_LABELS, TicketStatusBadge } from "@/components/support-form";
+import { PageHeader, Pill } from "@/components/ui";
 import { api } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
 import { dateTime } from "@/lib/format";
 import type { AdminTicket, TicketStatus } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
@@ -55,21 +54,21 @@ function TicketRow({ ticket, onResolved }: { ticket: AdminTicket; onResolved: ()
   }
 
   return (
-    <li className="rounded-lg border border-gray-200 p-4 text-sm">
+    <li className="rounded-card border border-slate-200 p-4 text-sm bg-white">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="font-medium text-gray-900">
+          <p className="font-medium text-slate-900">
             #{ticket.id} {ticket.subject}
           </p>
           {callback ? (
-            <p className="text-gray-700">
-              <a href={`tel:${ticket.phone}`} className="font-medium text-emerald-700 underline">
+            <p className="text-slate-700">
+              <a href={`tel:${ticket.phone}`} className="font-medium text-brand-700 underline">
                 {ticket.phone}
               </a>{" "}
               · {ticket.contact_name} · {LANGUAGE_NAMES[ticket.preferred_language ?? ""] ?? ticket.preferred_language} · {ticket.preferred_time}
             </p>
           ) : null}
-          <p className="text-gray-500">
+          <p className="text-slate-500">
             {CATEGORY_LABELS[ticket.category]} · {ticket.user_email ? `${ticket.user_email} (${ticket.user_role})` : "Not logged in"} ·{" "}
             {ticket.company_name ?? "No company"} · {dateTime(ticket.created_at)}
           </p>
@@ -80,16 +79,16 @@ function TicketRow({ ticket, onResolved }: { ticket: AdminTicket; onResolved: ()
             <button
               onClick={resolve}
               disabled={busy}
-              className="rounded-md bg-emerald-600 px-3 py-1.5 font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+              className="rounded-full bg-brand-600 px-3 py-1.5 font-medium text-white hover:bg-brand-700 disabled:opacity-50"
             >
               {busy ? "Saving…" : callback ? "Mark called" : "Mark resolved"}
             </button>
           )}
         </div>
       </div>
-      {ticket.message && <p className="mt-2 whitespace-pre-wrap text-gray-700">{ticket.message}</p>}
+      {ticket.message && <p className="mt-2 whitespace-pre-wrap text-slate-700">{ticket.message}</p>}
       {error && (
-        <p className="mt-2 text-red-700" role="alert">
+        <p className="mt-2 text-hazard-700" role="alert">
           {error}
         </p>
       )}
@@ -98,61 +97,43 @@ function TicketRow({ ticket, onResolved }: { ticket: AdminTicket; onResolved: ()
 }
 
 export default function AdminSupportPage() {
-  const { me, logout } = useAuth();
-  const router = useRouter();
   const [queue, setQueue] = useState<Queue>("tickets");
   const [filter, setFilter] = useState<TicketStatus | "all">("open");
   const { data, error, loading, reload } = useApi<AdminTicket[]>(`/admin/support/tickets?queue=${queue}${filter === "all" ? "" : `&status=${filter}`}`);
   const current = QUEUES.find((q) => q.id === queue)!;
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
-      <div className="flex items-center justify-between">
-        <p className="text-lg font-semibold text-gray-900">
-          Symbio<span className="text-emerald-600">Match</span> admin
-        </p>
-        <div className="flex items-center gap-3 text-sm">
-          <span className="text-gray-600">{me?.user.email}</span>
-          <button
-            onClick={async () => {
-              await logout();
-              router.replace("/login");
-            }}
-            className="rounded-md border border-gray-300 px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-50"
-          >
-            Log out
-          </button>
+    <div className="mx-auto max-w-5xl">
+      <PageHeader title={current.title} subtitle={current.text} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex gap-2" role="group" aria-label="Queue">
+          {QUEUES.map((q) => (
+            <Pill
+              key={q.id}
+              active={queue === q.id}
+              onClick={() => {
+                setQueue(q.id);
+                setFilter("open");
+              }}
+            >
+              {q.title}
+            </Pill>
+          ))}
         </div>
-      </div>
-      <nav className="mt-6 flex gap-1 border-b border-gray-200" role="tablist">
-        {QUEUES.map((q) => (
-          <button
-            key={q.id}
-            role="tab"
-            aria-selected={queue === q.id}
-            onClick={() => {
-              setQueue(q.id);
-              setFilter("open");
-            }}
-            className={`border-b-2 px-4 py-2 text-sm font-medium ${queue === q.id ? "border-emerald-600 text-emerald-700" : "border-transparent text-gray-600 hover:text-gray-900"}`}
+        <label className="flex items-center gap-2 text-sm text-slate-600">
+          Status
+          <select
+            value={filter}
+            onChange={(e) => setFilter(e.target.value as TicketStatus | "all")}
+            className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800"
           >
-            {q.title}
-          </button>
-        ))}
-      </nav>
-      <h1 className="mt-6 text-2xl font-semibold text-gray-900">{current.title}</h1>
-      <p className="mt-1 text-sm text-gray-600">{current.text}</p>
-      <div className="mt-4 flex gap-2" role="group" aria-label="Filter by status">
-        {current.filters.map((f) => (
-          <button
-            key={f.id}
-            aria-pressed={filter === f.id}
-            onClick={() => setFilter(f.id)}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium ${filter === f.id ? "bg-emerald-600 text-white" : "border border-gray-300 text-gray-700 hover:bg-gray-50"}`}
-          >
-            {f.label}
-          </button>
-        ))}
+            {current.filters.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.label}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       <div className="mt-4">
         {loading && <Loading label="Loading…" />}
@@ -166,6 +147,6 @@ export default function AdminSupportPage() {
           </ul>
         )}
       </div>
-    </main>
+    </div>
   );
 }

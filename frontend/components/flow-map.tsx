@@ -3,13 +3,13 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import maplibregl from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
-import { OSM_STYLE } from "@/components/map-picker";
+import { followSize, OSM_STYLE } from "@/components/map-picker";
 import type { Flow, FlowStage } from "@/lib/types";
 
 export const STAGE_COLORS: Record<FlowStage, string> = {
   discussion: "#d97706", // amber
   agreed: "#2563eb", // blue
-  delivered: "#059669", // emerald
+  delivered: "#17653f", // emerald
 };
 
 /** Supplier → buyer lines coloured by stage. Supplier ends are hollow circles, buyer ends are solid. */
@@ -87,7 +87,9 @@ export function FlowMap({ flows, activeId, onPick }: { flows: Flow[]; activeId: 
     });
     m.fitBounds(bounds, { padding: 60, maxZoom: 11, duration: 0 });
     map.current = m;
+    const unfollow = followSize(m, box.current);
     return () => {
+      unfollow();
       m.remove();
       map.current = null;
     };
@@ -98,6 +100,6 @@ export function FlowMap({ flows, activeId, onPick }: { flows: Flow[]; activeId: 
     if (m && m.getLayer("flows-active")) m.setFilter("flows-active", ["==", ["get", "id"], activeId ?? -1]);
   }, [activeId]);
 
-  if (failed) return <p className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">The map could not load in this browser. The list shows every flow.</p>;
-  return <div ref={box} className="h-full min-h-96 w-full overflow-hidden rounded-lg border border-gray-200" aria-label="Map of your material flows" />;
+  if (failed) return <p className="rounded-card border border-hazard-100 bg-hazard-50 p-3 text-sm text-hazard-700">The map could not load in this browser. The list shows every flow.</p>;
+  return <div ref={box} role="region" className="h-full min-h-96 w-full overflow-hidden rounded-card border border-slate-200" aria-label="Map of your material flows" />;
 }

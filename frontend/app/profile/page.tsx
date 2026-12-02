@@ -11,7 +11,7 @@ import type { PublicListing, PublicProfile } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 function UnclaimedBadge() {
-  return <span className="rounded bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">Public data — Unclaimed</span>;
+  return <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">Public data — Unclaimed</span>;
 }
 
 function quantity(l: PublicListing): string {
@@ -22,46 +22,46 @@ function quantity(l: PublicListing): string {
 function ProfileCard({ profile }: { profile: PublicProfile }) {
   const { company, facilities, listings } = profile;
   return (
-    <article id={`company-${company.id}`} className="scroll-mt-6 rounded-lg border border-gray-200 p-5 target:border-emerald-600">
+    <article id={`company-${company.id}`} className="scroll-mt-6 rounded-card border border-slate-200 p-5 target:border-brand-600 bg-white">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-lg font-semibold text-gray-900">{company.name}</h2>
+            <h2 className="text-lg font-semibold text-slate-900">{company.name}</h2>
             <UnclaimedBadge />
           </div>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-slate-600">
             {company.industry ?? "Industry: Not provided"} · {company.city ?? "City: Not provided"} · Trust score: {trustText(company.trust_score)}
           </p>
         </div>
         <div className="flex flex-col items-end gap-2">
           <ClaimButton companyId={company.id} returnTo={`/profile/${company.id}`} />
-          <Link href={`/profile/${company.id}`} className="text-sm text-emerald-700 underline">
+          <Link href={`/profile/${company.id}`} className="text-sm text-brand-700 underline">
             Full profile
           </Link>
         </div>
       </div>
 
       {facilities.map((f) => (
-        <p key={f.id} className="mt-2 text-sm text-gray-500">
+        <p key={f.id} className="mt-2 text-sm text-slate-500">
           {f.name}: {f.address ?? "Address not provided"}
         </p>
       ))}
 
-      <ul className="mt-4 divide-y divide-gray-100 border-t border-gray-100">
+      <ul className="mt-4 divide-y divide-slate-100 border-t border-slate-100">
         {listings.map((l) => (
           <li key={l.id} className="py-3 text-sm">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-medium text-gray-900">{l.material_name}</span>
-              <span className="text-gray-500">({l.material_category})</span>
+              <span className="font-medium text-slate-900">{l.material_name}</span>
+              <span className="text-slate-500">({l.material_category})</span>
               {l.is_hazardous && <HazardBadge />}
             </div>
-            <p className="text-gray-600">Quantity: {quantity(l)}</p>
-            <p className="text-gray-600">Composition: {l.composition?.notes ?? "Not provided"}</p>
-            <p className="text-gray-600">Price: Not provided</p>
+            <p className="text-slate-600">Quantity: {quantity(l)}</p>
+            <p className="text-slate-600">Composition: {l.composition?.notes ?? "Not provided"}</p>
+            <p className="text-slate-600">Price: Not provided</p>
             <SourceLink source={l.source} />
           </li>
         ))}
-        {listings.length === 0 && <li className="py-3 text-sm text-gray-500">No by-products recorded in public data.</li>}
+        {listings.length === 0 && <li className="py-3 text-sm text-slate-500">No by-products recorded in public data.</li>}
       </ul>
     </article>
   );
@@ -76,12 +76,12 @@ export default function PublicProfilesPage() {
   }, [data]);
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-10">
-      <Link href="/" className="text-sm font-semibold text-emerald-700">
+    <div className="mx-auto max-w-4xl">
+      <Link href="/" className="text-sm font-semibold text-brand-700">
         SymbioMatch
       </Link>
-      <h1 className="mt-4 text-2xl font-semibold text-gray-900">Public company profiles</h1>
-      <p className="mt-1 text-sm text-gray-600">
+      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900">Public company profiles</h1>
+      <p className="mt-1 text-sm text-slate-600">
         Built only from public records, such as BRSR filings. These companies have not joined SymbioMatch, so nothing here is an active
         listing. If this is your company, claim the profile to review and publish it.
       </p>
@@ -94,6 +94,6 @@ export default function PublicProfilesPage() {
         )}
         {data?.map((p) => <ProfileCard key={p.company.id} profile={p} />)}
       </div>
-    </main>
+    </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { HazardBadge } from "@/components/badges";
+import { AiTag, btn } from "@/components/ui";
 import { api } from "@/lib/api";
 import { NOT_PROVIDED, propertyLabel, propertyValue } from "@/lib/format";
 import type { Component, DocType, Extraction, ExtractionFields, PropertyValue } from "@/lib/types";
@@ -19,26 +20,34 @@ type TextKey = "material_name" | "category" | "physical_form" | "hazard_classifi
 type ComponentRow = { [K in keyof Component]: string } & { snippetKey: string | null };
 type PropertyRow = { name: string; value: string; snippetKey: string };
 
-const input = "w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm placeholder:text-gray-400";
+const input = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm placeholder:text-slate-500 focus:border-brand-600 focus:outline-none";
 
 const toText = (v: PropertyValue | undefined) => (v === null || v === undefined ? "" : String(v));
 const orNull = (s: string) => (s.trim() === "" ? null : s.trim());
 const numOrNull = (s: string) => (s.trim() === "" ? null : Number(s));
 
 function Snippet({ text }: { text: string | null | undefined }) {
-  if (!text) return <p className="text-xs text-gray-400">No source text: {NOT_PROVIDED.toLowerCase()} in the document</p>;
+  if (!text) return <p className="mt-1.5 text-xs text-slate-500">No source text: {NOT_PROVIDED.toLowerCase()} in the document</p>;
   return (
-    <blockquote className="border-l-2 border-emerald-600 bg-gray-50 px-2 py-1 font-mono text-xs text-gray-700" title="Exact text from the document">
+    <blockquote className="mt-2 border-l-2 border-accent-400 bg-white/70 px-2 py-1 font-mono text-xs text-slate-700" title="Exact text from the document">
       {text}
     </blockquote>
   );
 }
 
+/** One field per row. Values the AI read from the document are highlighted with an "AI" tag; its tooltip and the
+ *  quote under the field show the exact source text to check against. */
 function Row({ label, snippet, children }: { label: string; snippet: string | null | undefined; children: React.ReactNode }) {
+  const ai = !!snippet;
   return (
-    <div className="grid gap-2 border-b border-gray-100 py-3 md:grid-cols-[11rem_1fr_1fr] md:items-start">
-      <span className="text-sm font-medium text-gray-800">{label}</span>
-      <div>{children}</div>
+    <div className={`my-2 rounded-xl p-3 ${ai ? "bg-accent-50 ring-1 ring-inset ring-accent-200" : "bg-white ring-1 ring-inset ring-slate-200"}`}>
+      <div className="flex items-start gap-2">
+        <label className="block min-w-0 flex-1">
+          <span className="text-sm font-medium text-slate-800">{label}</span>
+          <span className="mt-1 block">{children}</span>
+        </label>
+        {ai && <AiTag snippet={snippet ?? null} />}
+      </div>
       <Snippet text={snippet} />
     </div>
   );
@@ -141,13 +150,14 @@ export function ReviewForm({ extraction, extra, validate, actions, onConfirmed }
   };
 
   return (
-    <form onSubmit={confirm} className="space-y-6">
-      <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-        These values are an <strong>AI suggestion</strong> read from <em>{extraction.original_filename}</em>. Check each one against the
-        source text beside it, edit anything that is wrong, then confirm. Fields the document does not state are left as {NOT_PROVIDED}.
+    <form onSubmit={confirm} className="mx-auto max-w-2xl space-y-6">
+      <div className="rounded-card border border-accent-200 bg-accent-50 p-4 text-sm text-accent-800">
+        These values are an <strong>AI suggestion</strong> read from <em>{extraction.original_filename}</em>. Fields marked <AiTag snippet={null} /> came from
+        the document: check each one against the source text under it, edit anything that is wrong, then confirm. Fields the document does not state are left
+        as {NOT_PROVIDED}.
       </div>
       {extraction.notes.length > 0 && (
-        <ul className="list-disc space-y-1 pl-5 text-xs text-gray-600">
+        <ul className="list-disc space-y-1 pl-5 text-xs text-slate-600">
           {extraction.notes.map((n) => (
             <li key={n}>{n}</li>
           ))}
@@ -155,12 +165,7 @@ export function ReviewForm({ extraction, extra, validate, actions, onConfirmed }
       )}
 
       <section>
-        <h2 className="text-base font-semibold text-gray-900">Material</h2>
-        <div className="mt-1 hidden text-xs font-medium uppercase tracking-wide text-gray-500 md:grid md:grid-cols-[11rem_1fr_1fr]">
-          <span>Field</span>
-          <span>Value (editable)</span>
-          <span>Source text in document</span>
-        </div>
+        <h2 className="text-base font-semibold text-slate-900">Material</h2>
         <Row label="Document type" snippet={snippets.doc_type}>
           <select value={docType} onChange={(e) => setDocType(e.target.value as DocType | "")} className={input}>
             <option value="">{NOT_PROVIDED}</option>
@@ -184,7 +189,7 @@ export function ReviewForm({ extraction, extra, validate, actions, onConfirmed }
       </section>
 
       <section>
-        <h2 className="text-base font-semibold text-gray-900">Hazards</h2>
+        <h2 className="text-base font-semibold text-slate-900">Hazards</h2>
         <Row label="Hazard classification" snippet={snippets.hazard_classification}>{textField("hazard_classification")}</Row>
         <Row label="Hazardous?" snippet={snippets.is_hazardous}>
           <select value={hazardous} onChange={(e) => setHazardous(e.target.value as "" | "yes" | "no")} className={input}>
@@ -201,16 +206,16 @@ export function ReviewForm({ extraction, extra, validate, actions, onConfirmed }
       </section>
 
       <section>
-        <h2 className="text-base font-semibold text-gray-900">Composition</h2>
-        {components.length === 0 && <p className="py-2 text-sm text-gray-500">{NOT_PROVIDED}</p>}
+        <h2 className="text-base font-semibold text-slate-900">Composition</h2>
+        {components.length === 0 && <p className="py-2 text-sm text-slate-500">{NOT_PROVIDED}</p>}
         {components.map((c, i) => (
-          <div key={i} className="grid gap-2 border-b border-gray-100 py-3 md:grid-cols-[1fr_1fr] md:items-start">
-            <div className="grid grid-cols-[2fr_1.4fr_1fr_1fr_auto] gap-2">
+          <div key={i} className={`my-2 rounded-xl p-3 ${c.snippetKey && snippets[c.snippetKey] ? "bg-accent-50 ring-1 ring-inset ring-accent-200" : "bg-white ring-1 ring-inset ring-slate-200"}`}>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-[2fr_1.4fr_1fr_1fr_auto]">
               <input aria-label="Component" value={c.component} placeholder="Component" onChange={(e) => setComponent(i, "component", e.target.value)} className={input} />
               <input aria-label="CAS number" value={c.cas_no} placeholder="CAS no." onChange={(e) => setComponent(i, "cas_no", e.target.value)} className={input} />
               <input aria-label="Minimum %" type="number" min={0} max={100} step="any" value={c.percent_min} placeholder="min %" onChange={(e) => setComponent(i, "percent_min", e.target.value)} className={input} />
               <input aria-label="Maximum %" type="number" min={0} max={100} step="any" value={c.percent_max} placeholder="max %" onChange={(e) => setComponent(i, "percent_max", e.target.value)} className={input} />
-              <button type="button" onClick={() => setComponents(components.filter((_, j) => j !== i))} className="px-1 text-sm text-gray-500 hover:text-red-700" aria-label={`Remove ${c.component || "component"}`}>
+              <button type="button" onClick={() => setComponents(components.filter((_, j) => j !== i))} className="px-1 text-sm text-slate-600 hover:text-hazard-700" aria-label={`Remove ${c.component || "component"}`}>
                 ✕
               </button>
             </div>
@@ -220,14 +225,14 @@ export function ReviewForm({ extraction, extra, validate, actions, onConfirmed }
         <button
           type="button"
           onClick={() => setComponents([...components, { component: "", cas_no: "", percent_min: "", percent_max: "", snippetKey: null }])}
-          className="mt-2 text-sm font-medium text-emerald-700 underline"
+          className="mt-2 text-sm font-medium text-brand-700 underline"
         >
           Add component
         </button>
       </section>
 
       <section>
-        <h2 className="text-base font-semibold text-gray-900">Properties</h2>
+        <h2 className="text-base font-semibold text-slate-900">Properties</h2>
         {properties.map((p, i) => (
           <Row key={p.name} label={propertyLabel(p.name)} snippet={snippets[p.snippetKey]}>
             <input
@@ -240,7 +245,7 @@ export function ReviewForm({ extraction, extra, validate, actions, onConfirmed }
         ))}
         <div className="mt-2 flex max-w-sm gap-2">
           <input value={newProperty} placeholder="Other property name" onChange={(e) => setNewProperty(e.target.value)} className={input} />
-          <button type="button" onClick={addProperty} className="whitespace-nowrap text-sm font-medium text-emerald-700 underline">
+          <button type="button" onClick={addProperty} className="whitespace-nowrap text-sm font-medium text-brand-700 underline">
             Add property
           </button>
         </div>
@@ -248,7 +253,7 @@ export function ReviewForm({ extraction, extra, validate, actions, onConfirmed }
 
       {extra}
       {error && (
-        <p className="text-sm text-red-700" role="alert">
+        <p className="text-sm text-hazard-700" role="alert">
           {error}
         </p>
       )}
@@ -257,7 +262,7 @@ export function ReviewForm({ extraction, extra, validate, actions, onConfirmed }
           type="submit"
           disabled={busy}
           onClick={() => (action.current = "primary")}
-          className="rounded-md bg-emerald-600 px-5 py-2.5 font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+          className={btn.primary}
         >
           {busy ? "Saving…" : (actions?.primary ?? (confirmed ? "Save changes" : "Confirm"))}
         </button>
@@ -266,12 +271,12 @@ export function ReviewForm({ extraction, extra, validate, actions, onConfirmed }
             type="submit"
             disabled={busy}
             onClick={() => (action.current = "secondary")}
-            className="rounded-md border border-gray-300 px-4 py-2.5 font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+            className={btn.secondary}
           >
             {actions.secondary}
           </button>
         )}
-        {confirmed && !actions && <span className="text-sm text-emerald-700">Reviewed and saved.</span>}
+        {confirmed && !actions && <span className="text-sm text-brand-700">Reviewed and saved.</span>}
       </div>
     </form>
   );

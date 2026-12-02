@@ -57,9 +57,9 @@ export function ListingFromDocument({ extraction, facilities }: { extraction: Ex
       onConfirmed={publish}
       extra={
         <section>
-          <h2 className="text-base font-semibold text-gray-900">Listing details</h2>
-          <p className="mt-1 text-sm text-gray-600">Not usually in an SDS, so add them here. Buyers see “Not provided” for anything left blank.</p>
-          <div className="mt-3 grid gap-4 md:grid-cols-3">
+          <h2 className="text-base font-semibold text-slate-900">Listing details</h2>
+          <p className="mt-1 text-sm text-slate-600">Not usually in an SDS, so add them here. Buyers see “Not provided” for anything left blank.</p>
+          <div className="mt-3 grid gap-4">
             <FacilitySelect facilities={facilities} value={facilityId} onChange={setFacilityId} />
             <QuantityPriceFields
               quantity={quantity}

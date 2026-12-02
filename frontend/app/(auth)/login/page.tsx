@@ -30,27 +30,27 @@ function LoginForm() {
   };
 
   return (
-    <form onSubmit={submit} className="max-w-sm space-y-4">
-      <h1 className="text-2xl font-semibold">Log in</h1>
+    <form onSubmit={submit} className="mx-auto max-w-sm space-y-4">
+      <h1 className="text-2xl font-semibold tracking-tight">Log in</h1>
       <label className="block text-sm">
-        <span className="font-medium text-gray-800">Email</span>
-        <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2" />
+        <span className="font-medium text-slate-800">Email</span>
+        <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" />
       </label>
       <label className="block text-sm">
-        <span className="font-medium text-gray-800">Password</span>
-        <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2" />
+        <span className="font-medium text-slate-800">Password</span>
+        <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" />
       </label>
-      {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
-      <button type="submit" disabled={busy} className="w-full rounded-md bg-emerald-600 px-4 py-2.5 font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
+      {error && <p className="text-sm text-hazard-700" role="alert">{error}</p>}
+      <button type="submit" disabled={busy} className="w-full rounded-full bg-brand-600 px-4 py-2.5 font-medium text-white hover:bg-brand-700 disabled:opacity-60">
         {busy ? "Logging in…" : "Log in"}
       </button>
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-slate-600">
         No account?{" "}
-        <Link href="/signup" className="font-medium text-emerald-700 underline">
+        <Link href="/signup" className="font-medium text-brand-700 underline">
           Sign up
         </Link>
       </p>
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-slate-600">
         Need help getting started? <CallbackButton />
       </p>
     </form>

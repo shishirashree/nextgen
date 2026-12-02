@@ -379,4 +379,31 @@ npm run dev                                 # http://localhost:3000
   - Press **Request a callback** on the home page, then see it under **Callback queue** as an admin.
   - In a deal room, add your WhatsApp number. After the buyer accepts a quote, **Chat on WhatsApp** appears.
 
+### P20 (A4) — "Industrial Circular" restyle ✅
+Restyle only: the same routes, API calls and rules. The look is original (no brand logos, colours or assets).
+- **Tokens** live in `frontend/app/globals.css` `@theme`, because Tailwind v4 keeps its theme in CSS, not `tailwind.config`:
+  - forest-green `brand` (#0F5132 at 700), a warm `accent` amber, slate greys and a `canvas` background #FAFAF7;
+  - a 16px card radius, pill chips, `shadow-soft` and `shadow-lift`;
+  - material family colours (biomass, mineral, metal, chemical, hazard) used only for chips and card banners;
+  - Inter through `next/font`, and lucide-react icons.
+- **Shared UI** in `components/ui.tsx`: Card, PageHeader, Pill, Chip, MaterialChip and MaterialBanner, ScoreRing, KpiCard, Skeleton, AiTag (with a source-snippet tooltip), Stepper, Drawer and FormSteps. Toasts are in `components/toast.tsx`.
+- **Workspace shell** (`components/app-shell.tsx`), used by every signed-in area:
+  - a sidebar with Dashboard, Listings or Requirements, Matches, Deals, Map and Help;
+  - a top bar with help search, the alerts bell, a role badge and the account menu;
+  - a bottom nav on mobile and a "Skip to content" link.
+- **Dashboards** (`components/overview.tsx`): 4 KPI cards, a "Next best action" card and recent activity, built from the existing endpoints.
+- **Matches**:
+  - a card grid with a material banner, chips, a big delivered ₹/t, km and a score ring;
+  - filter pills, sort, and a grid or map toggle;
+  - a side drawer with ✓ / ? / ! reasons, a material vs freight cost bar and source links.
+- **Deal room**: 3 columns (enquiry | chat | documents, quote, deal and meetings) with a horizontal status stepper.
+- **Forms**: one column with step progress. AI-extracted fields carry an "AI" tag that shows the source snippet.
+- **Landing page**: "One factory's waste. Another factory's raw material.", two role CTAs, how it works in 3 steps, and live counts from `GET /stats`.
+- **Small additions needed for the restyle:**
+  - `GET /stats` is public. It returns counts only (active listings, open requirements, claimed companies, unclaimed public profiles, tonnes delivered on completed deals) and never names a company.
+  - `useApi(null)` waits without fetching.
+- **Checked:**
+  - Every page was loaded as each role at 1366px and 390px wide: no console errors, no failed requests, no sideways scroll.
+  - Lighthouse accessibility scored 100 on all 31 page checks: focus rings, contrast, labels, headings, and underlined map attribution links.
+
 > The earlier prototype (with illustrative demo data, which code.md §4/§8 forbid) is kept for reference in `legacy/`. It is not part of the product.

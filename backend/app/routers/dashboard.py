@@ -5,7 +5,7 @@ from ..db import get_db
 from ..deps import require_role
 from ..models import Company, User
 from ..schemas.accounts import CompanyRead, ContactPhoneIn, ContactPhoneOut, FacilityRead
-from ..schemas.dashboard import BuyerOverview, SupplierOverview
+from ..schemas.dashboard import BuyerOverview, PublicStats, SupplierOverview
 from ..services import dashboard as dashboard_service
 from ..services.errors import ServiceError
 from ..services.facilities import own_facilities, set_contact_phone
@@ -19,6 +19,12 @@ def _company(db: Session, user: User) -> Company:
     if company is None:
         raise HTTPException(404, "Your account is not linked to a company.")
     return company
+
+
+@router.get("/stats", response_model=PublicStats)
+def public_stats(db: Session = Depends(get_db)) -> PublicStats:
+    """Live platform totals for the landing page (no login needed)."""
+    return PublicStats(**dashboard_service.public_counts(db))
 
 
 @router.get("/supplier/overview", response_model=SupplierOverview)

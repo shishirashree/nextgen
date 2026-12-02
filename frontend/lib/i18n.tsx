@@ -37,14 +37,14 @@ export function useLang(): [Lang, (l: Lang) => void] {
 
 export function LanguagePicker({ lang, onChange, label }: { lang: Lang; onChange: (l: Lang) => void; label: string }) {
   return (
-    <div className="inline-flex rounded-md border border-gray-300 p-0.5" role="group" aria-label={label}>
+    <div className="inline-flex rounded-md border border-slate-300 p-0.5" role="group" aria-label={label}>
       {LANGUAGES.map((l) => (
         <button
           key={l.id}
           type="button"
           onClick={() => onChange(l.id)}
           aria-pressed={lang === l.id}
-          className={`rounded px-3 py-1.5 text-sm ${lang === l.id ? "bg-emerald-600 text-white" : "text-gray-700 hover:bg-gray-50"}`}
+          className={`rounded px-3 py-1.5 text-sm ${lang === l.id ? "bg-brand-600 text-white" : "text-slate-700 hover:bg-slate-50"}`}
         >
           {l.label}
         </button>

@@ -12,11 +12,11 @@ import { useApi } from "@/lib/use-api";
 function Party({ role, company, emails, accepted }: { role: string; company: PartyCompany; emails: string[] | null; accepted: boolean }) {
   return (
     <div className="text-sm">
-      <p className="text-xs uppercase tracking-wide text-gray-500">{role}</p>
-      <p className="font-semibold text-gray-900">{company.name}</p>
-      <p className="text-gray-600">{company.city ?? "City not provided"}</p>
-      {emails?.map((e) => <p key={e} className="text-gray-700">{e}</p>)}
-      <p className={`mt-1 ${accepted ? "text-emerald-700" : "text-gray-500"}`}>{accepted ? "✓ Accepted these terms" : "Not accepted yet"}</p>
+      <p className="text-xs uppercase tracking-wide text-slate-500">{role}</p>
+      <p className="font-semibold text-slate-900">{company.name}</p>
+      <p className="text-slate-600">{company.city ?? "City not provided"}</p>
+      {emails?.map((e) => <p key={e} className="text-slate-700">{e}</p>)}
+      <p className={`mt-1 ${accepted ? "text-brand-700" : "text-slate-500"}`}>{accepted ? "✓ Accepted these terms" : "Not accepted yet"}</p>
     </div>
   );
 }
@@ -26,13 +26,13 @@ export default function DealSummaryPage() {
   const { data: d, error, loading, reload } = useApi<EnquiryDetail>(`/enquiries/${enquiryId}`);
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-8 print:max-w-none print:p-0">
+    <div className="mx-auto max-w-3xl print:max-w-none print:p-0">
       <div className="flex items-center justify-between print:hidden">
-        <Link href={`/deals/${enquiryId}`} className="text-sm text-emerald-700 underline">
+        <Link href={`/deals/${enquiryId}`} className="text-sm font-medium text-brand-700 hover:underline">
           ← Back to deal room
         </Link>
         {d?.deal && (
-          <button onClick={() => window.print()} className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
+          <button onClick={() => window.print()} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
             Download PDF
           </button>
         )}
@@ -46,10 +46,10 @@ export default function DealSummaryPage() {
       )}
       {d?.deal && (
         <article className="mt-6 space-y-6 print:mt-0">
-          <header className="border-b border-gray-200 pb-4">
-            <p className="text-sm font-semibold text-emerald-700">SymbioMatch</p>
-            <h1 className="mt-1 text-2xl font-semibold text-gray-900">Deal summary / Letter of Intent — not a legal contract.</h1>
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-600">
+          <header className="border-b border-slate-200 pb-4">
+            <p className="text-sm font-semibold text-brand-700">SymbioMatch</p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Deal summary / Letter of Intent — not a legal contract.</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-600">
               <DealStatusBadge status={d.deal.status} />
               <span>Created {dateOnly(d.deal.created_at)}</span>
               {d.deal.agreed_at && <span>· Terms agreed {dateTime(d.deal.agreed_at)}</span>}
@@ -63,22 +63,22 @@ export default function DealSummaryPage() {
           </section>
 
           <section>
-            <h2 className="mb-2 font-semibold text-gray-900">Terms</h2>
+            <h2 className="mb-2 font-semibold text-slate-900">Terms</h2>
             <TermsTable deal={d.deal} />
             {d.is_hazardous && (
-              <p className="mt-3 text-sm text-amber-900">
+              <p className="mt-3 text-sm text-accent-800">
                 Requires SPCB-authorised receiver. Buyer&apos;s company is {d.buyer.spcb_authorised ? "" : "not "}marked as SPCB-authorised on SymbioMatch.
               </p>
             )}
           </section>
 
-          <footer className="space-y-1 border-t border-gray-200 pt-4 text-xs text-gray-500">
+          <footer className="space-y-1 border-t border-slate-200 pt-4 text-xs text-slate-500">
             <p>This summary records what the two companies discussed on SymbioMatch. It is not a legal contract and SymbioMatch does not guarantee the deal.</p>
             <p>Potential match — companies must verify technical suitability.</p>
             <p>The platform fee is an assumption set by SymbioMatch ({Number(d.deal.platform_fee_percent)}% of deal value).</p>
           </footer>
         </article>
       )}
-    </main>
+    </div>
   );
 }

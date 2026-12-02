@@ -11,14 +11,14 @@ import type { GeoPoint, SimpleMaterial, SupplierListing } from "@/lib/types";
 
 const MapPicker = dynamic(() => import("@/components/map-picker").then((m) => m.MapPicker), {
   ssr: false,
-  loading: () => <div className="h-72 w-full rounded-md border border-gray-300 bg-gray-50" />,
+  loading: () => <div className="h-72 w-full rounded-xl border border-slate-300 bg-slate-50" />,
 });
 
 const MATERIALS: SimpleMaterial[] = ["rice_husk", "coconut_husk", "coffee_husk", "bagasse", "areca_husk", "other"];
 const ALL_MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const big = "rounded-lg border-2 px-4 py-4 text-lg font-medium";
-const on = "border-emerald-600 bg-emerald-50 text-emerald-900";
-const off = "border-gray-200 text-gray-800 hover:border-gray-400";
+const on = "border-brand-600 bg-brand-50 text-brand-900";
+const off = "border-slate-200 text-slate-800 hover:border-slate-400";
 
 /** Small producers: list a crop residue in a few taps, in English, Kannada or Hindi. No SDS needed. */
 export default function SimpleListingPage() {
@@ -93,32 +93,32 @@ export default function SimpleListingPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-6">
+    <div className="mx-auto max-w-2xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/supplier?tab=listings" className="text-sm text-emerald-700 underline">
+        <Link href="/supplier?tab=listings" className="text-sm font-medium text-brand-700 hover:underline">
           ← {t.back}
         </Link>
         <LanguagePicker lang={lang} onChange={setLang} label={t.language} />
       </div>
-      <h1 className="mt-4 text-2xl font-semibold text-gray-900">{t.title}</h1>
-      <p className="mt-1 text-gray-600">{t.subtitle}</p>
+      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900">{t.title}</h1>
+      <p className="mt-1 text-slate-600">{t.subtitle}</p>
       <div className="mt-4">
         <CallbackButton variant="big" lang={lang} />
       </div>
 
       {saved ? (
-        <div className="mt-6 space-y-4 rounded-lg border-2 border-emerald-600 p-5" role="status">
-          <p className="text-lg font-medium text-emerald-900">{t.saved}</p>
-          <p className="text-gray-700">
+        <div className="mt-6 space-y-4 rounded-lg border-2 border-brand-600 p-5" role="status">
+          <p className="text-lg font-medium text-brand-900">{t.saved}</p>
+          <p className="text-slate-700">
             {saved.listing.material_name} · {Number(saved.listing.quantity_tonnes_per_month)} {t.tonnes_hint}
           </p>
           {saved.photoError && (
-            <p className="text-sm text-red-700" role="alert">
+            <p className="text-sm text-hazard-700" role="alert">
               {t.photo_failed} {saved.photoError}
             </p>
           )}
           <div className="flex flex-wrap gap-3">
-            <button onClick={reset} className={`${big} border-emerald-600 text-emerald-800`}>
+            <button onClick={reset} className={`${big} border-brand-600 text-brand-800`}>
               {t.add_another}
             </button>
             <Link href="/supplier?tab=listings" className={`${big} ${off}`}>
@@ -129,7 +129,7 @@ export default function SimpleListingPage() {
       ) : (
         <form onSubmit={submit} className="mt-6 space-y-8">
           <fieldset>
-            <legend className="text-lg font-semibold text-gray-900">{t.step_material}</legend>
+            <legend className="text-lg font-semibold text-slate-900">{t.step_material}</legend>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {MATERIALS.map((m) => (
                 <button key={m} type="button" aria-pressed={material === m} onClick={() => setMaterial(m)} className={`${big} ${material === m ? on : off}`}>
@@ -143,13 +143,13 @@ export default function SimpleListingPage() {
                 onChange={(e) => setOtherName(e.target.value)}
                 placeholder={t.other_name}
                 aria-label={t.other_name}
-                className="mt-3 w-full rounded-md border border-gray-300 px-4 py-3 text-lg"
+                className="mt-3 w-full rounded-xl border border-slate-300 px-4 py-3 text-lg"
               />
             )}
           </fieldset>
 
           <fieldset>
-            <legend className="text-lg font-semibold text-gray-900">{t.step_quantity}</legend>
+            <legend className="text-lg font-semibold text-slate-900">{t.step_quantity}</legend>
             <label className="mt-3 flex items-center gap-3">
               <input
                 type="number"
@@ -158,15 +158,15 @@ export default function SimpleListingPage() {
                 step="any"
                 value={tonnes}
                 onChange={(e) => setTonnes(e.target.value)}
-                className="w-40 rounded-md border border-gray-300 px-4 py-3 text-2xl"
+                className="w-40 rounded-xl border border-slate-300 px-4 py-3 text-2xl"
                 aria-label={t.tonnes_hint}
               />
-              <span className="text-lg text-gray-700">{t.tonnes_hint}</span>
+              <span className="text-lg text-slate-700">{t.tonnes_hint}</span>
             </label>
           </fieldset>
 
           <fieldset>
-            <legend className="text-lg font-semibold text-gray-900">{t.step_months}</legend>
+            <legend className="text-lg font-semibold text-slate-900">{t.step_months}</legend>
             <button
               type="button"
               aria-pressed={months.length === 12}
@@ -191,8 +191,8 @@ export default function SimpleListingPage() {
           </fieldset>
 
           <fieldset>
-            <legend className="text-lg font-semibold text-gray-900">{t.step_pickup}</legend>
-            <p className="text-gray-600">{t.pickup_hint}</p>
+            <legend className="text-lg font-semibold text-slate-900">{t.step_pickup}</legend>
+            <p className="text-slate-600">{t.pickup_hint}</p>
             <button type="button" onClick={locate} className={`my-3 ${big} ${off}`}>
               📍 {t.use_my_location}
             </button>
@@ -200,28 +200,28 @@ export default function SimpleListingPage() {
           </fieldset>
 
           <fieldset>
-            <legend className="text-lg font-semibold text-gray-900">{t.step_photo}</legend>
-            <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} className="mt-3 block text-base" />
+            <legend className="text-lg font-semibold text-slate-900">{t.step_photo}</legend>
+            <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" aria-label={t.step_photo} onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} className="mt-3 block text-base" />
           </fieldset>
 
           <div className="space-y-2">
-            <p className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
+            <p className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
               {t.badge_note} <NoLabReportBadge />
             </p>
             {error && (
-              <p className="text-base text-red-700" role="alert">
+              <p className="text-base text-hazard-700" role="alert">
                 {error}
               </p>
             )}
-            <button type="submit" disabled={busy} className="w-full rounded-lg bg-emerald-600 px-6 py-4 text-xl font-semibold text-white hover:bg-emerald-700 disabled:opacity-60">
+            <button type="submit" disabled={busy} className="w-full rounded-full bg-brand-600 px-6 py-4 text-xl font-semibold text-white hover:bg-brand-700 disabled:opacity-60">
               {busy ? t.saving : t.submit}
             </button>
-            <Link href="/supplier/listings/new" className="block text-center text-sm text-emerald-700 underline">
+            <Link href="/supplier/listings/new" className="block text-center text-sm text-brand-700 underline">
               {t.full_form}
             </Link>
           </div>
         </form>
       )}
-    </main>
+    </div>
   );
 }

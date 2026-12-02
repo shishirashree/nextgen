@@ -3,13 +3,13 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import maplibregl from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
-import { OSM_STYLE } from "@/components/map-picker";
+import { followSize, labelMarker, OSM_STYLE } from "@/components/map-picker";
 import type { GeoPoint } from "@/lib/types";
 
 const PIN = "flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 border-white text-xs font-semibold text-white shadow";
 
 function pinClass(active: boolean): string {
-  return `${PIN} ${active ? "bg-emerald-700 ring-4 ring-emerald-300" : "bg-emerald-500"}`;
+  return `${PIN} ${active ? "bg-brand-700 ring-4 ring-brand-300" : "bg-brand-500"}`;
 }
 
 export interface HomePin {
@@ -57,7 +57,7 @@ export function PinMap({
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     const bounds = new maplibregl.LngLatBounds([start.lng, start.lat], [start.lng, start.lat]);
     homes.forEach((h) => {
-      new maplibregl.Marker({ color: "#111827" })
+      labelMarker(new maplibregl.Marker({ color: "#111827" }), h.label)
         .setLngLat([h.location.lng, h.location.lat])
         .setPopup(new maplibregl.Popup({ offset: 24 }).setText(h.label))
         .addTo(m);
@@ -78,7 +78,11 @@ export function PinMap({
     });
     els.current = made;
     if (pins.length > 0 || homes.length > 1) m.fitBounds(bounds, { padding: 50, maxZoom: 12, duration: 0 });
-    return () => m.remove();
+    const unfollow = followSize(m, box.current);
+    return () => {
+      unfollow();
+      m.remove();
+    };
   }, [homes, pins]);
 
   useEffect(() => {
@@ -89,7 +93,7 @@ export function PinMap({
   }, [activeId, pins]);
 
   if (failed) {
-    return <p className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">The map could not load in this browser. The list shows every result.</p>;
+    return <p className="rounded-card border border-hazard-100 bg-hazard-50 p-3 text-sm text-hazard-700">The map could not load in this browser. The list shows every result.</p>;
   }
-  return <div ref={box} className="h-full min-h-80 w-full overflow-hidden rounded-lg border border-gray-200" aria-label={label} />;
+  return <div ref={box} role="region" className="h-full min-h-80 w-full overflow-hidden rounded-card border border-slate-200" aria-label={label} />;
 }

@@ -64,7 +64,7 @@ export function RequirementForm({ facilities, requirement, onSaved }: Props) {
 
   return (
     <form onSubmit={submit} className="space-y-8">
-      <section className="grid gap-4 md:grid-cols-2">
+      <section className="grid gap-4">
         <Field label="Material (optional)" hint="A specific material, if you need one.">
           <input value={material} placeholder="e.g. Fly ash" onChange={(e) => setMaterial(e.target.value)} className={inputStyle} />
         </Field>
@@ -76,7 +76,7 @@ export function RequirementForm({ facilities, requirement, onSaved }: Props) {
       </section>
 
       <section>
-        <h2 className="text-base font-semibold text-gray-900">Required ranges</h2>
+        <h2 className="text-base font-semibold text-slate-900">Required ranges</h2>
         <SpecEditor rows={rows} onChange={setRows} />
       </section>
 
@@ -92,11 +92,11 @@ export function RequirementForm({ facilities, requirement, onSaved }: Props) {
       )}
 
       {error && (
-        <p className="text-sm text-red-700" role="alert">
+        <p className="text-sm text-hazard-700" role="alert">
           {error}
         </p>
       )}
-      <button type="submit" disabled={busy} className="rounded-md bg-emerald-600 px-5 py-2.5 font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
+      <button type="submit" disabled={busy} className="rounded-full bg-brand-600 px-5 py-2.5 font-medium text-white hover:bg-brand-700 disabled:opacity-60">
         {busy ? "Saving…" : requirement ? "Save and see matches" : "Post and see matches"}
       </button>
     </form>

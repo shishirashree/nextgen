@@ -30,11 +30,11 @@ export function FigureInput({
   return (
     <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
       <div>
-        <label htmlFor={id} className="block text-sm font-medium text-gray-700">
-          {label} <span className="font-normal text-gray-500">(optional)</span>
+        <label htmlFor={id} className="block text-sm font-medium text-slate-700">
+          {label} <span className="font-normal text-slate-500">(optional)</span>
         </label>
-        <div className="mt-1 flex items-center rounded-md border border-gray-300 focus-within:border-emerald-600">
-          <span className="pl-3 text-sm text-gray-500">₹</span>
+        <div className="mt-1 flex items-center rounded-xl border border-slate-300 focus-within:border-brand-600">
+          <span className="pl-3 text-sm text-slate-500">₹</span>
           <input
             id={id}
             inputMode="decimal"
@@ -43,10 +43,10 @@ export function FigureInput({
             placeholder="e.g. 900"
             className="w-28 rounded-md px-2 py-1.5 text-sm outline-none"
           />
-          <span className="pr-3 text-sm text-gray-500">/ tonne</span>
+          <span className="pr-3 text-sm text-slate-500">/ tonne</span>
         </div>
       </div>
-      <button type="submit" className="rounded-md border border-emerald-600 px-3 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50">
+      <button type="submit" className="rounded-full border border-brand-600 px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50">
         Show savings
       </button>
       {applied !== null && (
@@ -57,14 +57,14 @@ export function FigureInput({
             setError(null);
             onApply(null);
           }}
-          className="px-2 py-1.5 text-sm text-gray-600 underline"
+          className="px-2 py-1.5 text-sm text-slate-600 underline"
         >
           Clear
         </button>
       )}
-      <p className="basis-full text-xs text-gray-500">{hint}</p>
+      <p className="basis-full text-xs text-slate-500">{hint}</p>
       {error && (
-        <p className="basis-full text-xs text-red-700" role="alert">
+        <p className="basis-full text-xs text-hazard-700" role="alert">
           {error}
         </p>
       )}
@@ -80,10 +80,10 @@ export function savingText(perMonth: string): string {
 
 export function SavingsCard({ title, amount, children }: { title: string; amount: string | null; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-      <p className="text-sm font-medium text-emerald-900">{title}</p>
-      {amount !== null && <p className="mt-1 text-2xl font-semibold text-emerald-900">{amount}</p>}
-      <div className="mt-1 text-sm text-emerald-900">{children}</div>
+    <div className="rounded-card border border-brand-200 bg-brand-50 p-4">
+      <p className="text-sm font-medium text-brand-900">{title}</p>
+      {amount !== null && <p className="mt-1 text-2xl font-semibold text-brand-900">{amount}</p>}
+      <div className="mt-1 text-sm text-brand-900">{children}</div>
     </div>
   );
 }

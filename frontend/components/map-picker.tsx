@@ -5,6 +5,22 @@ import maplibregl from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import type { GeoPoint } from "@/lib/types";
 
+/** Keep the map canvas the size of its box when the layout around it changes (MapLibre only watches the window).
+ *  Returns the cleanup. */
+export function followSize(m: maplibregl.Map, el: HTMLElement): () => void {
+  const watcher = new ResizeObserver(() => m.resize());
+  watcher.observe(el);
+  return () => watcher.disconnect();
+}
+
+/** MapLibre markers get a tab stop and a label but no role; give them one so screen readers announce the label. */
+export function labelMarker(marker: maplibregl.Marker, label: string): maplibregl.Marker {
+  const el = marker.getElement();
+  el.setAttribute("role", "img");
+  el.setAttribute("aria-label", label);
+  return marker;
+}
+
 export const OSM_STYLE: maplibregl.StyleSpecification = {
   version: 8,
   sources: {
@@ -44,7 +60,9 @@ export function MapPicker({ value, onChange }: { value: GeoPoint | null; onChang
       onChangeRef.current({ lat: +e.lngLat.lat.toFixed(6), lng: +e.lngLat.lng.toFixed(6) });
     });
     map.current = m;
+    const unfollow = followSize(m, box.current);
     return () => {
+      unfollow();
       m.remove();
       map.current = null;
     };
@@ -59,14 +77,14 @@ export function MapPicker({ value, onChange }: { value: GeoPoint | null; onChang
       return;
     }
     if (!marker.current) {
-      marker.current = new maplibregl.Marker({ color: "#059669" }).setLngLat([value.lng, value.lat]).addTo(m);
+      marker.current = labelMarker(new maplibregl.Marker({ color: "#17653f" }), "Your facility pin").setLngLat([value.lng, value.lat]).addTo(m);
     } else {
       marker.current.setLngLat([value.lng, value.lat]);
     }
   }, [value]);
 
   if (failed) {
-    return <p className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">The map could not load in this browser. Enter latitude and longitude below instead.</p>;
+    return <p className="rounded-card border border-hazard-100 bg-hazard-50 p-3 text-sm text-hazard-700">The map could not load in this browser. Enter latitude and longitude below instead.</p>;
   }
-  return <div ref={box} className="h-72 w-full overflow-hidden rounded-md border border-gray-300" aria-label="Map: click to place your facility" />;
+  return <div ref={box} role="region" className="h-72 w-full overflow-hidden rounded-md border border-slate-300" aria-label="Map: click to place your facility" />;
 }

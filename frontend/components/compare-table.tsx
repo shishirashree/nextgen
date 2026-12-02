@@ -1,7 +1,7 @@
 "use client";
 
-import { HazardBadge, NoLabReportBadge } from "@/components/badges";
-import { CompanyBadge, deliveredText, type OnRequested, QuoteAction, roadText, specFitText } from "@/components/match-card";
+import { CompanyBadge, HazardBadge, NoLabReportBadge } from "@/components/badges";
+import { deliveredText, type OnRequested, QuoteAction, roadText, specFitText } from "@/components/match-card";
 import { hours, rupees, tonnesPerMonth, trustText } from "@/lib/format";
 import type { Match } from "@/lib/types";
 
@@ -30,24 +30,24 @@ export function CompareTable({
   onClose: () => void;
 }) {
   return (
-    <section className="rounded-lg border border-emerald-200 p-4" aria-label="Compare matches">
+    <section className="rounded-card border border-brand-200 p-4 bg-white" aria-label="Compare matches">
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-gray-900">Compare {matches.length} matches</h2>
-        <button onClick={onClose} className="text-sm text-gray-600 underline">
+        <h2 className="font-semibold text-slate-900">Compare {matches.length} matches</h2>
+        <button onClick={onClose} className="text-sm text-slate-600 underline">
           Close
         </button>
       </div>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[36rem] text-left text-sm">
           <thead>
-            <tr className="border-b border-gray-200 align-top">
-              <th className="w-48 py-2 pr-3 font-normal text-gray-500" scope="col">
+            <tr className="border-b border-slate-200 align-top">
+              <th className="w-48 py-2 pr-3 font-normal text-slate-500" scope="col">
                 Supplier
               </th>
               {matches.map((m) => (
                 <th key={m.listing_id} scope="col" className="py-2 pr-3">
-                  <p className="font-semibold text-gray-900">{m.company_name}</p>
-                  <p className="text-xs font-normal text-gray-600">
+                  <p className="font-semibold text-slate-900">{m.company_name}</p>
+                  <p className="text-xs font-normal text-slate-600">
                     {m.material_name} · {m.city ?? "City not provided"}
                   </p>
                   <div className="mt-1 flex flex-wrap gap-1">
@@ -61,12 +61,12 @@ export function CompareTable({
           </thead>
           <tbody>
             {ROWS.map((row) => (
-              <tr key={row.label} className="border-b border-gray-100">
-                <th scope="row" className="py-2 pr-3 font-normal text-gray-500">
+              <tr key={row.label} className="border-b border-slate-100">
+                <th scope="row" className="py-2 pr-3 font-normal text-slate-500">
                   {row.label}
                 </th>
                 {matches.map((m) => (
-                  <td key={m.listing_id} className="py-2 pr-3 text-gray-900">
+                  <td key={m.listing_id} className="py-2 pr-3 text-slate-900">
                     {row.value(m)}
                   </td>
                 ))}

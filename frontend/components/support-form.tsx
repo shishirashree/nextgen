@@ -42,10 +42,10 @@ export function SupportForm({ onCreated }: { onCreated: (t: Ticket) => void }) {
     }
   }
 
-  const input = "mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none";
+  const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:outline-none";
   return (
     <form onSubmit={submit} className="space-y-3">
-      <label className="block text-sm font-medium text-gray-700">
+      <label className="block text-sm font-medium text-slate-700">
         Category
         <select value={category} onChange={(e) => setCategory(e.target.value as TicketCategory)} className={input}>
           {FORM_CATEGORIES.map((value) => (
@@ -55,11 +55,11 @@ export function SupportForm({ onCreated }: { onCreated: (t: Ticket) => void }) {
           ))}
         </select>
       </label>
-      <label className="block text-sm font-medium text-gray-700">
+      <label className="block text-sm font-medium text-slate-700">
         Subject
         <input value={subject} onChange={(e) => setSubject(e.target.value)} required minLength={3} maxLength={200} className={input} />
       </label>
-      <label className="block text-sm font-medium text-gray-700">
+      <label className="block text-sm font-medium text-slate-700">
         What happened?
         <textarea
           value={message}
@@ -73,19 +73,19 @@ export function SupportForm({ onCreated }: { onCreated: (t: Ticket) => void }) {
         />
       </label>
       {error && (
-        <p className="text-sm text-red-700" role="alert">
+        <p className="text-sm text-hazard-700" role="alert">
           {error}
         </p>
       )}
       {sent !== null && (
-        <p className="text-sm text-emerald-700" role="status">
+        <p className="text-sm text-brand-700" role="status">
           Ticket #{sent} sent. You can follow it below.
         </p>
       )}
       <button
         type="submit"
         disabled={sending}
-        className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+        className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
       >
         {sending ? "Sending…" : "Send to support"}
       </button>
@@ -95,8 +95,8 @@ export function SupportForm({ onCreated }: { onCreated: (t: Ticket) => void }) {
 
 export function TicketStatusBadge({ status }: { status: Ticket["status"] }) {
   return status === "open" ? (
-    <span className="rounded bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">Open</span>
+    <span className="rounded bg-accent-50 px-2 py-0.5 text-xs font-medium text-accent-800">Open</span>
   ) : (
-    <span className="rounded bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">Resolved</span>
+    <span className="rounded bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-800">Resolved</span>
   );
 }

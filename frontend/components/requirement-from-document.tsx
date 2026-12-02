@@ -72,9 +72,9 @@ export function RequirementFromDocument({ extraction, facilities }: { extraction
       extra={
         <section className="space-y-6">
           <div>
-            <h2 className="text-base font-semibold text-gray-900">What you need</h2>
-            <p className="mt-1 text-sm text-gray-600">Composition ranges above are saved as required ranges. Add anything the document doesn’t state.</p>
-            <div className="mt-3 grid gap-4 md:grid-cols-2">
+            <h2 className="text-base font-semibold text-slate-900">What you need</h2>
+            <p className="mt-1 text-sm text-slate-600">Composition ranges above are saved as required ranges. Add anything the document doesn’t state.</p>
+            <div className="mt-3 grid gap-4">
               <FacilitySelect facilities={facilities} value={facilityId} onChange={setFacilityId} />
               <NeedAmountFields
                 value={amounts}
@@ -84,7 +84,7 @@ export function RequirementFromDocument({ extraction, facilities }: { extraction
             </div>
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-gray-900">Other required ranges</h3>
+            <h3 className="text-sm font-semibold text-slate-900">Other required ranges</h3>
             <SpecEditor rows={rows} onChange={setRows} />
           </div>
         </section>

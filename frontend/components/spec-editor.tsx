@@ -38,7 +38,7 @@ export function SpecEditor({ rows, onChange }: { rows: SpecRow[]; onChange: (row
   const set = (i: number, patch: Partial<SpecRow>) => onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   return (
     <div>
-      <p className="text-sm text-gray-600">Suppliers outside these ranges are left out. Leave both boxes blank if a value doesn’t matter.</p>
+      <p className="text-sm text-slate-600">Suppliers outside these ranges are left out. Leave both boxes blank if a value doesn’t matter.</p>
       <datalist id="spec-suggestions">
         {SUGGESTIONS.map((s) => (
           <option key={s} value={s} />
@@ -50,14 +50,14 @@ export function SpecEditor({ rows, onChange }: { rows: SpecRow[]; onChange: (row
             <input aria-label="Property or component" list="spec-suggestions" value={r.name} placeholder="e.g. moisture_pct" onChange={(e) => set(i, { name: e.target.value })} className={inputStyle} />
             <input aria-label="Minimum" type="number" step="any" value={r.min} placeholder="min" onChange={(e) => set(i, { min: e.target.value })} className={inputStyle} />
             <input aria-label="Maximum" type="number" step="any" value={r.max} placeholder="max" onChange={(e) => set(i, { max: e.target.value })} className={inputStyle} />
-            <button type="button" onClick={() => onChange(rows.filter((_, j) => j !== i))} className="px-1 text-sm text-gray-500 hover:text-red-700" aria-label={`Remove ${r.name || "range"}`}>
+            <button type="button" onClick={() => onChange(rows.filter((_, j) => j !== i))} className="px-1 text-sm text-slate-500 hover:text-hazard-700" aria-label={`Remove ${r.name || "range"}`}>
               ✕
             </button>
           </div>
-          {r.hint && <p className="mt-1 text-xs text-gray-500">{r.hint}</p>}
+          {r.hint && <p className="mt-1 text-xs text-slate-500">{r.hint}</p>}
         </div>
       ))}
-      <button type="button" onClick={() => onChange([...rows, { name: "", min: "", max: "" }])} className="mt-2 text-sm font-medium text-emerald-700 underline">
+      <button type="button" onClick={() => onChange([...rows, { name: "", min: "", max: "" }])} className="mt-2 text-sm font-medium text-brand-700 underline">
         Add required range
       </button>
     </div>

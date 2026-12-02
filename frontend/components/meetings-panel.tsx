@@ -33,14 +33,14 @@ function ScheduleForm({ enquiryId, onDone, onCancel }: { enquiryId: number; onDo
     }
   };
 
-  const input = "mt-1 w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:border-emerald-600 focus:outline-none";
+  const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:outline-none";
   return (
     <form onSubmit={submit} className="mt-3 space-y-2 text-sm" noValidate>
-      <label className="block text-gray-700">
+      <label className="block text-slate-700">
         Date and time
         <input type="datetime-local" min={localNow()} value={when} onChange={(e) => setWhen(e.target.value)} className={input} />
       </label>
-      <label className="block text-gray-700">
+      <label className="block text-slate-700">
         Length
         <select value={duration} onChange={(e) => setDuration(Number(e.target.value))} className={input}>
           {[15, 30, 45, 60, 90].map((m) => (
@@ -51,15 +51,15 @@ function ScheduleForm({ enquiryId, onDone, onCancel }: { enquiryId: number; onDo
         </select>
       </label>
       {error && (
-        <p className="text-xs text-red-700" role="alert">
+        <p className="text-xs text-hazard-700" role="alert">
           {error}
         </p>
       )}
       <div className="flex gap-2">
-        <button disabled={busy} className="rounded-md bg-emerald-600 px-3 py-1.5 font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
+        <button disabled={busy} className="rounded-full bg-brand-600 px-3 py-1.5 font-medium text-white hover:bg-brand-700 disabled:opacity-60">
           {busy ? "Saving…" : "Save meeting"}
         </button>
-        <button type="button" onClick={onCancel} className="rounded-md border border-gray-300 px-3 py-1.5 text-gray-700 hover:bg-gray-50">
+        <button type="button" onClick={onCancel} className="rounded-full border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-50">
           Cancel
         </button>
       </div>
@@ -87,24 +87,24 @@ export function MeetingsPanel({ detail, onChange, onCall }: { detail: EnquiryDet
 
   const upcoming = detail.meetings.filter((m) => new Date(m.scheduled_at).getTime() + m.duration_minutes * 60000 > Date.now());
   return (
-    <section className="rounded-lg border border-gray-200 p-4" aria-label="Calls and meetings">
-      <h2 className="font-semibold text-gray-900">Calls and meetings</h2>
+    <section className="rounded-card border border-slate-200 p-4 bg-white" aria-label="Calls and meetings">
+      <h2 className="font-semibold text-slate-900">Calls and meetings</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         <button
           onClick={startCall}
           disabled={busy}
-          className="rounded-md border border-emerald-600 px-3 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50 disabled:opacity-60"
+          className="rounded-full border border-brand-600 px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-60"
         >
           {busy ? "Starting…" : "Start call"}
         </button>
         {!scheduling && (
-          <button onClick={() => setScheduling(true)} className="rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50">
+          <button onClick={() => setScheduling(true)} className="rounded-full border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50">
             Schedule meeting
           </button>
         )}
       </div>
       {error && (
-        <p className="mt-2 text-xs text-red-700" role="alert">
+        <p className="mt-2 text-xs text-hazard-700" role="alert">
           {error}
         </p>
       )}
@@ -121,14 +121,14 @@ export function MeetingsPanel({ detail, onChange, onCall }: { detail: EnquiryDet
       {upcoming.length > 0 && (
         <ul className="mt-3 space-y-2 text-sm">
           {upcoming.map((m) => (
-            <li key={m.id} className="rounded-md bg-gray-50 p-2">
-              <p className="font-medium text-gray-900">{dateTime(m.scheduled_at)}</p>
-              <p className="text-xs text-gray-600">{m.duration_minutes} minutes</p>
+            <li key={m.id} className="rounded-md bg-slate-50 p-2">
+              <p className="font-medium text-slate-900">{dateTime(m.scheduled_at)}</p>
+              <p className="text-xs text-slate-600">{m.duration_minutes} minutes</p>
               <div className="mt-1 flex gap-3 text-xs">
-                <button onClick={() => onCall(m.url)} className="font-medium text-emerald-700 underline">
+                <button onClick={() => onCall(m.url)} className="font-medium text-brand-700 underline">
                   Join
                 </button>
-                <a href={`${API_URL}/enquiries/${detail.id}/meetings/${m.id}/ics`} className="text-emerald-700 underline">
+                <a href={`${API_URL}/enquiries/${detail.id}/meetings/${m.id}/ics`} className="text-brand-700 underline">
                   Add to calendar (.ics)
                 </a>
               </div>

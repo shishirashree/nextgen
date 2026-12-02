@@ -12,7 +12,7 @@ export function ClaimButton({ companyId, returnTo }: { companyId: number; return
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const style = "rounded-md border border-emerald-600 px-3 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50 disabled:opacity-60";
+  const style = "rounded-full border border-brand-600 px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-60";
 
   if (!me) {
     return (
@@ -22,7 +22,7 @@ export function ClaimButton({ companyId, returnTo }: { companyId: number; return
     );
   }
   if (me.user.role !== "supplier") {
-    return <p className="text-xs text-gray-500">Only supplier accounts can claim a company profile.</p>;
+    return <p className="text-xs text-slate-500">Only supplier accounts can claim a company profile.</p>;
   }
 
   const claim = async () => {
@@ -44,7 +44,7 @@ export function ClaimButton({ companyId, returnTo }: { companyId: number; return
         {busy ? "Claiming…" : "Claim this profile"}
       </button>
       {error && (
-        <p className="mt-1 max-w-xs text-xs text-red-700" role="alert">
+        <p className="mt-1 max-w-xs text-xs text-hazard-700" role="alert">
           {error}
         </p>
       )}

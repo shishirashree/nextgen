@@ -16,13 +16,13 @@ function todayIso(): string {
 function QuoteLine({ q }: { q: Quote }) {
   return (
     <div className="text-sm">
-      <p className="font-medium text-gray-900">
+      <p className="font-medium text-slate-900">
         {rupees(q.price_per_tonne)} / tonne × {Number(q.quantity_tonnes).toLocaleString("en-IN")} t
       </p>
-      <p className="text-gray-600">
+      <p className="text-slate-600">
         {FREIGHT[q.freight_by]} · valid until {dateOnly(q.valid_until)}
       </p>
-      <p className={`text-xs ${q.status === "accepted" ? "text-emerald-700" : "text-gray-500"}`}>{QUOTE_STATUS[q.status]}</p>
+      <p className={`text-xs ${q.status === "accepted" ? "text-brand-700" : "text-slate-500"}`}>{QUOTE_STATUS[q.status]}</p>
     </div>
   );
 }
@@ -49,36 +49,36 @@ function SendQuoteForm({ enquiryId, onDone }: { enquiryId: number; onDone: (d: E
     }
   };
 
-  const input = "mt-1 w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:border-emerald-600 focus:outline-none";
+  const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:outline-none";
   return (
     <form onSubmit={submit} className="mt-3 space-y-2 text-sm" noValidate>
       <div className="grid grid-cols-2 gap-2">
-        <label className="text-gray-700">
+        <label className="text-slate-700">
           Price (₹ / tonne)
           <input inputMode="decimal" value={form.price_per_tonne} onChange={(e) => set("price_per_tonne", e.target.value)} className={input} />
         </label>
-        <label className="text-gray-700">
+        <label className="text-slate-700">
           Quantity (tonnes)
           <input inputMode="decimal" value={form.quantity_tonnes} onChange={(e) => set("quantity_tonnes", e.target.value)} className={input} />
         </label>
       </div>
-      <label className="block text-gray-700">
+      <label className="block text-slate-700">
         Freight paid by
         <select value={form.freight_by} onChange={(e) => set("freight_by", e.target.value)} className={input}>
           <option value="buyer">Buyer</option>
           <option value="supplier">Supplier</option>
         </select>
       </label>
-      <label className="block text-gray-700">
+      <label className="block text-slate-700">
         Valid until
         <input type="date" min={todayIso()} value={form.valid_until} onChange={(e) => set("valid_until", e.target.value)} className={input} />
       </label>
       {error && (
-        <p className="text-xs text-red-700" role="alert">
+        <p className="text-xs text-hazard-700" role="alert">
           {error}
         </p>
       )}
-      <button disabled={busy} className="rounded-md bg-emerald-600 px-4 py-1.5 font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
+      <button disabled={busy} className="rounded-full bg-brand-600 px-4 py-1.5 font-medium text-white hover:bg-brand-700 disabled:opacity-60">
         {busy ? "Sending…" : "Send quote"}
       </button>
     </form>
@@ -105,29 +105,29 @@ export function QuotePanel({ detail, onChange }: { detail: EnquiryDetail; onChan
   };
 
   return (
-    <section className="rounded-lg border border-gray-200 p-4" aria-label="Quote">
-      <h2 className="font-semibold text-gray-900">Quote</h2>
+    <section className="rounded-card border border-slate-200 p-4 bg-white" aria-label="Quote">
+      <h2 className="font-semibold text-slate-900">Quote</h2>
       {accepted && (
         <div className="mt-2">
           <QuoteLine q={accepted} />
         </div>
       )}
       {pending && (
-        <div className="mt-2 rounded-md border border-emerald-200 bg-emerald-50/50 p-3">
+        <div className="mt-2 rounded-card border border-brand-200 bg-brand-50/50 p-3">
           <QuoteLine q={pending} />
           {detail.my_side === "buyer" && (
             <div className="mt-2 flex gap-2">
               <button
                 disabled={busy}
                 onClick={() => answer(pending, "accept")}
-                className="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+                className="rounded-full bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
               >
                 Accept quote
               </button>
               <button
                 disabled={busy}
                 onClick={() => answer(pending, "reject")}
-                className="rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+                className="rounded-full border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60"
               >
                 Reject
               </button>
@@ -135,16 +135,16 @@ export function QuotePanel({ detail, onChange }: { detail: EnquiryDetail; onChan
           )}
         </div>
       )}
-      {!accepted && !pending && detail.my_side === "buyer" && <p className="mt-1 text-sm text-gray-500">Waiting for the supplier to send a quote.</p>}
+      {!accepted && !pending && detail.my_side === "buyer" && <p className="mt-1 text-sm text-slate-500">Waiting for the supplier to send a quote.</p>}
       {!accepted && !pending && detail.my_side === "supplier" && detail.status === "enquiry" && <SendQuoteForm enquiryId={detail.id} onDone={onChange} />}
       {error && (
-        <p className="mt-2 text-xs text-red-700" role="alert">
+        <p className="mt-2 text-xs text-hazard-700" role="alert">
           {error}
         </p>
       )}
       {past.length > 0 && (
         <details className="mt-3 text-sm">
-          <summary className="cursor-pointer text-xs text-gray-600 underline">Earlier quotes ({past.length})</summary>
+          <summary className="cursor-pointer text-xs text-slate-600 underline">Earlier quotes ({past.length})</summary>
           <div className="mt-2 space-y-2">
             {past.map((q) => (
               <QuoteLine key={q.id} q={q} />

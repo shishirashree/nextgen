@@ -7,31 +7,35 @@ import { DocumentExtract } from "@/components/document-extract";
 import { RequirementForm } from "@/components/requirement-form";
 import { RequirementFromDocument } from "@/components/requirement-from-document";
 import { ErrorMessage, Loading } from "@/components/states";
+import { FormSteps } from "@/components/ui";
 import type { Facility } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 const BACK = "/buyer?tab=requirements";
 
 function Choice() {
-  const card = "block rounded-lg border border-gray-200 p-6 hover:border-emerald-600 hover:bg-emerald-50";
+  const card = "block rounded-card border border-slate-200 bg-white p-6 shadow-soft transition hover:-translate-y-0.5 hover:border-brand-600 hover:shadow-lift";
   return (
-    <main className="mx-auto max-w-3xl px-6 py-8">
-      <Link href={BACK} className="text-sm text-emerald-700 underline">
+    <div className="mx-auto max-w-3xl">
+      <Link href={BACK} className="text-sm font-medium text-brand-700 hover:underline">
         ← Back to My Requirements
       </Link>
-      <h1 className="mt-4 text-2xl font-semibold text-gray-900">Post a need</h1>
-      <p className="mt-1 text-sm text-gray-600">Tell suppliers what material you need. You can change it at any time.</p>
+      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900">Post a need</h1>
+      <p className="mt-1 text-sm text-slate-600">Tell suppliers what material you need. You can change it at any time.</p>
+      <div className="mt-6">
+        <FormSteps current={0} />
+      </div>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <Link href="/buyer/requirements/new?mode=manual" className={card}>
-          <p className="font-semibold text-gray-900">Fill in a simple form</p>
-          <p className="mt-1 text-sm text-gray-600">Material or category, tonnes per month, price, distance and required ranges.</p>
+          <p className="font-semibold text-slate-900">Fill in a simple form</p>
+          <p className="mt-1 text-sm text-slate-600">Material or category, tonnes per month, price, distance and required ranges.</p>
         </Link>
         <Link href="/buyer/requirements/new?mode=upload" className={card}>
-          <p className="font-semibold text-gray-900">Upload a requirement spec</p>
-          <p className="mt-1 text-sm text-gray-600">We read your spec sheet and fill in the fields. You check each one against the source text.</p>
+          <p className="font-semibold text-slate-900">Upload a requirement spec</p>
+          <p className="mt-1 text-sm text-slate-600">We read your spec sheet and fill in the fields. You check each one against the source text.</p>
         </Link>
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -44,12 +48,12 @@ function NewRequirement() {
   if (facilities.loading) return <Loading label="Loading your facilities…" />;
   if (facilities.error || !facilities.data || facilities.data.length === 0) {
     return (
-      <main className="mx-auto max-w-3xl px-6 py-8">
+      <div className="mx-auto max-w-3xl">
         <ErrorMessage
           message={facilities.error ?? "Your company has no facility yet, so there is nowhere to deliver to."}
           onRetry={facilities.error ? facilities.reload : undefined}
         />
-      </main>
+      </div>
     );
   }
   const list = facilities.data;
@@ -67,15 +71,18 @@ function NewRequirement() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-8">
-      <Link href="/buyer/requirements/new" className="text-sm text-emerald-700 underline">
+    <div className="mx-auto max-w-2xl">
+      <Link href="/buyer/requirements/new" className="text-sm font-medium text-brand-700 hover:underline">
         ← Choose another way
       </Link>
-      <h1 className="mt-4 text-2xl font-semibold text-gray-900">Post a need</h1>
+      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900">Post a need</h1>
+      <div className="mt-6">
+        <FormSteps current={1} />
+      </div>
       <div className="mt-6">
         <RequirementForm facilities={list} onSaved={(r) => router.push(`/buyer/requirements/${r.id}/matches`)} />
       </div>
-    </main>
+    </div>
   );
 }
 

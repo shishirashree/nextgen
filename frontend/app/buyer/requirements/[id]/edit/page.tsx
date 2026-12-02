@@ -21,14 +21,14 @@ export default function EditRequirementPage() {
   const loadError = requirement.error ?? facilities.error;
   if (loadError || !requirement.data || !facilities.data) {
     return (
-      <main className="mx-auto max-w-4xl px-6 py-8">
-        <Link href="/buyer?tab=requirements" className="text-sm text-emerald-700 underline">
+      <div className="mx-auto max-w-4xl">
+        <Link href="/buyer?tab=requirements" className="text-sm font-medium text-brand-700 hover:underline">
           ← Back to My Requirements
         </Link>
         <div className="mt-4">
           <ErrorMessage message={loadError ?? "Could not load this requirement."} onRetry={() => { requirement.reload(); facilities.reload(); }} />
         </div>
-      </main>
+      </div>
     );
   }
   const r = requirement.data;
@@ -47,25 +47,25 @@ export default function EditRequirementPage() {
   };
 
   return (
-    <main className="mx-auto max-w-4xl px-6 py-8">
-      <Link href={`/buyer/requirements/${r.id}/matches`} className="text-sm text-emerald-700 underline">
+    <div className="mx-auto max-w-4xl">
+      <Link href={`/buyer/requirements/${r.id}/matches`} className="text-sm font-medium text-brand-700 hover:underline">
         ← Back to matches
       </Link>
-      <h1 className="mt-4 text-2xl font-semibold text-gray-900">Edit requirement</h1>
+      <h1 className="mt-4 text-2xl font-semibold tracking-tight text-slate-900">Edit requirement</h1>
       <div className="mt-6">
         <RequirementForm facilities={facilities.data} requirement={r} onSaved={(saved) => router.push(`/buyer/requirements/${saved.id}/matches`)} />
       </div>
-      <div className="mt-10 border-t border-gray-200 pt-6">
-        <button onClick={remove} disabled={deleting} className="text-sm font-medium text-red-700 underline disabled:opacity-60">
+      <div className="mt-10 border-t border-slate-200 pt-6">
+        <button onClick={remove} disabled={deleting} className="text-sm font-medium text-hazard-700 underline disabled:opacity-60">
           {deleting ? "Deleting…" : "Delete requirement"}
         </button>
-        <p className="mt-1 text-xs text-gray-500">Requirements with enquiries can only be closed, not deleted.</p>
+        <p className="mt-1 text-xs text-slate-500">Requirements with enquiries can only be closed, not deleted.</p>
         {deleteError && (
-          <p className="mt-2 text-sm text-red-700" role="alert">
+          <p className="mt-2 text-sm text-hazard-700" role="alert">
             {deleteError}
           </p>
         )}
       </div>
-    </main>
+    </div>
   );
 }

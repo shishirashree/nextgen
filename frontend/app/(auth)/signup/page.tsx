@@ -9,7 +9,7 @@ import type { GeoPoint } from "@/lib/types";
 
 const MapPicker = dynamic(() => import("@/components/map-picker").then((m) => m.MapPicker), {
   ssr: false,
-  loading: () => <div className="h-72 w-full rounded-md border border-gray-300 bg-gray-50" />,
+  loading: () => <div className="h-72 w-full rounded-xl border border-slate-300 bg-slate-50" />,
 });
 
 type SignupChoice = "supplier" | "buyer" | "small";
@@ -24,7 +24,7 @@ const ROLES: { value: SignupChoice; title: string; text: string }[] = [
   },
 ];
 
-const input = "mt-1 w-full rounded-md border border-gray-300 px-3 py-2";
+const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2";
 
 function SignupForm() {
   const { signup } = useAuth();
@@ -73,12 +73,12 @@ function SignupForm() {
   return (
     <form onSubmit={submit} className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Create your account</h1>
-        <p className="mt-1 text-sm text-gray-600">This registers your company and its main facility.</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Create your account</h1>
+        <p className="mt-1 text-sm text-slate-600">This registers your company and its main facility.</p>
       </div>
 
       <fieldset>
-        <legend className="text-sm font-medium text-gray-800">I am a…</legend>
+        <legend className="text-sm font-medium text-slate-800">I am a…</legend>
         <div className="mt-2 grid gap-3 sm:grid-cols-3" role="radiogroup">
           {ROLES.map((r) => (
             <button
@@ -87,44 +87,44 @@ function SignupForm() {
               role="radio"
               aria-checked={role === r.value}
               onClick={() => setRole(r.value)}
-              className={`rounded-lg border p-4 text-left ${role === r.value ? "border-emerald-600 bg-emerald-50" : "border-gray-200 hover:border-gray-400"}`}
+              className={`flex flex-col items-start justify-start rounded-card border bg-white p-4 text-left ${role === r.value ? "border-brand-600 bg-brand-50" : "border-slate-200 hover:border-slate-400"}`}
             >
-              <span className="block font-semibold text-gray-900">{r.title}</span>
-              <span className="mt-1 block text-sm text-gray-600">{r.text}</span>
+              <span className="block font-semibold text-slate-900">{r.title}</span>
+              <span className="mt-1 block text-sm text-slate-600">{r.text}</span>
             </button>
           ))}
         </div>
       </fieldset>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4">
         <label className="block text-sm">
-          <span className="font-medium text-gray-800">Work email</span>
+          <span className="font-medium text-slate-800">Work email</span>
           <input type="email" required autoComplete="email" value={form.email} onChange={set("email")} className={input} />
         </label>
         <label className="block text-sm">
-          <span className="font-medium text-gray-800">Password</span>
+          <span className="font-medium text-slate-800">Password</span>
           <input type="password" required minLength={8} autoComplete="new-password" value={form.password} onChange={set("password")} className={input} />
-          <span className="text-xs text-gray-500">At least 8 characters</span>
+          <span className="text-xs text-slate-500">At least 8 characters</span>
         </label>
         <label className="block text-sm">
-          <span className="font-medium text-gray-800">{role === "small" ? "Group or farm name" : "Company name"}</span>
+          <span className="font-medium text-slate-800">{role === "small" ? "Group or farm name" : "Company name"}</span>
           <input required minLength={2} value={form.company_name} onChange={set("company_name")} className={input} />
         </label>
         <label className="block text-sm">
-          <span className="font-medium text-gray-800">
-            Industry <span className="font-normal text-gray-500">(optional)</span>
+          <span className="font-medium text-slate-800">
+            Industry <span className="font-normal text-slate-500">(optional)</span>
           </span>
           <input value={form.industry} onChange={set("industry")} placeholder="e.g. Foundry, Cement, Brick making" className={input} />
         </label>
         <label className="block text-sm">
-          <span className="font-medium text-gray-800">
-            Mobile number <span className="font-normal text-gray-500">(optional)</span>
+          <span className="font-medium text-slate-800">
+            Mobile number <span className="font-normal text-slate-500">(optional)</span>
           </span>
           <input type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={set("phone")} placeholder="98450 12345" className={input} />
-          <span className="text-xs text-gray-500">For WhatsApp. Shared with the other company only after a quote is accepted.</span>
+          <span className="text-xs text-slate-500">For WhatsApp. Shared with the other company only after a quote is accepted.</span>
         </label>
         <label className="block text-sm">
-          <span className="font-medium text-gray-800">City</span>
+          <span className="font-medium text-slate-800">City</span>
           <input required minLength={2} list="cities" value={form.city} onChange={set("city")} className={input} />
           <datalist id="cities">
             <option value="Mysuru" />
@@ -132,34 +132,34 @@ function SignupForm() {
           </datalist>
         </label>
         <label className="block text-sm">
-          <span className="font-medium text-gray-800">{role === "small" ? "Village / address" : "Facility address"}</span>
+          <span className="font-medium text-slate-800">{role === "small" ? "Village / address" : "Facility address"}</span>
           <input required minLength={5} value={form.facility_address} onChange={set("facility_address")} placeholder="Plot no., industrial area" className={input} />
         </label>
       </div>
 
       <div>
-        <p className="text-sm font-medium text-gray-800">Facility location</p>
-        <p className="mb-2 text-sm text-gray-600">Click the map to place a pin on your facility. Zoom in for accuracy.</p>
+        <p className="text-sm font-medium text-slate-800">Facility location</p>
+        <p className="mb-2 text-sm text-slate-600">Click the map to place a pin on your facility. Zoom in for accuracy.</p>
         <MapPicker value={location && Number.isFinite(location.lat) && Number.isFinite(location.lng) ? location : null} onChange={setLocation} />
         <div className="mt-2 grid grid-cols-2 gap-3">
           <label className="block text-sm">
-            <span className="text-gray-700">Latitude</span>
+            <span className="text-slate-700">Latitude</span>
             <input type="number" step="any" min={-90} max={90} value={location && Number.isFinite(location.lat) ? location.lat : ""} onChange={setCoord("lat")} className={input} />
           </label>
           <label className="block text-sm">
-            <span className="text-gray-700">Longitude</span>
+            <span className="text-slate-700">Longitude</span>
             <input type="number" step="any" min={-180} max={180} value={location && Number.isFinite(location.lng) ? location.lng : ""} onChange={setCoord("lng")} className={input} />
           </label>
         </div>
       </div>
 
-      {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
-      <button type="submit" disabled={busy} className="w-full rounded-md bg-emerald-600 px-4 py-2.5 font-medium text-white hover:bg-emerald-700 disabled:opacity-60 sm:w-auto">
+      {error && <p className="text-sm text-hazard-700" role="alert">{error}</p>}
+      <button type="submit" disabled={busy} className="w-full rounded-full bg-brand-600 px-4 py-2.5 font-medium text-white hover:bg-brand-700 disabled:opacity-60 sm:w-auto">
         {busy ? "Creating account…" : "Create account"}
       </button>
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-slate-600">
         Already registered?{" "}
-        <Link href="/login" className="font-medium text-emerald-700 underline">
+        <Link href="/login" className="font-medium text-brand-700 underline">
           Log in
         </Link>
       </p>

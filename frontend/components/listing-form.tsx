@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 import { checkAmount, decimalOrNull, NOT_PROVIDED, propertyLabel, propertyValue, STANDARD_PROPERTIES } from "@/lib/format";
 import type { Component, Facility, ListingInput, SupplierListing, SupplierStatus } from "@/lib/types";
 
-export const inputStyle = "w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm placeholder:text-gray-400";
+export const inputStyle = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm placeholder:text-slate-500";
 
 type ComponentRow = { [K in keyof Component]: string };
 type PropertyRow = { name: string; value: string };
@@ -17,9 +17,9 @@ const numOrNull = (s: string) => (s.trim() === "" ? null : Number(s));
 export function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="block text-sm">
-      <span className="font-medium text-gray-800">{label}</span>
+      <span className="font-medium text-slate-800">{label}</span>
       <div className="mt-1">{children}</div>
-      {hint && <span className="mt-1 block text-xs text-gray-500">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
     </label>
   );
 }
@@ -153,7 +153,7 @@ export function ListingForm({ facilities, listing, onSaved }: Props) {
       }}
       className="space-y-8"
     >
-      <section className="grid gap-4 md:grid-cols-2">
+      <section className="grid gap-4">
         <Field label="Material name">
           <input value={material} placeholder="e.g. Fly ash" onChange={(e) => setMaterial(e.target.value)} className={inputStyle} />
         </Field>
@@ -177,30 +177,30 @@ export function ListingForm({ facilities, listing, onSaved }: Props) {
             </div>
           )}
         </Field>
-        <label className="flex items-start gap-2 text-sm sm:col-span-2">
-          <input type="checkbox" checked={pooling} onChange={(e) => setPooling(e.target.checked)} className="mt-1" />
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" checked={pooling} onChange={(e) => setPooling(e.target.checked)} className="mt-1 h-4 w-4 accent-brand-600" />
           <span>
-            <span className="font-medium text-gray-800">Buyers may combine this with other suppliers</span>
-            <span className="block text-gray-500">When no single supplier covers a buyer&apos;s need, they can ask you and up to 2 others together. Each supplier delivers separately.</span>
+            <span className="font-medium text-slate-800">Buyers may combine this with other suppliers</span>
+            <span className="block text-slate-500">When no single supplier covers a buyer&apos;s need, they can ask you and up to 2 others together. Each supplier delivers separately.</span>
           </span>
         </label>
       </section>
 
       <section>
-        <h2 className="text-base font-semibold text-gray-900">Composition</h2>
-        {components.length === 0 && <p className="py-2 text-sm text-gray-500">{NOT_PROVIDED}</p>}
+        <h2 className="text-base font-semibold text-slate-900">Composition</h2>
+        {components.length === 0 && <p className="py-2 text-sm text-slate-500">{NOT_PROVIDED}</p>}
         {components.map((c, i) => (
           <div key={i} className="mt-2 grid grid-cols-[2fr_1.4fr_1fr_1fr_auto] gap-2">
             <input aria-label="Component" value={c.component} placeholder="Component, e.g. SiO2" onChange={(e) => setComponent(i, "component", e.target.value)} className={inputStyle} />
             <input aria-label="CAS number" value={c.cas_no} placeholder="CAS no." onChange={(e) => setComponent(i, "cas_no", e.target.value)} className={inputStyle} />
             <input aria-label="Minimum %" type="number" min={0} max={100} step="any" value={c.percent_min} placeholder="min %" onChange={(e) => setComponent(i, "percent_min", e.target.value)} className={inputStyle} />
             <input aria-label="Maximum %" type="number" min={0} max={100} step="any" value={c.percent_max} placeholder="max %" onChange={(e) => setComponent(i, "percent_max", e.target.value)} className={inputStyle} />
-            <button type="button" onClick={() => setComponents(components.filter((_, j) => j !== i))} className="px-1 text-sm text-gray-500 hover:text-red-700" aria-label={`Remove ${c.component || "component"}`}>
+            <button type="button" onClick={() => setComponents(components.filter((_, j) => j !== i))} className="px-1 text-sm text-slate-500 hover:text-hazard-700" aria-label={`Remove ${c.component || "component"}`}>
               ✕
             </button>
           </div>
         ))}
-        <button type="button" onClick={() => setComponents([...components, { component: "", cas_no: "", percent_min: "", percent_max: "" }])} className="mt-2 text-sm font-medium text-emerald-700 underline">
+        <button type="button" onClick={() => setComponents([...components, { component: "", cas_no: "", percent_min: "", percent_max: "" }])} className="mt-2 text-sm font-medium text-brand-700 underline">
           Add component
         </button>
         <div className="mt-4 max-w-xl">
@@ -211,8 +211,8 @@ export function ListingForm({ facilities, listing, onSaved }: Props) {
       </section>
 
       <section>
-        <h2 className="text-base font-semibold text-gray-900">Properties</h2>
-        <div className="mt-2 grid gap-3 md:grid-cols-2">
+        <h2 className="text-base font-semibold text-slate-900">Properties</h2>
+        <div className="mt-2 grid gap-3">
           {properties.map((p, i) => (
             <Field key={p.name} label={propertyLabel(p.name)}>
               <input value={p.value} placeholder={NOT_PROVIDED} onChange={(e) => setProperties(properties.map((q, j) => (j === i ? { ...q, value: e.target.value } : q)))} className={inputStyle} />
@@ -221,7 +221,7 @@ export function ListingForm({ facilities, listing, onSaved }: Props) {
         </div>
         <div className="mt-3 flex max-w-sm gap-2">
           <input value={newProperty} placeholder="Other property name" onChange={(e) => setNewProperty(e.target.value)} className={inputStyle} />
-          <button type="button" onClick={addProperty} className="whitespace-nowrap text-sm font-medium text-emerald-700 underline">
+          <button type="button" onClick={addProperty} className="whitespace-nowrap text-sm font-medium text-brand-700 underline">
             Add property
           </button>
         </div>
@@ -236,7 +236,7 @@ export function ListingForm({ facilities, listing, onSaved }: Props) {
             type="file"
             accept=".pdf,.docx,.png,.jpg,.jpeg"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            className="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2"
+            className="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2"
           />
         </Field>
       </section>
@@ -254,16 +254,16 @@ export function ListingForm({ facilities, listing, onSaved }: Props) {
       )}
 
       {error && (
-        <p className="text-sm text-red-700" role="alert">
+        <p className="text-sm text-hazard-700" role="alert">
           {error}
         </p>
       )}
       <div className="flex items-center gap-4">
-        <button type="submit" disabled={busy} className="rounded-md bg-emerald-600 px-5 py-2.5 font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
+        <button type="submit" disabled={busy} className="rounded-full bg-brand-600 px-5 py-2.5 font-medium text-white hover:bg-brand-700 disabled:opacity-60">
           {busy ? "Saving…" : listing ? "Save changes" : "Publish listing"}
         </button>
         {!listing && (
-          <button type="button" disabled={busy} onClick={() => submit("draft")} className="rounded-md border border-gray-300 px-4 py-2.5 font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={() => submit("draft")} className="rounded-full border border-slate-300 px-4 py-2.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60">
             Save as draft
           </button>
         )}

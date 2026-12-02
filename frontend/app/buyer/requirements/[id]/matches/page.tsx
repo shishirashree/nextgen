@@ -1,29 +1,39 @@
 "use client";
 
+import { LayoutGrid, MapPinned } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AdvisorCard } from "@/components/advisor-card";
 import { CombinedOption } from "@/components/combined-card";
 import { CompareTable } from "@/components/compare-table";
-import { MatchCard } from "@/components/match-card";
+import { MatchCard, MatchDetail } from "@/components/match-card";
 import { RequirementFacts, RequirementStatusBadge, requirementTitle } from "@/components/requirement-card";
 import { FigureInput, SavingsCard } from "@/components/savings";
-import { Empty, ErrorMessage, Loading } from "@/components/states";
+import { Empty, ErrorMessage } from "@/components/states";
+import { Card, Drawer, PageHeader, Pill, SkeletonCards, btn } from "@/components/ui";
 import { rupees, tonnesPerMonth } from "@/lib/format";
 import type { AdviceResult, BuyerRequirement, Match, MatchesResult, MatchSort } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 const PinMap = dynamic(() => import("@/components/pin-map").then((m) => m.PinMap), {
   ssr: false,
-  loading: () => <div className="h-full min-h-80 rounded-lg border border-gray-200 bg-gray-50" />,
+  loading: () => <div className="h-full min-h-80 rounded-card border border-slate-200 bg-slate-50" />,
 });
 
 const MAX_COMPARE = 3;
 const SORTS: { value: MatchSort; label: string }[] = [
   { value: "score", label: "Best match" },
   { value: "delivered_cost", label: "Lowest delivered cost" },
+];
+
+type Filter = "all" | "joined" | "priced" | "no_warnings";
+const FILTERS: { value: Filter; label: string; keep: (m: Match) => boolean }[] = [
+  { value: "all", label: "All", keep: () => true },
+  { value: "joined", label: "On SymbioMatch", keep: (m) => m.company_claimed },
+  { value: "priced", label: "Price given", keep: (m) => m.cost.price_per_tonne !== null },
+  { value: "no_warnings", label: "No warnings", keep: (m) => !m.reasons.some((x) => x.kind === "warning") },
 ];
 
 export default function RequirementMatchesPage() {
@@ -37,6 +47,9 @@ export default function RequirementMatchesPage() {
   const [requested, setRequested] = useState<Map<number, number>>(new Map()); // listing → enquiry
   const [chosen, setChosen] = useState<number[] | null>(null); // null = the top 3 by default
   const [activeId, setActiveId] = useState<number | null>(null);
+  const [openId, setOpenId] = useState<number | null>(null);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [view, setView] = useState<"grid" | "map">("grid");
   const [comparing, setComparing] = useState(false);
   const cards = useRef<Map<number, HTMLElement>>(new Map());
   const compareBox = useRef<HTMLDivElement>(null);
@@ -65,67 +78,72 @@ export default function RequirementMatchesPage() {
   };
   const pick = (listingId: number) => {
     setActiveId(listingId);
-    cards.current.get(listingId)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    setOpenId(listingId);
   };
+  const closeDrawer = useCallback(() => {
+    setOpenId(null);
+    if (activeId !== null) cards.current.get(activeId)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [activeId]);
+  const shown = matches.filter(FILTERS.find((f) => f.value === filter)!.keep);
+  const opened = matches.find((m) => m.listing_id === openId) ?? null;
   const onRequested = (listingId: number, enquiryId: number) => setRequested((s) => new Map(s).set(listingId, enquiryId));
 
   const r = requirement.data;
   const error = requirement.error ?? (r ? result.error : null);
 
   return (
-    <main className="mx-auto max-w-7xl px-6 py-8">
-      <Link href="/buyer?tab=matches" className="text-sm text-emerald-700 underline">
-        ← Back to dashboard
-      </Link>
-      {requirement.loading && !r && <Loading label="Loading requirement…" />}
+    <>
+      {requirement.loading && !r && <SkeletonCards label="Loading requirement…" />}
       {error && (
-        <div className="mt-4">
-          <ErrorMessage
-            message={error}
-            onRetry={() => {
-              requirement.reload();
-              result.reload();
-            }}
-          />
-        </div>
+        <ErrorMessage
+          message={error}
+          onRetry={() => {
+            requirement.reload();
+            result.reload();
+          }}
+        />
       )}
       {r && (
         <>
-          <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-semibold text-gray-900">Matches for {requirementTitle(r)}</h1>
-                <RequirementStatusBadge status={r.status} />
-              </div>
-              <p className="mt-1 text-sm text-gray-600">
-                {r.category} · delivered to {r.facility_name}
-              </p>
-            </div>
-            <Link href={`/buyer/requirements/${r.id}/edit`} className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
-              Edit requirement
-            </Link>
-          </div>
-          <div className="mt-4 rounded-lg border border-gray-200 p-4">
+          <PageHeader
+            back={{ href: "/buyer?tab=matches", label: "Back to matches" }}
+            title={`Matches for ${requirementTitle(r)}`}
+            subtitle={
+              <span className="flex flex-wrap items-center gap-2">
+                <RequirementStatusBadge status={r.status} /> {r.category} · delivered to {r.facility_name}
+              </span>
+            }
+            actions={
+              <Link href={`/buyer/requirements/${r.id}/edit`} className={btn.secondary}>
+                Edit requirement
+              </Link>
+            }
+          />
+          <Card>
             <RequirementFacts r={r} />
-          </div>
+          </Card>
 
-          <div className="mt-4 space-y-1 text-sm text-gray-600">
+          <div className="mt-4 space-y-1 text-sm text-slate-600">
             <p>Potential match — companies must verify technical suitability.</p>
             {result.data && (
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-slate-500">
                 Assumption: freight {rupees(result.data.freight_rate_per_tonne_km)} per tonne per km. Delivered cost = material price + freight.
                 Road distance and travel time from OpenStreetMap routing.
               </p>
             )}
           </div>
 
-          {result.loading && !result.data && <Loading label="Finding matches and road distances…" />}
+          {result.loading && !result.data && (
+            <div className="mt-6">
+              <SkeletonCards count={6} label="Finding matches and road distances…" />
+            </div>
+          )}
 
           {matches.length > 0 && <CombinedOption requirementId={r.id} onRequested={onRequested} />}
 
           {/* The advisor is optional: while it loads a quiet line shows; if it is unavailable the box is hidden. */}
           {matches.length > 0 && advice.loading && !advice.data && (
-            <p className="mt-4 text-sm text-gray-500" role="status">
+            <p className="mt-4 text-sm text-slate-600" role="status">
               AI Advisor is reviewing the top matches…
             </p>
           )}
@@ -136,7 +154,7 @@ export default function RequirementMatchesPage() {
           )}
 
           {result.data && matches.length > 0 && (
-            <div className="mt-4 grid gap-4 rounded-lg border border-gray-200 p-4 md:grid-cols-2">
+            <Card className="mt-4 grid gap-4 md:grid-cols-2">
               <FigureInput
                 id="current-price"
                 label="What you pay per tonne today"
@@ -145,12 +163,12 @@ export default function RequirementMatchesPage() {
                 onApply={setCurrentPrice}
               />
               {result.data.current_price_per_tonne !== null && <RawMaterialSavings data={result.data} need={r.quantity_tonnes_per_month} />}
-            </div>
+            </Card>
           )}
 
           {result.data && matches.length === 0 && (
-            <div className="mt-4">
-              <Empty title="No matches yet">
+            <div className="mt-6">
+              <Empty title="No matches yet" action={{ href: `/buyer/requirements/${r.id}/edit`, label: "Edit requirement" }}>
                 No active listings of this material or category are within {Number(r.max_distance_km)} km of your facility
                 {result.data.excluded_count > 0 ? ", apart from the ones excluded below" : ""}. You can widen the distance or relax the required
                 ranges by editing the requirement.
@@ -160,37 +178,73 @@ export default function RequirementMatchesPage() {
 
           {matches.length > 0 && (
             <>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <div className="inline-flex rounded-md border border-gray-300 p-0.5" role="group" aria-label="Sort matches">
-                  {SORTS.map((s) => (
-                    <button
-                      key={s.value}
-                      onClick={() => setSort(s.value)}
-                      aria-pressed={sort === s.value}
-                      className={`rounded px-3 py-1 text-sm ${sort === s.value ? "bg-emerald-600 text-white" : "text-gray-700 hover:bg-gray-50"}`}
-                    >
-                      {s.label}
-                    </button>
+              <h2 className="sr-only">Matches</h2>
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Filter matches">
+                  {FILTERS.map((f) => (
+                    <Pill key={f.value} active={filter === f.value} onClick={() => setFilter(f.value)}>
+                      {f.label}
+                    </Pill>
                   ))}
                 </div>
-                <button
-                  onClick={() => setComparing(true)}
-                  disabled={compared.length < 2}
-                  className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Compare selected ({compared.length})
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="flex items-center gap-2 text-sm text-slate-600">
+                    Sort
+                    <select
+                      value={sort}
+                      onChange={(e) => setSort(e.target.value as MatchSort)}
+                      className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800"
+                    >
+                      {SORTS.map((x) => (
+                        <option key={x.value} value={x.value}>
+                          {x.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <div className="inline-flex rounded-full border border-slate-300 bg-white p-0.5" role="group" aria-label="View">
+                    {(
+                      [
+                        ["grid", "Grid", LayoutGrid],
+                        ["map", "Map", MapPinned],
+                      ] as const
+                    ).map(([v, label, Icon]) => (
+                      <button
+                        key={v}
+                        type="button"
+                        onClick={() => setView(v)}
+                        aria-pressed={view === v}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium ${view === v ? "bg-brand-700 text-white" : "text-slate-700 hover:bg-slate-50"}`}
+                      >
+                        <Icon aria-hidden className="h-4 w-4" />
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <button onClick={() => setComparing(true)} disabled={compared.length < 2} className={btn.primary}>
+                    Compare selected ({compared.length})
+                  </button>
+                </div>
               </div>
 
               {comparing && compared.length > 0 && (
-                <div ref={compareBox} className="mt-4 scroll-mt-4">
+                <div ref={compareBox} className="mt-4 scroll-mt-20">
                   <CompareTable matches={compared} requirementId={r.id} onRequested={onRequested} onClose={() => setComparing(false)} />
                 </div>
               )}
 
-              <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-                <div className="space-y-3">
-                  {matches.map((m, i) => (
+              {shown.length === 0 && (
+                <p className="mt-4 rounded-card border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">
+                  No matches with this filter.{" "}
+                  <button type="button" onClick={() => setFilter("all")} className="font-medium text-brand-700 underline">
+                    Show all
+                  </button>
+                </p>
+              )}
+
+              {view === "grid" ? (
+                <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {shown.map((m) => (
                     <MatchCard
                       key={m.listing_id}
                       ref={(el) => {
@@ -198,31 +252,32 @@ export default function RequirementMatchesPage() {
                         else cards.current.delete(m.listing_id);
                       }}
                       match={m}
-                      rank={i + 1}
+                      rank={matches.indexOf(m) + 1}
                       active={activeId === m.listing_id}
                       selected={selected.includes(m.listing_id)}
                       selectDisabled={!selected.includes(m.listing_id) && selected.length >= MAX_COMPARE}
                       requirementId={r.id}
                       onSelect={() => toggle(m.listing_id)}
-                      onFocus={() => setActiveId(m.listing_id)}
+                      onOpen={() => pick(m.listing_id)}
                       onRequested={onRequested}
                       bestPick={advice.data?.advice?.best_pick_listing_id === m.listing_id}
                     />
                   ))}
                 </div>
-                <div className="lg:sticky lg:top-4 lg:h-[calc(100vh-2rem)]">
-                  <PinMap homes={homes} pins={pins} activeId={activeId} onPick={pick} label="Map of your facility and matching suppliers" />
+              ) : (
+                <div className="mt-4 h-[70vh] min-h-96">
+                  <PinMap homes={homes} pins={pins} activeId={activeId} onPick={pick} label="Map of your facility and matching suppliers. Choose a pin to see details." />
                 </div>
-              </div>
+              )}
             </>
           )}
 
           {result.data && result.data.excluded_count > 0 && (
-            <details className="mt-6 rounded-lg border border-gray-200 p-4 text-sm">
-              <summary className="cursor-pointer font-medium text-gray-900">
+            <details className="mt-6 rounded-card border border-slate-200 bg-white p-4 text-sm">
+              <summary className="cursor-pointer font-medium text-slate-900">
                 {result.data.excluded_count} {result.data.excluded_count === 1 ? "listing" : "listings"} excluded because a required range is not met
               </summary>
-              <ul className="mt-2 space-y-1 text-gray-700">
+              <ul className="mt-2 space-y-1 text-slate-700">
                 {result.data.excluded.map((x) => (
                   <li key={x.listing_id}>
                     {x.company_name} ({x.material_name}): {x.reason}
@@ -231,9 +286,13 @@ export default function RequirementMatchesPage() {
               </ul>
             </details>
           )}
+
+          <Drawer open={opened !== null} title={opened?.company_name ?? ""} onClose={closeDrawer}>
+            {opened && <MatchDetail match={opened} requirementId={r.id} onRequested={onRequested} />}
+          </Drawer>
         </>
       )}
-    </main>
+    </>
   );
 }
 
@@ -259,7 +318,7 @@ function RawMaterialSavings({ data, need }: { data: MatchesResult; need: string 
   return (
     <SavingsCard title="Raw material saved per month" amount={`Up to ${rupees(saving.per_month)}`}>
       With {best.company_name}: {today} today − {rupees(best.cost.delivered_per_tonne!)} delivered = {rupees(saving.per_tonne)} / tonne × {tonnesPerMonth(need)}.
-      <span className="block text-xs text-emerald-800">Estimate. Freight is an assumption; the supplier&apos;s quote decides the real price.</span>
+      <span className="block text-xs text-brand-800">Estimate. Freight is an assumption; the supplier&apos;s quote decides the real price.</span>
     </SavingsCard>
   );
 }

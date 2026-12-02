@@ -1,23 +1,46 @@
+import { Building2, FlaskConical, ShieldQuestion, TriangleAlert } from "lucide-react";
 import type { ListingStatus } from "@/lib/types";
+import { Chip } from "./ui";
 
 /** code.md §4.7: shown wherever a hazardous material appears. */
 export function HazardBadge() {
-  return <span className="inline-block rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">Requires SPCB-authorised receiver</span>;
+  return (
+    <Chip tone="danger" icon={TriangleAlert}>
+      Requires SPCB-authorised receiver
+    </Chip>
+  );
 }
 
-const STATUS: Record<ListingStatus, { label: string; style: string }> = {
-  unclaimed_public: { label: "Public data — Unclaimed", style: "bg-gray-100 text-gray-600" },
-  draft: { label: "Draft", style: "bg-gray-100 text-gray-700" },
-  active: { label: "Active", style: "bg-emerald-100 text-emerald-800" },
-  closed: { label: "Closed", style: "bg-gray-200 text-gray-600" },
+const STATUS: Record<ListingStatus, { label: string; tone: "neutral" | "brand" }> = {
+  unclaimed_public: { label: "Public data — Unclaimed", tone: "neutral" },
+  draft: { label: "Draft", tone: "neutral" },
+  active: { label: "Active", tone: "brand" },
+  closed: { label: "Closed", tone: "neutral" },
 };
 
 export function StatusBadge({ status }: { status: ListingStatus }) {
   const s = STATUS[status];
-  return <span className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${s.style}`}>{s.label}</span>;
+  return <Chip tone={s.tone}>{s.label}</Chip>;
 }
 
 /** Small producer listing without an SDS or test report. */
 export function NoLabReportBadge() {
-  return <span className="inline-block rounded bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800">No lab report — sample test needed</span>;
+  return (
+    <Chip tone="info" icon={FlaskConical}>
+      No lab report — sample test needed
+    </Chip>
+  );
+}
+
+/** Company with an account vs. a public profile nobody has claimed. Deliberately not "Verified": nothing certifies a company. */
+export function CompanyBadge({ claimed }: { claimed: boolean }) {
+  return claimed ? (
+    <Chip tone="brand" icon={Building2} title="This company has an account on SymbioMatch. It is not a certification.">
+      On SymbioMatch
+    </Chip>
+  ) : (
+    <Chip tone="neutral" icon={ShieldQuestion} title="Built from public records; the company has not joined yet.">
+      Unclaimed
+    </Chip>
+  );
 }
