@@ -7,23 +7,72 @@ Build rules: [`code.md`](code.md) · Build prompts: [`prompt.md`](prompt.md)
 ## Stack
 Next.js (App Router) + TypeScript + Tailwind · FastAPI + Pydantic v2 + SQLAlchemy 2.0 + Alembic · PostgreSQL 16 + PostGIS · MapLibre + OpenStreetMap · OSRM · Jitsi
 
+## Features
+- **Suppliers** list by-products from an SDS or test-report upload (AI-extracted, then reviewed) or with a manual form. Small producers and farmer groups use a big-button form in English, Kannada or Hindi.
+- **Buyers** post requirements with spec ranges, either typed or read from a spec document.
+- **Matching** gives a score from 0 to 100 with plain-English reasons (material, quantity, spec, distance, trust). Failed specs are excluded, and alerts go out at score ≥ 60.
+- **Delivered cost** is the listed price plus OSRM road km × freight rate. You can sort by score or by cost, with savings against your current price.
+- **AI Match Advisor** reviews the top 5 matches. Its numbers are checked against the cards and no company names are sent to the model.
+- **Combined suppliers** (up to 3) with group quotes, and a **shared-truck** route (OSRM `/trip`) with the freight saving.
+- **Deal room**:
+  - live chat and shared files;
+  - quotes (contacts and WhatsApp appear only after acceptance);
+  - Jitsi calls and meetings with .ics files;
+  - sample test, deal summary/LOI, delivery, ratings and trust score.
+- **Supplier tools**: Nearby Buyers (reverse matching), reuse ideas from reference sources, the alerts bell and company profiles.
+- **Buyer tools**: local resources within 50 km and the **Symbiosis map** of your own flows.
+- **Help**: FAQ help centre, support tickets, callback requests with an admin queue, and the **SymbioGuide** chatbot (FAQ and your own data only, en/kn/hi).
+
 ## Setup
 
+### Docker (recommended)
+```bash
+cp .env.example .env          # set JWT_SECRET; LLM_API_KEY enables extraction, advisor and chatbot
+docker compose up --build     # db :5432, backend http://localhost:8000/docs, frontend http://localhost:3000
+```
+The backend applies the Alembic migrations when it starts. Then load the public data (safe to re-run) and create an admin:
+```bash
+docker compose exec backend python -m app.seed.import_public
+docker compose exec backend python -m app.seed.import_reuse_pathways
+docker compose exec backend python -m app.seed.create_admin you@yourorg.in   # prompts for a password
+docker compose exec backend pytest                                         # uses <POSTGRES_DB>_test
+```
+`data/` is mounted into the backend, so edited CSVs are picked up without a rebuild. Uploaded files live in the `uploads` volume.
+
 ### Local (no Docker)
-Needs PostgreSQL with PostGIS, Python 3.11+ and Node 20+.
+Needs PostgreSQL 16 with PostGIS, Python 3.11+ and Node 20+.
 
 ```bash
-cp .env.example .env          # then set DATABASE_URL to localhost and a real JWT_SECRET
+cp .env.example .env          # set DATABASE_URL to localhost and a real JWT_SECRET
 createdb symbiomatch
 cd backend
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/alembic upgrade head
 .venv/bin/uvicorn app.main:app --reload     # http://localhost:8000/docs
 .venv/bin/pytest                            # creates and drops <db>_test
+.venv/bin/python -m app.seed.import_public
+.venv/bin/python -m app.seed.import_reuse_pathways
+.venv/bin/python -m app.seed.create_admin you@yourorg.in
+cd ../frontend && npm install
+echo NEXT_PUBLIC_API_URL=http://localhost:8000 > .env.local
+npm run dev                                 # http://localhost:3000
 ```
 
-### Public profile data
-`data/public_profiles.csv` ships with the **header only**. The team fills it from public sources (BRSR, SDS, EC reports, KSPCB, company sites). Nothing is invented.
+## Data sources
+Nothing in the product is invented (code.md §4). Every public number carries `source_type`, `source_url` and `source_year`, shown as a **Source** link. A missing value shows "Not provided".
+
+| Data | Where it comes from |
+|---|---|
+| Public company profiles and by-products | `data/public_profiles.csv`, filled by the team from BRSR reports, SDSs, environmental clearance (EC) reports, KSPCB records and company websites. These profiles stay **"Public data — Unclaimed"** until the company claims them. |
+| Reuse ideas | `data/reuse_pathways.csv`. Rows without a `reference_url` are skipped. They are shown as "Reuse idea from reference source — needs technical trial." |
+| Listings, requirements, quotes and deals | Entered by signed-up companies. AI-extracted values are kept only when their source snippet is found word for word in the uploaded document, and the user reviews them before saving. |
+| Help and chatbot answers | `content/faq.json` plus the signed-in user's own data |
+| Maps | OpenStreetMap tiles (© OpenStreetMap contributors) through MapLibre GL JS |
+| Road distance, time and shared-truck order | OSRM HTTP API at `OSRM_URL` |
+| Landing-page counts | Live from the database (`GET /stats`): counts only, no names |
+
+### Public profile CSV
+`data/public_profiles.csv` ships with the **header only**.
 
 | Column | Rule |
 |---|---|
@@ -34,19 +83,41 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 | `is_hazardous` | required, `true`/`false` (or yes/no) |
 | `quantity_tonnes_per_year`, `composition_notes`, `industry`, `address`… | optional. Blank stays null and the UI shows "Not provided" |
 
-```bash
-cd backend
-.venv/bin/python -m app.seed.import_public              # or pass another CSV path
-.venv/bin/python -m app.seed.create_admin you@yourorg.in  # admins set claim rules
-```
 The import is safe to re-run: existing listings are counted as "already imported", and invalid rows are skipped and listed with their line number and reason.
 
-### Frontend
-```bash
-cd frontend && npm install
-echo NEXT_PUBLIC_API_URL=http://localhost:8000 > .env.local
-npm run dev                                 # http://localhost:3000
-```
+## Assumptions (labelled "Assumption" or "Estimate" in the UI)
+- **Freight** = `FREIGHT_RATE_PER_TONNE_KM` (₹5 / t-km in `.env.example`) × road km. When OSRM is unreachable, distance is the straight line × 1.3 and is labelled "estimated".
+- **Shared truck**: each trip is costed as a full truck (rate × capacity × km). The default capacity is 20 t, and a bigger load needs N trips. "Estimate — actual freight depends on transporter quote."
+- **Platform fee** = `PLATFORM_FEE_PERCENT` (2%) of the deal value on deals completed on the platform.
+- **Match score weights**: material 35, quantity 20, spec 25, distance 10, trust 10. Alerts go out at ≥ 60. Nearby Buyers and reuse companies are within 150 km, and local resources within 50 km.
+- Every match says "Potential match — companies must verify technical suitability." Hazardous materials need an SPCB-authorised receiver before terms can be agreed.
+
+## Limitations
+- The two CSVs ship empty: until the team adds sourced rows there are no public profiles or reuse ideas.
+- Without `LLM_API_KEY`, document extraction, the AI Match Advisor, reuse explanations and SymbioGuide replies are unavailable. Each shows a clear message, and manual forms and matching still work.
+- There is no admin UI for `spcb_authorised` yet; an admin sets it in the database.
+- Rate limits (chatbot, callbacks) and the OSRM and advisor caches are in memory, so they reset on restart and are per process.
+- The public `router.project-osrm.org` and `meet.jit.si` servers are for demos. Production needs your own OSRM and JaaS or a self-hosted Jitsi (the public server limits embedded calls).
+- The Kannada and Hindi strings need review by a native speaker.
+- The official PostGIS image is amd64-only, so it runs under emulation on Apple silicon.
+
+## 3-minute demo script
+Before you start: run the setup and CSV import, set `LLM_API_KEY`, and have a real SDS or test-report PDF of a by-product (for example, a fly ash SDS published by its producer). Use two browsers, or one normal and one private window.
+
+| Time | Step |
+|---|---|
+| 0:00 | **Landing page**: "One factory's waste. Another factory's raw material.", with live counts from the database. |
+| 0:15 | **Sign up as a supplier**: pick the factory location on the map. The dashboard shows KPI cards and the **Next best action**. |
+| 0:35 | **New listing → Upload SDS or test report**: the SDS is read by AI. Fields carry an **AI** tag; hover it to see the source snippet. Review, set a price and quantity, and publish. |
+| 1:00 | In the second window, **sign up as a buyer** nearby. **Post a need** for the same material with a quantity and a spec range. |
+| 1:20 | **View matches**: cards with score ring, delivered ₹/tonne and km. Open **Details and reasons**: ✓ / ? / ! reasons, a material vs freight cost bar and sources. Show the **AI Advisor** card and, if no single supplier covers the quantity, the **Combined option** with its **Shared truck** route and saving. |
+| 1:50 | **Request quote**, which opens the deal room: 3 columns and a status stepper. Chat live between the two windows. |
+| 2:10 | **Supplier sends a quote → buyer accepts**: contacts and **Chat on WhatsApp** appear only now. |
+| 2:25 | **Create deal summary**, both sides accept, then **Mark delivered** and rate each other. The trust score updates. |
+| 2:45 | Ask **SymbioGuide** "What should I do next?" (it answers with links to your own pages). Then ask "Is this material safe for my process?" (it refuses and points to test reports and SPCB). Show the **Symbiosis map**. |
+| 3:00 | Done. |
+
+The same path runs automatically through the API in `backend/tests/test_flow.py`.
 
 ## Progress
 
@@ -405,5 +476,21 @@ Restyle only: the same routes, API calls and rules. The look is original (no bra
 - **Checked:**
   - Every page was loaded as each role at 1366px and 390px wide: no console errors, no failed requests, no sideways scroll.
   - Lighthouse accessibility scored 100 on all 31 page checks: focus rings, contrast, labels, headings, and underlined map attribution links.
+
+### P21 (A5) — Final testing and demo readiness ✅
+- **End-to-end test** `backend/tests/test_flow.py` runs the whole product through the HTTP API in one pass:
+  - signup for both roles, then extraction from a PDF (an AI value without its snippet would be dropped) and a listing from the reviewed extraction;
+  - a requirement, then matches with reasons and delivered cost, and the AI advisor;
+  - the combined option with the shared truck (2 trips on a 20 t truck);
+  - an enquiry, then a quote that is accepted: contacts and the WhatsApp link appear only then;
+  - the deal summary accepted by both sides, delivered, rated by both sides;
+  - a SymbioGuide reply that keeps only the user's own link;
+  - the landing-page counts follow all of it.
+  - Only the LLM provider call and the OSRM `/trip` reply are replaced in this test. A second test checks that `GET /stats` needs no login and leaves out drafts and unclaimed profiles. 174 tests in total.
+- **Docker**: `docker-compose.yml` (PostGIS 16, backend, frontend), `backend/Dockerfile` (runs migrations on start; `pytest` works inside) and `frontend/Dockerfile` (`NEXT_PUBLIC_API_URL` set at build time).
+- `.env.example` now lists every setting, including `JWT_EXPIRY_MINUTES`, `COOKIE_SECURE` and `ADMIN_PASSWORD`.
+- **Pages checked** as each role (public, supplier, buyer, admin) at desktop and mobile widths: no console errors, no failed requests, no sideways scroll, and Lighthouse accessibility 100.
+- **Dead code**: no unused files, TODOs, debug prints or mocks in app code. `.DS_Store` is no longer tracked.
+- This README now covers features, Docker setup, data sources, assumptions, limitations and a 3-minute demo script.
 
 > The earlier prototype (with illustrative demo data, which code.md §4/§8 forbid) is kept for reference in `legacy/`. It is not part of the product.

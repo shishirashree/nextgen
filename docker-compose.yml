@@ -1,0 +1,54 @@
+# SymbioMatch: PostgreSQL 16 + PostGIS, FastAPI backend (:8000) and Next.js frontend (:3000).
+#   cp .env.example .env   # set JWT_SECRET (and LLM_API_KEY for the AI features)
+#   docker compose up --build
+# Every service reads the same .env. The backend container runs `alembic upgrade head` before it starts.
+services:
+  db:
+    # The official PostGIS image is built for amd64; Docker Desktop on Apple silicon runs it under emulation.
+    image: postgis/postgis:16-3.4
+    platform: linux/amd64
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - uploads:/srv/backend/uploads # uploaded documents stay on disk, never in the DB
+      - ./data:/srv/data:ro # public_profiles.csv and reuse_pathways.csv, edited by the team without a rebuild
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Baked in at build time: the browser calls the backend on the host's port 8000.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
+  uploads:

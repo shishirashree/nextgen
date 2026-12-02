@@ -13,3 +13,4 @@ legacy/**/.next/
 legacy/**/uploads/
 legacy/**/.env
 legacy/frontend/public/maplibre/
+.DS_Store
