@@ -562,3 +562,27 @@ Restyle only: no logic, API or route changes, and no new packages.
   - 84 page views (every page as public, supplier, buyer and admin, at 360, 768 and 1440px): no console errors, no failed requests, no sideways scroll, no title under the top bar;
   - Lighthouse accessibility 100 (including colour contrast) on 16 key pages, desktop and mobile;
   - `npm run lint`, `npx tsc --noEmit`, `npm run build` and `pytest` (192) all pass.
+
+## Reset to fresh data
+
+For a clean demo, or to start over locally:
+
+```bash
+backend/scripts/reset_db.sh
+```
+
+- The database name comes from `DATABASE_URL` in `backend/.env`. Nothing is hard-coded.
+- The script asks `Type RESET to delete ALL data in <dbname>:`. Anything other than `RESET` stops it, and nothing changes.
+- Before deleting anything it saves a backup to `backups/backup_<timestamp>.sql` (git-ignored). If the backup fails, nothing is deleted.
+- It uses Docker (`docker compose down -v`, then `up -d`) when the compose database is running, and local Postgres (`DROP` and `CREATE DATABASE`) otherwise.
+- It then enables PostGIS, empties `backend/uploads/` (keeping `.gitkeep`), runs `alembic upgrade head`, and loads `data/public_profiles.csv` and `data/reuse_pathways.csv`.
+- If a database has no rows in those CSV files, the reset leaves it empty. It doesn't invent companies.
+
+After the reset:
+
+1. Restart the backend (stop uvicorn, then start it again), so it drops its old connections.
+2. Optional admin login: `cd backend && .venv/bin/python -m app.seed.create_admin you@example.com`.
+3. On **every laptop** that used the app, clear this site's browser data, or use a private window. An old login cookie or saved chat can point at accounts that no longer exist.
+4. Sign up again. Accounts, listings and deals from before the reset are only in the backup.
+
+**Tests never touch this data.** `pytest` uses `TEST_DATABASE_URL` (for example `symbiomatch_test`), drops and recreates that database, and refuses to run if it is missing or is the same as `DATABASE_URL`.

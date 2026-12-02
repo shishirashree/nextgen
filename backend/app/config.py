@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=(".env", "../.env"), env_file_encoding="utf-8", extra="ignore")
 
     database_url: str
+    # Pytest only. Must name a database other than DATABASE_URL's, so tests never write into demo data.
+    test_database_url: str | None = None
     jwt_secret: str
     jwt_expiry_minutes: int = 60 * 12
     cookie_secure: bool = False  # set true behind HTTPS

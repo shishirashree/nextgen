@@ -13,12 +13,17 @@ BACKEND = os.path.dirname(os.path.dirname(__file__))
 
 @pytest.fixture(scope="session")
 def migrated_engine() -> Iterator[Engine]:
-    """Fresh test database (<DATABASE_URL db>_test) migrated to head with Alembic."""
+    """A fresh database at TEST_DATABASE_URL (e.g. symbiomatch_test), migrated to head with Alembic.
+    It is never DATABASE_URL: the demo/dev data lives there, and tests drop and recreate this database."""
     from app.config import get_settings
 
-    base = make_url(get_settings().database_url)
-    test_url = base.set(database=f"{base.database}_test")
-    admin = create_engine(base.set(database="postgres"), isolation_level="AUTOCOMMIT")
+    settings = get_settings()
+    if not settings.test_database_url:
+        pytest.exit("TEST_DATABASE_URL is not set in backend/.env. Add it (e.g. postgresql+psycopg://localhost/symbiomatch_test).", returncode=2)
+    test_url = make_url(settings.test_database_url)
+    if test_url.database == make_url(settings.database_url).database:
+        pytest.exit("TEST_DATABASE_URL must name a different database than DATABASE_URL.", returncode=2)
+    admin = create_engine(test_url.set(database="postgres"), isolation_level="AUTOCOMMIT")
     with admin.connect() as c:
         c.execute(text(f'DROP DATABASE IF EXISTS "{test_url.database}" WITH (FORCE)'))
         c.execute(text(f'CREATE DATABASE "{test_url.database}"'))

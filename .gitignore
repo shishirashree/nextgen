@@ -4,7 +4,9 @@ node_modules/
 __pycache__/
 .pytest_cache/
 .env
-backend/uploads/
+backend/uploads/*
+!backend/uploads/.gitkeep
+backups/
 frontend/public/maplibre/
 *.log
 legacy/**/node_modules/
