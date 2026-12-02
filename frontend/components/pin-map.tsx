@@ -95,5 +95,5 @@ export function PinMap({
   if (failed) {
     return <p className="rounded-card border border-hazard-100 bg-hazard-50 p-3 text-sm text-hazard-700">The map could not load in this browser. The list shows every result.</p>;
   }
-  return <div ref={box} role="region" className="h-full min-h-80 w-full overflow-hidden rounded-card border border-slate-200" aria-label={label} />;
+  return <div ref={box} role="region" className="h-full min-h-80 w-full overflow-hidden rounded-card border border-line" aria-label={label} />;
 }

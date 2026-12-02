@@ -13,7 +13,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </Link>
       </header>
       <main className="mx-auto max-w-3xl px-4 pb-16">
-        <div className="rounded-card border border-slate-200 bg-white p-6 shadow-soft md:p-8">{children}</div>
+        <div className="rounded-card border border-line bg-white p-6 shadow-soft md:p-8">{children}</div>
       </main>
     </div>
   );

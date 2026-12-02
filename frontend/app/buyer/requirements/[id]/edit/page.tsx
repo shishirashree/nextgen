@@ -55,7 +55,7 @@ export default function EditRequirementPage() {
       <div className="mt-6">
         <RequirementForm facilities={facilities.data} requirement={r} onSaved={(saved) => router.push(`/buyer/requirements/${saved.id}/matches`)} />
       </div>
-      <div className="mt-10 border-t border-slate-200 pt-6">
+      <div className="mt-10 border-t border-line pt-6">
         <button onClick={remove} disabled={deleting} className="text-sm font-medium text-hazard-700 underline disabled:opacity-60">
           {deleting ? "Deleting…" : "Delete requirement"}
         </button>

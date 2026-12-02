@@ -11,7 +11,7 @@ import { useApi } from "@/lib/use-api";
 
 const RouteMap = dynamic(() => import("@/components/route-map").then((m) => m.RouteMap), {
   ssr: false,
-  loading: () => <div className="h-72 rounded-lg border border-slate-200 bg-slate-50" />,
+  loading: () => <div className="h-72 animate-pulse rounded-card border border-line bg-slate-100" />,
 });
 
 const DEFAULT_CAPACITY = "20";
@@ -28,13 +28,13 @@ function SharedTruckCard({ truck, parts, buyer }: { truck: SharedTruck; parts: C
   const stops = useMemo(() => ordered.map((p) => ({ location: p.location, label: p.company_name })), [ordered]);
   const saving = Number(truck.saving_percent);
   return (
-    <div className="mt-4 rounded-card border border-slate-200 p-4 bg-white">
+    <div className="mt-4 rounded-card border border-line p-4 bg-white">
       <h3 className="font-semibold text-slate-900">Shared truck</h3>
       <p className="text-sm text-slate-600">One truck collects from every supplier in this order, then drives to your facility.</p>
       <ol className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-800">
         {ordered.map((p, i) => (
           <li key={p.listing_id}>
-            <span className="mr-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-white">{i + 1}</span>
+            <span className="mr-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-brand-700 text-xs font-semibold text-white">{i + 1}</span>
             {p.company_name}
           </li>
         ))}
@@ -122,7 +122,7 @@ export function CombinedOption({ requirementId, onRequested }: { requirementId: 
             className="mt-0.5 block w-28 rounded-xl border border-slate-300 px-2 py-1"
           />
         </label>
-        <button type="button" onClick={apply} className="rounded-full border border-slate-300 px-3 py-1 font-medium text-slate-700 hover:bg-slate-50">
+        <button type="button" onClick={apply} className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
           Update
         </button>
       </div>
@@ -147,7 +147,7 @@ function CombinedCard({
   const combined = result.combined;
   if (!combined) {
     if (result.single_supplier_covers || !result.message) return null;
-    return <p className="mt-4 rounded-card border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">Combined option: {result.message}</p>;
+    return <p className="mt-4 rounded-card border border-line bg-slate-50 p-3 text-sm text-slate-600">Combined option: {result.message}</p>;
   }
   const enquiryOf = (listingId: number, fallback: number | null) => enquiries.get(listingId) ?? fallback;
   const allRequested = combined.parts.every((p) => enquiryOf(p.listing_id, p.enquiry_id) !== null);
@@ -173,7 +173,7 @@ function CombinedCard({
   }
 
   return (
-    <section className="mt-4 rounded-lg border-2 border-brand-600 p-4" aria-labelledby="combined-title">
+    <section className="mt-4 rounded-card border-2 border-brand-700 p-4" aria-labelledby="combined-title">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="combined-title" className="text-lg font-semibold text-slate-900">
@@ -184,15 +184,15 @@ function CombinedCard({
           </p>
         </div>
         {allRequested ? (
-          <span className="rounded-md bg-brand-50 px-3 py-2 text-sm font-medium text-brand-800">Quotes requested from all</span>
+          <span className="rounded-full bg-brand-50 px-4 py-2 text-sm font-medium text-brand-800">Quotes requested from all</span>
         ) : (
-          <button onClick={requestAll} disabled={busy} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60">
+          <button onClick={requestAll} disabled={busy} className="rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60">
             {busy ? "Requesting…" : "Request quotes from all"}
           </button>
         )}
       </div>
       <p className="mt-2 rounded bg-accent-50 px-3 py-2 text-sm font-medium text-accent-800">{combined.warning}</p>
-      <div className="mt-3 overflow-x-auto">
+      <div className="relative mt-3 overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="text-slate-500">
             <tr>

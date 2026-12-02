@@ -20,7 +20,7 @@ type TextKey = "material_name" | "category" | "physical_form" | "hazard_classifi
 type ComponentRow = { [K in keyof Component]: string } & { snippetKey: string | null };
 type PropertyRow = { name: string; value: string; snippetKey: string };
 
-const input = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm placeholder:text-slate-500 focus:border-brand-600 focus:outline-none";
+const input = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm placeholder:text-slate-500 focus:border-brand-700 focus:outline-none";
 
 const toText = (v: PropertyValue | undefined) => (v === null || v === undefined ? "" : String(v));
 const orNull = (s: string) => (s.trim() === "" ? null : s.trim());

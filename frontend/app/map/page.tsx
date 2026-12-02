@@ -11,7 +11,7 @@ import { useApi } from "@/lib/use-api";
 
 const FlowMap = dynamic(() => import("@/components/flow-map").then((m) => m.FlowMap), {
   ssr: false,
-  loading: () => <div className="h-full min-h-96 rounded-lg border border-slate-200 bg-slate-50" />,
+  loading: () => <div className="h-full min-h-96 animate-pulse rounded-card border border-line bg-slate-100" />,
 });
 
 const STAGES: { id: FlowStage; label: string }[] = [
@@ -50,7 +50,7 @@ export default function SymbiosisMapPage() {
         <>
           <dl className="mt-4 grid gap-3 sm:grid-cols-3">
             {STAGES.map((s) => (
-              <div key={s.id} className="rounded-card border border-slate-200 p-4 bg-white">
+              <div key={s.id} className="rounded-card border border-line p-4 bg-white">
                 <dt className="flex items-center gap-2 text-sm text-slate-600">
                   <span className="h-2.5 w-6 rounded" style={{ background: STAGE_COLORS[s.id] }} aria-hidden />
                   Tonnes {s.label.toLowerCase()}
@@ -75,7 +75,7 @@ export default function SymbiosisMapPage() {
                   <li key={f.enquiry_id}>
                     <button
                       onClick={() => setActiveId(f.enquiry_id)}
-                      className={`w-full rounded-card border bg-white p-3 text-left text-sm ${activeId === f.enquiry_id ? "border-brand-600 ring-1 ring-brand-600" : "border-slate-200 hover:border-slate-400"}`}
+                      className={`w-full rounded-card border bg-white p-3 text-left text-sm ${activeId === f.enquiry_id ? "border-brand-600 ring-1 ring-brand-700" : "border-line hover:border-slate-400"}`}
                     >
                       <span className="flex items-center gap-2 font-medium text-slate-900">
                         <span className="h-2.5 w-2.5 rounded-full" style={{ background: STAGE_COLORS[f.stage] }} aria-hidden />

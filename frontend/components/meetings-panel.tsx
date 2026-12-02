@@ -33,7 +33,7 @@ function ScheduleForm({ enquiryId, onDone, onCancel }: { enquiryId: number; onDo
     }
   };
 
-  const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:outline-none";
+  const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-700 focus:outline-none";
   return (
     <form onSubmit={submit} className="mt-3 space-y-2 text-sm" noValidate>
       <label className="block text-slate-700">
@@ -56,10 +56,10 @@ function ScheduleForm({ enquiryId, onDone, onCancel }: { enquiryId: number; onDo
         </p>
       )}
       <div className="flex gap-2">
-        <button disabled={busy} className="rounded-full bg-brand-600 px-3 py-1.5 font-medium text-white hover:bg-brand-700 disabled:opacity-60">
+        <button disabled={busy} className="rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60">
           {busy ? "Saving…" : "Save meeting"}
         </button>
-        <button type="button" onClick={onCancel} className="rounded-full border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-50">
+        <button type="button" onClick={onCancel} className="rounded-full border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
           Cancel
         </button>
       </div>
@@ -87,18 +87,18 @@ export function MeetingsPanel({ detail, onChange, onCall }: { detail: EnquiryDet
 
   const upcoming = detail.meetings.filter((m) => new Date(m.scheduled_at).getTime() + m.duration_minutes * 60000 > Date.now());
   return (
-    <section className="rounded-card border border-slate-200 p-4 bg-white" aria-label="Calls and meetings">
+    <section className="rounded-card border border-line p-4 bg-white" aria-label="Calls and meetings">
       <h2 className="font-semibold text-slate-900">Calls and meetings</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         <button
           onClick={startCall}
           disabled={busy}
-          className="rounded-full border border-brand-600 px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-60"
+          className="rounded-full border border-brand-700 px-4 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-60"
         >
           {busy ? "Starting…" : "Start call"}
         </button>
         {!scheduling && (
-          <button onClick={() => setScheduling(true)} className="rounded-full border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50">
+          <button onClick={() => setScheduling(true)} className="rounded-full border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
             Schedule meeting
           </button>
         )}

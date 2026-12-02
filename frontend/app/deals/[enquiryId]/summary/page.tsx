@@ -32,7 +32,7 @@ export default function DealSummaryPage() {
           ← Back to deal room
         </Link>
         {d?.deal && (
-          <button onClick={() => window.print()} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
+          <button onClick={() => window.print()} className="rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800">
             Download PDF
           </button>
         )}
@@ -46,7 +46,7 @@ export default function DealSummaryPage() {
       )}
       {d?.deal && (
         <article className="mt-6 space-y-6 print:mt-0">
-          <header className="border-b border-slate-200 pb-4">
+          <header className="border-b border-line pb-4">
             <p className="text-sm font-semibold text-brand-700">SymbioMatch</p>
             <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Deal summary / Letter of Intent — not a legal contract.</h1>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-600">
@@ -72,7 +72,7 @@ export default function DealSummaryPage() {
             )}
           </section>
 
-          <footer className="space-y-1 border-t border-slate-200 pt-4 text-xs text-slate-500">
+          <footer className="space-y-1 border-t border-line pt-4 text-xs text-slate-500">
             <p>This summary records what the two companies discussed on SymbioMatch. It is not a legal contract and SymbioMatch does not guarantee the deal.</p>
             <p>Potential match — companies must verify technical suitability.</p>
             <p>The platform fee is an assumption set by SymbioMatch ({Number(d.deal.platform_fee_percent)}% of deal value).</p>

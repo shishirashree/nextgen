@@ -18,8 +18,9 @@ export function DashboardShell({ title, subtitle, actions, tabs }: { title: stri
 
   return (
     <>
-      <PageHeader title={title} subtitle={subtitle} actions={actions} />
-      <nav aria-label="Dashboard sections" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      <div className="bg-circular-wash -mx-4 rounded-none px-4 pb-4 pt-5 sm:mx-0 sm:rounded-card sm:px-6">
+        <PageHeader title={title} subtitle={subtitle} actions={actions} />
+        <nav aria-label="Dashboard sections" className="-mx-1 -mt-2 flex gap-2 overflow-x-auto px-1 pb-1">
         {tabs.map((t) => {
           const here = t.id === active.id;
           return (
@@ -28,7 +29,7 @@ export function DashboardShell({ title, subtitle, actions, tabs }: { title: stri
               href={`?tab=${t.id}`}
               aria-current={here ? "page" : undefined}
               className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium transition ${
-                here ? "border-brand-700 bg-brand-700 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                here ? "border-brand-700 bg-brand-700 text-white shadow-sm" : "border-line bg-white text-slate-700 hover:border-brand-200 hover:text-slate-900"
               }`}
             >
               {t.label}
@@ -38,7 +39,8 @@ export function DashboardShell({ title, subtitle, actions, tabs }: { title: stri
             </Link>
           );
         })}
-      </nav>
+        </nav>
+      </div>
       <section className="pt-6" aria-label={active.label}>
         {active.content}
       </section>

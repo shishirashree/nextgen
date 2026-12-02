@@ -9,7 +9,7 @@ import type { GeoPoint } from "@/lib/types";
 
 const MapPicker = dynamic(() => import("@/components/map-picker").then((m) => m.MapPicker), {
   ssr: false,
-  loading: () => <div className="h-72 w-full rounded-xl border border-slate-300 bg-slate-50" />,
+  loading: () => <div className="h-72 w-full animate-pulse rounded-card border border-slate-300 bg-slate-100" />,
 });
 
 type SignupChoice = "supplier" | "buyer" | "small";
@@ -87,7 +87,7 @@ function SignupForm() {
               role="radio"
               aria-checked={role === r.value}
               onClick={() => setRole(r.value)}
-              className={`flex flex-col items-start justify-start rounded-card border bg-white p-4 text-left ${role === r.value ? "border-brand-600 bg-brand-50" : "border-slate-200 hover:border-slate-400"}`}
+              className={`flex flex-col items-start justify-start rounded-card border bg-white p-4 text-left ${role === r.value ? "border-brand-600 bg-brand-50" : "border-line hover:border-slate-400"}`}
             >
               <span className="block font-semibold text-slate-900">{r.title}</span>
               <span className="mt-1 block text-sm text-slate-600">{r.text}</span>
@@ -154,7 +154,7 @@ function SignupForm() {
       </div>
 
       {error && <p className="text-sm text-hazard-700" role="alert">{error}</p>}
-      <button type="submit" disabled={busy} className="w-full rounded-full bg-brand-600 px-4 py-2.5 font-medium text-white hover:bg-brand-700 disabled:opacity-60 sm:w-auto">
+      <button type="submit" disabled={busy} className="w-full rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60 sm:w-auto">
         {busy ? "Creating account…" : "Create account"}
       </button>
       <p className="text-sm text-slate-600">

@@ -49,7 +49,7 @@ function Faq() {
           </Empty>
         )}
         {shown.length > 0 && (
-          <div className="divide-y divide-slate-100 rounded-card border border-slate-200 bg-white shadow-soft">
+          <div className="divide-y divide-slate-100 rounded-card border border-line bg-white shadow-soft">
             {shown.map((item) => (
               <details key={item.id} id={`faq-${item.id}`} className="group p-4" open={words.length > 0 && shown.length <= 3}>
                 <summary className="flex cursor-pointer list-none items-start justify-between gap-3 text-sm font-medium text-slate-900">
@@ -65,7 +65,7 @@ function Faq() {
                 {item.links.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     {item.links.map((l) => (
-                      <Link key={l.href} href={l.href} className="rounded-full border border-brand-600 px-3 py-1 text-sm font-medium text-brand-700 hover:bg-brand-50">
+                      <Link key={l.href} href={l.href} className="rounded-full border border-brand-700 px-3 py-1 text-sm font-medium text-brand-700 hover:bg-brand-50">
                         {l.label}
                       </Link>
                     ))}
@@ -97,7 +97,7 @@ function Support() {
       <p className="mt-1 text-sm text-slate-600">
         Can&apos;t find the answer? Send us a ticket and follow its status here, or <CallbackButton /> to talk on the phone.
       </p>
-      <div className="mt-4 rounded-card border border-slate-200 bg-white p-4 shadow-soft">
+      <div className="mt-4 rounded-card border border-line bg-white p-4 shadow-soft">
         <SupportForm onCreated={(t) => setTickets([t, ...tickets])} />
       </div>
 
@@ -108,7 +108,7 @@ function Support() {
         {data && tickets.length === 0 && <p className="text-sm text-slate-500">You have not raised any tickets.</p>}
         <ul className="space-y-2">
           {tickets.map((t) => (
-            <li key={t.id} className="rounded-card border border-slate-200 p-3 text-sm bg-white">
+            <li key={t.id} className="rounded-card border border-line p-3 text-sm bg-white">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-medium text-slate-900">
                   #{t.id} {t.subject}

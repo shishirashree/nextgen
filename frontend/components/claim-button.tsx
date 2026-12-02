@@ -12,7 +12,7 @@ export function ClaimButton({ companyId, returnTo }: { companyId: number; return
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const style = "rounded-full border border-brand-600 px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-60";
+  const style = "rounded-full border border-brand-700 px-4 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-60";
 
   if (!me) {
     return (

@@ -8,7 +8,7 @@ export function Loading({ label = "Loading…", rows = 3 }: { label?: string; ro
     <div role="status" aria-live="polite" className="space-y-3 py-4">
       <span className="sr-only">{label}</span>
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="rounded-card border border-slate-200 bg-white p-4 shadow-soft">
+        <div key={i} className="rounded-card border border-line bg-white p-4 shadow-soft">
           <Skeleton className="h-4 w-1/3" />
           <Skeleton className="mt-3 h-3 w-2/3" />
           <Skeleton className="mt-2 h-3 w-1/2" />
@@ -48,7 +48,7 @@ export function Empty({
 }) {
   return (
     <div className="rounded-card border border-dashed border-slate-300 bg-white p-8 text-center">
-      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
+      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
         <Icon aria-hidden className="h-6 w-6" />
       </span>
       <p className="mt-3 font-semibold text-slate-900">{title}</p>
@@ -56,7 +56,7 @@ export function Empty({
       {action && (
         <Link
           href={action.href}
-          className="mt-4 inline-flex items-center justify-center rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+          className="mt-4 inline-flex items-center justify-center rounded-full bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800"
         >
           {action.label}
         </Link>

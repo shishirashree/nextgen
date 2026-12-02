@@ -44,7 +44,7 @@ export function RequirementFacts({ r }: { r: BuyerRequirement }) {
 
 export function RequirementCard({ r }: { r: BuyerRequirement }) {
   return (
-    <article className="rounded-card border border-slate-200 p-4 bg-white">
+    <article className="rounded-card border border-line p-4 bg-white">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -56,10 +56,10 @@ export function RequirementCard({ r }: { r: BuyerRequirement }) {
           </p>
         </div>
         <div className="flex gap-2">
-          <Link href={`/buyer/requirements/${r.id}/matches`} className="rounded-full border border-brand-600 px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50">
+          <Link href={`/buyer/requirements/${r.id}/matches`} className="rounded-full border border-brand-700 px-4 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
             View matches
           </Link>
-          <Link href={`/buyer/requirements/${r.id}/edit`} className="rounded-full border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+          <Link href={`/buyer/requirements/${r.id}/edit`} className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
             Edit
           </Link>
         </div>

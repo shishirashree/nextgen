@@ -47,7 +47,7 @@ function MoveWithNote({ detail, target, onChange }: { detail: EnquiryDetail; tar
   const label = target === "sample_test" ? "Move to Sample test" : "Mark delivered";
   if (!open) {
     return (
-      <button onClick={() => setOpen(true)} className="rounded-full border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50">
+      <button onClick={() => setOpen(true)} className="rounded-full border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
         {label}
       </button>
     );
@@ -61,18 +61,18 @@ function MoveWithNote({ detail, target, onChange }: { detail: EnquiryDetail; tar
           value={note}
           maxLength={2000}
           onChange={(e) => setNote(e.target.value)}
-          className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 focus:border-brand-600 focus:outline-none"
+          className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 focus:border-brand-700 focus:outline-none"
         />
       </label>
       <div className="flex gap-2">
         <button
           disabled={busy}
           onClick={() => run(`/enquiries/${detail.id}/status`, { status: target, note: note.trim() || null }).then((ok) => ok && setOpen(false))}
-          className="rounded-full bg-brand-600 px-3 py-1.5 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+          className="rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60"
         >
           {busy ? "Saving…" : label}
         </button>
-        <button onClick={() => setOpen(false)} className="rounded-full border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-50">
+        <button onClick={() => setOpen(false)} className="rounded-full border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
           Cancel
         </button>
       </div>
@@ -109,7 +109,7 @@ function TermsForm({ deal, onSave, onCancel, busy }: { deal: Deal; onSave: (t: D
   const [t, setT] = useState<DealTerms>(deal.terms);
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof DealTerms, v: string) => setT({ ...t, [k]: v });
-  const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:outline-none";
+  const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-700 focus:outline-none";
   const value = Number(t.price_per_tonne) * Number(t.quantity_tonnes);
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -159,10 +159,10 @@ function TermsForm({ deal, onSave, onCancel, busy }: { deal: Deal; onSave: (t: D
       <p className="text-xs text-slate-500">Saving changes clears both acceptances, so each company accepts exactly what is written.</p>
       <Err text={error} />
       <div className="flex gap-2">
-        <button disabled={busy} className="rounded-full bg-brand-600 px-3 py-1.5 font-medium text-white hover:bg-brand-700 disabled:opacity-60">
+        <button disabled={busy} className="rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60">
           {busy ? "Saving…" : "Save terms"}
         </button>
-        <button type="button" onClick={onCancel} className="rounded-full border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-50">
+        <button type="button" onClick={onCancel} className="rounded-full border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
           Cancel
         </button>
       </div>
@@ -179,7 +179,7 @@ function Stars({ label, value, onChange }: { label: string; value: number; onCha
       </span>
       <span className="flex gap-1">
         {[1, 2, 3, 4, 5].map((n) => (
-          <label key={n} className={`cursor-pointer rounded px-2 py-0.5 text-xs ${value === n ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-700"}`}>
+          <label key={n} className={`cursor-pointer rounded px-2 py-0.5 text-xs ${value === n ? "bg-brand-700 text-white" : "bg-slate-100 text-slate-700"}`}>
             <input type="radio" name={label} value={n} checked={value === n} onChange={() => onChange(n)} className="sr-only" />
             {n}
           </label>
@@ -215,10 +215,10 @@ function RatingForm({ detail, onChange }: { detail: EnquiryDetail; onChange: (d:
           maxLength={2000}
           value={r.comment ?? ""}
           onChange={(e) => setR({ ...r, comment: e.target.value })}
-          className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 focus:border-brand-600 focus:outline-none"
+          className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 focus:border-brand-700 focus:outline-none"
         />
       </label>
-      <button disabled={!ready || busy} className="rounded-full bg-brand-600 px-3 py-1.5 font-medium text-white hover:bg-brand-700 disabled:opacity-50">
+      <button disabled={!ready || busy} className="rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-50">
         {busy ? "Saving…" : "Submit rating"}
       </button>
       <Err text={error} />
@@ -237,7 +237,7 @@ export function DealPanel({ detail, onChange }: { detail: EnquiryDetail; onChang
   const rated = detail.ratings.some((r) => r.from_side === detail.my_side);
 
   return (
-    <section className="rounded-card border border-slate-200 p-4 bg-white" aria-label="Deal summary">
+    <section className="rounded-card border border-line p-4 bg-white" aria-label="Deal summary">
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-semibold text-slate-900">Deal summary</h2>
         {deal && (
@@ -260,7 +260,7 @@ export function DealPanel({ detail, onChange }: { detail: EnquiryDetail; onChang
           <button
             disabled={busy}
             onClick={() => run(`/enquiries/${detail.id}/deal`)}
-            className="mt-2 rounded-full bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+            className="mt-2 rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60"
           >
             {busy ? "Creating…" : "Create deal summary"}
           </button>
@@ -303,11 +303,11 @@ export function DealPanel({ detail, onChange }: { detail: EnquiryDetail; onChang
                   <button
                     disabled={busy || iAccepted}
                     onClick={() => run(`/enquiries/${detail.id}/deal/accept`)}
-                    className="rounded-full bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+                    className="rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-50"
                   >
                     {iAccepted ? "You accepted" : "Accept terms"}
                   </button>
-                  <button onClick={() => setEditing(true)} className="rounded-full border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50">
+                  <button onClick={() => setEditing(true)} className="rounded-full border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
                     Edit terms
                   </button>
                 </div>

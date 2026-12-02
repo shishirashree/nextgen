@@ -42,8 +42,8 @@ export function ListingCard({ listing, highlight, onChange }: { listing: Supplie
 
   return (
     <article
-      className={`flex flex-col overflow-hidden rounded-card border bg-white shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift ${
-        highlight ? "border-brand-500 ring-2 ring-brand-500" : "border-slate-200"
+      className={`flex flex-col overflow-hidden rounded-card border bg-white shadow-soft card-lift ${
+        highlight ? "border-brand-500 ring-2 ring-brand-500" : "border-line"
       }`}
     >
       <MaterialBanner category={listing.material_category} hazardous={listing.is_hazardous}>

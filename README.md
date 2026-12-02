@@ -534,3 +534,31 @@ Restyle only: the same routes, API calls and rules. The look is original (no bra
   - invalid JSON, a reply that doesn't match the schema, and an unreadable body;
   - blocked, empty and cut-off replies;
   - a missing key making no call at all.
+
+### P24 — Palette and motion polish ✅
+Restyle only: no logic, API or route changes, and no new packages.
+- **Palette** (tokens in `frontend/app/globals.css`):
+  - primary forest green `#0F5132` with `#0B3F27` on hover, used for every primary button;
+  - soft green fill `#E8F3EC`;
+  - amber `#F59E0B` with dark text for calls to action on dark surfaces (for example "View matches" on the Next best action card);
+  - text `#1E293B`, muted text `#64748B`, background `#FAFAF7`;
+  - white cards with a 1px `#E7E5E0` border.
+  - A soft green→teal wash appears only behind the landing hero and the dashboard header.
+- **Motion** (150–200 ms, ease-out):
+  - buttons, links, cards and navigation transition their colour, border and shadow; buttons press down 1px;
+  - cards lift 2px with a deeper shadow on hover;
+  - every page fades in;
+  - the side drawer slides in, modals rise in, menus and the alerts list pop in, and toasts and SymbioGuide slide up;
+  - map and page loading placeholders pulse as skeletons.
+  - Everything that moves is inside `prefers-reduced-motion: no-preference`. With reduced motion, only the shadow and colour change.
+- **Consistency**:
+  - one card radius (16px) and pill buttons;
+  - one action-button size (`px-4 py-2 text-sm`, 42 buttons aligned);
+  - one focus colour.
+- **Layout fixes**:
+  - The deal room title no longer hides under the sticky top bar: `scroll-padding-top` on the page and a scroll margin on page headers.
+  - The Deals tab no longer scrolls sideways on phones and tablets. A screen-reader-only table header escaped its scroll box; every scrolling table box is now `relative`.
+- **Checked**:
+  - 84 page views (every page as public, supplier, buyer and admin, at 360, 768 and 1440px): no console errors, no failed requests, no sideways scroll, no title under the top bar;
+  - Lighthouse accessibility 100 (including colour contrast) on 16 key pages, desktop and mobile;
+  - `npm run lint`, `npx tsc --noEmit`, `npm run build` and `pytest` (192) all pass.

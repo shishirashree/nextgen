@@ -30,7 +30,7 @@ function Listings({ p }: { p: CompanyProfile }) {
     return <p className="text-sm text-slate-500">{claimed ? "No active listings right now." : "No by-products recorded in public data."}</p>;
   }
   return (
-    <ul className="divide-y divide-slate-100 rounded-card border border-slate-200 bg-white">
+    <ul className="divide-y divide-slate-100 rounded-card border border-line bg-white">
       {p.listings.map((l) => (
         <li key={l.id} className="p-4 text-sm">
           <div className="flex flex-wrap items-center gap-2">
@@ -70,7 +70,7 @@ function Ratings({ p }: { p: CompanyProfile }) {
         <Fact label="Timeliness">{average(s.timeliness)}</Fact>
         <Fact label="Communication">{average(s.communication)}</Fact>
       </dl>
-      <ul className="divide-y divide-slate-100 rounded-card border border-slate-200 bg-white">
+      <ul className="divide-y divide-slate-100 rounded-card border border-line bg-white">
         {p.ratings.map((r, i) => (
           <li key={i} className="p-3 text-sm">
             <p className="text-slate-700">
@@ -129,13 +129,13 @@ export default function CompanyProfilePage() {
             </div>
             {!p.company.claimed && <ClaimButton companyId={p.company.id} returnTo={`/profile/${p.company.id}`} />}
             {own && (
-              <Link href={back} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
+              <Link href={back} className="rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800">
                 Go to your dashboard
               </Link>
             )}
           </div>
 
-          <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 rounded-card border border-slate-200 p-4 text-sm sm:grid-cols-3 bg-white">
+          <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 rounded-card border border-line p-4 text-sm sm:grid-cols-3 bg-white">
             <Fact label="Industry">{p.company.industry ?? NOT_PROVIDED}</Fact>
             <Fact label="City">{p.company.city ?? NOT_PROVIDED}</Fact>
             <Fact label="Trust score">{trustText(p.company.trust_score)}</Fact>

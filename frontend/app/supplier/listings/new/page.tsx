@@ -14,7 +14,7 @@ import { useApi } from "@/lib/use-api";
 const BACK = "/supplier?tab=listings";
 
 function Choice() {
-  const card = "block rounded-card border border-slate-200 bg-white p-6 shadow-soft transition hover:-translate-y-0.5 hover:border-brand-600 hover:shadow-lift";
+  const card = "block rounded-card border border-line bg-white p-6 shadow-soft card-lift hover:border-brand-700 hover:shadow-lift";
   return (
     <div className="mx-auto max-w-3xl">
       <Link href={BACK} className="text-sm font-medium text-brand-700 hover:underline">

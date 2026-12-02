@@ -22,7 +22,7 @@ function quantity(l: PublicListing): string {
 function ProfileCard({ profile }: { profile: PublicProfile }) {
   const { company, facilities, listings } = profile;
   return (
-    <article id={`company-${company.id}`} className="scroll-mt-6 rounded-card border border-slate-200 p-5 target:border-brand-600 bg-white">
+    <article id={`company-${company.id}`} className="scroll-mt-6 rounded-card border border-line p-5 target:border-brand-600 bg-white">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">

@@ -8,25 +8,25 @@ import { useEffect, useId, useRef } from "react";
 
 export const btn = {
   primary:
-    "inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex items-center justify-center gap-2 rounded-full bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-800 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60",
   secondary:
-    "inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60",
   outline:
-    "inline-flex items-center justify-center gap-2 rounded-full border border-brand-600 bg-white px-4 py-2 text-sm font-medium text-brand-700 transition hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-60",
-  ghost: "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100",
+    "inline-flex items-center justify-center gap-2 rounded-full border border-brand-700 bg-white px-4 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-60",
+  ghost: "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100",
 } as const;
 
-export const field = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20";
+export const field = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20";
 
 /* ---------- Surfaces ---------- */
 
 export function Card({ children, className = "", as: Tag = "div" }: { children: React.ReactNode; className?: string; as?: "div" | "section" | "article" }) {
-  return <Tag className={`rounded-card border border-slate-200 bg-white p-5 shadow-soft ${className}`}>{children}</Tag>;
+  return <Tag className={`card-lift rounded-card border border-line bg-white p-5 shadow-soft ${className}`}>{children}</Tag>;
 }
 
 export function PageHeader({ title, subtitle, back, actions }: { title: React.ReactNode; subtitle?: React.ReactNode; back?: { href: string; label: string }; actions?: React.ReactNode }) {
   return (
-    <header className="mb-6">
+    <header className="mb-6 scroll-mt-20">
       {back && (
         <Link href={back.href} className="text-sm font-medium text-brand-700 hover:underline">
           ← {back.label}
@@ -165,9 +165,9 @@ export function KpiCard({ label, value, hint, icon: Icon, href }: { label: strin
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
     </>
   );
-  const cls = "block rounded-card border border-slate-200 bg-white p-5 shadow-soft";
+  const cls = "card-lift block rounded-card border border-line bg-white p-5 shadow-soft";
   return href ? (
-    <Link href={href} className={`${cls} transition hover:-translate-y-0.5 hover:shadow-lift`}>
+    <Link href={href} className={`${cls} hover:border-brand-200`}>
       {body}
     </Link>
   ) : (
@@ -187,7 +187,7 @@ export function SkeletonCards({ count = 3, label = "Loading…" }: { count?: num
       <span className="sr-only">{label}</span>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: count }, (_, i) => (
-          <div key={i} className="overflow-hidden rounded-card border border-slate-200 bg-white shadow-soft">
+          <div key={i} className="overflow-hidden rounded-card border border-line bg-white shadow-soft">
             <Skeleton className="h-14 rounded-none" />
             <div className="space-y-3 p-4">
               <Skeleton className="h-4 w-2/3" />
@@ -238,15 +238,15 @@ export function Stepper({ steps, current, done = false, label }: { steps: string
         return (
           <li key={s} className="flex min-w-0 flex-1 flex-col items-center text-center" aria-current={here ? "step" : undefined}>
             <div className="flex w-full items-center">
-              <span className={`h-0.5 flex-1 ${i === 0 ? "invisible" : complete || here ? "bg-brand-600" : "bg-slate-200"}`} />
+              <span className={`h-0.5 flex-1 ${i === 0 ? "invisible" : complete || here ? "bg-brand-700" : "bg-slate-200"}`} />
               <span
                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-                  complete ? "bg-brand-600 text-white" : here ? "bg-white text-brand-700 ring-2 ring-brand-600" : "bg-slate-100 text-slate-500"
+                  complete ? "bg-brand-700 text-white" : here ? "bg-white text-brand-700 ring-2 ring-brand-700" : "bg-slate-100 text-slate-500"
                 }`}
               >
                 {complete ? "✓" : i + 1}
               </span>
-              <span className={`h-0.5 flex-1 ${i === steps.length - 1 ? "invisible" : complete ? "bg-brand-600" : "bg-slate-200"}`} />
+              <span className={`h-0.5 flex-1 ${i === steps.length - 1 ? "invisible" : complete ? "bg-brand-700" : "bg-slate-200"}`} />
             </div>
             <span className={`mt-2 px-1 text-xs ${here ? "font-semibold text-slate-900" : "text-slate-600"}`}>{s}</span>
           </li>
@@ -293,16 +293,16 @@ export function Drawer({ open, title, onClose, children }: { open: boolean; titl
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-slate-900/40" onClick={onClose} aria-hidden />
+      <div className="anim-fade absolute inset-0 bg-slate-900/40" onClick={onClose} aria-hidden />
       <div
         ref={panel}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative flex h-full w-full max-w-xl flex-col bg-canvas shadow-lift focus:outline-none"
+        className="anim-drawer relative flex h-full w-full max-w-xl flex-col bg-canvas shadow-lift focus:outline-none"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-white px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-line bg-white px-5 py-4">
           <h2 id={titleId} className="min-w-0 text-lg font-semibold text-slate-900">
             {title}
           </h2>
@@ -321,7 +321,7 @@ export const FORM_STEPS = ["Choose how", "Add details", "Check and save"];
 
 export function FormSteps({ current }: { current: 0 | 1 | 2 }) {
   return (
-    <div className="mb-6 rounded-card border border-slate-200 bg-white px-4 py-4 shadow-soft">
+    <div className="mb-6 rounded-card border border-line bg-white px-4 py-4 shadow-soft">
       <Stepper steps={FORM_STEPS} current={current} label="Form progress" />
     </div>
   );

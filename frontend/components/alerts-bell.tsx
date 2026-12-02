@@ -86,14 +86,14 @@ export function AlertsBell() {
           <path d="M10.3 20a1.9 1.9 0 0 0 3.4 0" strokeLinecap="round" />
         </svg>
         {unseen > 0 && (
-          <span className="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-brand-600 px-1 text-center text-xs font-semibold leading-5 text-white">
+          <span className="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-brand-700 px-1 text-center text-xs font-semibold leading-5 text-white">
             {unseen > 99 ? "99+" : unseen}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 z-20 mt-2 w-80 rounded-lg border border-slate-200 bg-white shadow-lg sm:w-96">
+        <div className="anim-pop absolute right-0 z-20 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-card border border-line bg-white shadow-lift sm:w-96">
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2">
             <p className="text-sm font-semibold text-slate-900">Alerts</p>
             {unseen > 0 && (
@@ -116,7 +116,7 @@ export function AlertsBell() {
               {data.alerts.map((a) => (
                 <li key={a.id}>
                   <button onClick={() => go(a)} className={`flex w-full gap-3 px-4 py-3 text-left hover:bg-slate-50 ${a.seen ? "" : "bg-brand-50/50"}`}>
-                    <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${a.seen ? "bg-transparent" : "bg-brand-600"}`} />
+                    <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${a.seen ? "bg-transparent" : "bg-brand-700"}`} />
                     <span className="min-w-0">
                       <span className={`block text-sm ${a.seen ? "text-slate-700" : "font-medium text-slate-900"}`}>{a.title}</span>
                       <span className="block text-sm text-slate-600">{a.detail}</span>

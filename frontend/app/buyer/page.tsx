@@ -57,7 +57,7 @@ function MatchesTab() {
         <Link
           key={r.id}
           href={`/buyer/requirements/${r.id}/matches`}
-          className="group flex flex-col rounded-card border border-slate-200 bg-white p-5 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift"
+          className="group flex flex-col rounded-card border border-line bg-white p-5 shadow-soft card-lift"
         >
           <MaterialChip category={r.category} />
           <span className="mt-3 font-semibold text-slate-900">{requirementTitle(r)}</span>

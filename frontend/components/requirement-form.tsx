@@ -96,7 +96,7 @@ export function RequirementForm({ facilities, requirement, onSaved }: Props) {
           {error}
         </p>
       )}
-      <button type="submit" disabled={busy} className="rounded-full bg-brand-600 px-5 py-2.5 font-medium text-white hover:bg-brand-700 disabled:opacity-60">
+      <button type="submit" disabled={busy} className="rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60">
         {busy ? "Saving…" : requirement ? "Save and see matches" : "Post and see matches"}
       </button>
     </form>

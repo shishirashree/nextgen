@@ -38,7 +38,7 @@ export function WhatsAppPanel({ detail, onPhoneSaved }: { detail: EnquiryDetail;
             href={detail.contacts.whatsapp_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex rounded-full bg-brand-600 px-3 py-1.5 font-medium text-white hover:bg-brand-700"
+            className="inline-flex rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800"
           >
             Chat on WhatsApp
           </a>
@@ -62,7 +62,7 @@ export function WhatsAppPanel({ detail, onPhoneSaved }: { detail: EnquiryDetail;
             className="mt-0.5 block w-40 rounded-xl border border-slate-300 px-2 py-1"
           />
         </label>
-        <button type="submit" disabled={busy} className="rounded-full border border-slate-300 px-3 py-1 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60">
+        <button type="submit" disabled={busy} className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60">
           {busy ? "Saving…" : "Save"}
         </button>
       </form>

@@ -29,7 +29,7 @@ export function AdvisorCard({ advice, matches, onPick }: { advice: Advice; match
               {best.material_name} · match score {best.score} / 100
             </p>
           </div>
-          <button onClick={() => onPick(best.listing_id)} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
+          <button onClick={() => onPick(best.listing_id)} className="rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800">
             Show this match
           </button>
         </div>
@@ -42,7 +42,7 @@ export function AdvisorCard({ advice, matches, onPick }: { advice: Advice; match
           <summary className="cursor-pointer text-brand-700 underline">Pros and cons per option</summary>
           <ul className="mt-2 space-y-3">
             {advice.per_option.map((o) => (
-              <li key={o.listing_id} className="rounded-card border border-slate-200 p-3 bg-white">
+              <li key={o.listing_id} className="rounded-card border border-line p-3 bg-white">
                 <p className="font-medium text-slate-900">
                   Option {o.option} · {o.company_name}
                   {o.listing_id === advice.best_pick_listing_id && <span className="ml-2 rounded bg-brand-100 px-2 py-0.5 text-xs text-brand-800">Suggested pick</span>}

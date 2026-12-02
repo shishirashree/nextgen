@@ -52,7 +52,7 @@ export function DocumentExtract({ backHref, backLabel = "← Back to dashboard",
       </div>
 
       {!extraction && (
-        <div className="mx-auto max-w-2xl space-y-4 rounded-card border border-slate-200 bg-white p-5 shadow-soft">
+        <div className="mx-auto max-w-2xl space-y-4 rounded-card border border-line bg-white p-5 shadow-soft">
           {busy ? (
             <Loading label="Reading the document… this can take up to a minute." />
           ) : (
@@ -65,7 +65,7 @@ export function DocumentExtract({ backHref, backLabel = "← Back to dashboard",
                   upload(e.target.files?.[0]);
                   e.target.value = "";
                 }}
-                className="mt-2 block w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-brand-600 file:px-4 file:py-2 file:font-medium file:text-white hover:file:bg-brand-700"
+                className="mt-2 block w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-brand-700 file:px-4 file:py-2 file:font-medium file:text-white hover:file:bg-brand-800"
               />
             </label>
           )}

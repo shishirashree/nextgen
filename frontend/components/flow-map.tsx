@@ -101,5 +101,5 @@ export function FlowMap({ flows, activeId, onPick }: { flows: Flow[]; activeId: 
   }, [activeId]);
 
   if (failed) return <p className="rounded-card border border-hazard-100 bg-hazard-50 p-3 text-sm text-hazard-700">The map could not load in this browser. The list shows every flow.</p>;
-  return <div ref={box} role="region" className="h-full min-h-96 w-full overflow-hidden rounded-card border border-slate-200" aria-label="Map of your material flows" />;
+  return <div ref={box} role="region" className="h-full min-h-96 w-full overflow-hidden rounded-card border border-line" aria-label="Map of your material flows" />;
 }

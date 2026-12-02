@@ -27,7 +27,7 @@ export function ReuseIdeas({ listingId }: { listingId: number }) {
         {data && data.ideas.length > 0 && (
           <ul className="space-y-3">
             {data.ideas.map((idea) => (
-              <li key={idea.pathway_id} className="rounded-card border border-slate-200 p-4 text-sm bg-white">
+              <li key={idea.pathway_id} className="rounded-card border border-line p-4 text-sm bg-white">
                 <p className="inline-block rounded bg-accent-50 px-2 py-0.5 text-xs font-medium text-accent-800">{data.label}</p>
                 <p className="mt-2 font-medium text-slate-900">
                   {idea.use_case} <span className="font-normal text-slate-500">· {idea.receiving_industry}</span>

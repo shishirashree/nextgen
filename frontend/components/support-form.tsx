@@ -42,7 +42,7 @@ export function SupportForm({ onCreated }: { onCreated: (t: Ticket) => void }) {
     }
   }
 
-  const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:outline-none";
+  const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-700 focus:outline-none";
   return (
     <form onSubmit={submit} className="space-y-3">
       <label className="block text-sm font-medium text-slate-700">
@@ -85,7 +85,7 @@ export function SupportForm({ onCreated }: { onCreated: (t: Ticket) => void }) {
       <button
         type="submit"
         disabled={sending}
-        className="rounded-full bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+        className="rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-50"
       >
         {sending ? "Sending…" : "Send to support"}
       </button>

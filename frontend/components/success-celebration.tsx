@@ -105,7 +105,7 @@ export function SuccessCelebration({ variant, title, lines, actions, onClose }: 
       ref={a.primary ? primaryRef : undefined}
       type="button"
       onClick={a.onClick}
-      className={`sc-fade-up rounded-full px-5 py-2 text-sm font-medium ${
+      className={`sc-fade-up rounded-full px-4 py-2 text-sm font-medium ${
         a.primary ? "bg-brand-700 text-white hover:bg-brand-800" : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
       }`}
       style={{ animationDelay: `${900 + i * 60}ms` }}
@@ -119,7 +119,7 @@ export function SuccessCelebration({ variant, title, lines, actions, onClose }: 
       <div
         role="dialog"
         aria-labelledby="sc-terms-title"
-        className="fixed inset-x-4 bottom-20 z-[70] mx-auto flex max-w-sm items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-lift md:bottom-6"
+        className="fixed inset-x-4 bottom-20 z-[70] anim-sheet mx-auto flex max-w-sm items-center gap-3 rounded-card border border-line bg-white p-4 shadow-lift md:bottom-6"
       >
         <span aria-live="polite" className="sr-only">
           {title}

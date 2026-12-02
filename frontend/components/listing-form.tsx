@@ -236,7 +236,7 @@ export function ListingForm({ facilities, listing, onSaved }: Props) {
             type="file"
             accept=".pdf,.docx,.png,.jpg,.jpeg"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            className="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2"
+            className="block w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-slate-100 file:px-3 file:py-2"
           />
         </Field>
       </section>
@@ -259,11 +259,11 @@ export function ListingForm({ facilities, listing, onSaved }: Props) {
         </p>
       )}
       <div className="flex items-center gap-4">
-        <button type="submit" disabled={busy} className="rounded-full bg-brand-600 px-5 py-2.5 font-medium text-white hover:bg-brand-700 disabled:opacity-60">
+        <button type="submit" disabled={busy} className="rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60">
           {busy ? "Saving…" : listing ? "Save changes" : "Publish listing"}
         </button>
         {!listing && (
-          <button type="button" disabled={busy} onClick={() => submit("draft")} className="rounded-full border border-slate-300 px-4 py-2.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={() => submit("draft")} className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60">
             Save as draft
           </button>
         )}

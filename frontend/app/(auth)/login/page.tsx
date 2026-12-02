@@ -41,7 +41,7 @@ function LoginForm() {
         <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2" />
       </label>
       {error && <p className="text-sm text-hazard-700" role="alert">{error}</p>}
-      <button type="submit" disabled={busy} className="w-full rounded-full bg-brand-600 px-4 py-2.5 font-medium text-white hover:bg-brand-700 disabled:opacity-60">
+      <button type="submit" disabled={busy} className="w-full rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60">
         {busy ? "Logging in…" : "Log in"}
       </button>
       <p className="text-sm text-slate-600">

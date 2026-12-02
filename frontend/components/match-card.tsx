@@ -141,12 +141,12 @@ export function CostBar({ m }: { m: Match }) {
   return (
     <div>
       <div className="flex h-3 overflow-hidden rounded-full bg-slate-100" role="img" aria-label={price === null ? `Freight ${rupees(m.cost.freight_per_tonne)} per tonne; material price not provided` : `Material ${materialPct}%, freight ${100 - materialPct}% of delivered cost`}>
-        {price !== null && <span className="bg-brand-600" style={{ width: `${materialPct}%` }} />}
+        {price !== null && <span className="bg-brand-700" style={{ width: `${materialPct}%` }} />}
         <span className={price === null ? "w-full bg-accent-400/60" : "bg-accent-400"} style={price === null ? undefined : { width: `${100 - materialPct}%` }} />
       </div>
       <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-slate-700">
         <span className="inline-flex items-center gap-1.5">
-          <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-brand-600" /> Material {m.cost.price_per_tonne === null ? "— price on request" : rupees(m.cost.price_per_tonne)}
+          <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-brand-700" /> Material {m.cost.price_per_tonne === null ? "— price on request" : rupees(m.cost.price_per_tonne)}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-accent-400" /> Freight {rupees(m.cost.freight_per_tonne)} (Assumption)
@@ -177,8 +177,8 @@ export const MatchCard = forwardRef<HTMLElement, CardProps>(function MatchCard(
   return (
     <article
       ref={ref}
-      className={`flex flex-col overflow-hidden rounded-card border bg-white shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift ${
-        active ? "border-brand-600 ring-2 ring-brand-600" : "border-slate-200"
+      className={`flex flex-col overflow-hidden rounded-card border bg-white shadow-soft card-lift ${
+        active ? "border-brand-600 ring-2 ring-brand-700" : "border-line"
       }`}
     >
       <MaterialBanner category={m.material_category} hazardous={m.is_hazardous}>
@@ -273,7 +273,7 @@ export function MatchDetail({ match: m, requirementId, onRequested }: { match: M
       </div>
       <p className="rounded-xl bg-accent-50 p-3 text-sm text-accent-800">Potential match — companies must verify technical suitability.</p>
 
-      <section className="rounded-card border border-slate-200 bg-white p-4">
+      <section className="rounded-card border border-line bg-white p-4">
         <h3 className="font-semibold text-slate-900">Why this match</h3>
         <div className="mt-3">
           <ReasonList reasons={m.reasons} />
@@ -284,7 +284,7 @@ export function MatchDetail({ match: m, requirementId, onRequested }: { match: M
         </p>
       </section>
 
-      <section className="rounded-card border border-slate-200 bg-white p-4">
+      <section className="rounded-card border border-line bg-white p-4">
         <div className="flex items-baseline justify-between gap-2">
           <h3 className="font-semibold text-slate-900">Delivered cost / tonne</h3>
           <p className="text-lg font-semibold text-slate-900">{deliveredText(m)}</p>
@@ -326,7 +326,7 @@ export function MatchDetail({ match: m, requirementId, onRequested }: { match: M
         </dl>
       </section>
 
-      <section className="rounded-card border border-slate-200 bg-white p-4 text-sm">
+      <section className="rounded-card border border-line bg-white p-4 text-sm">
         <h3 className="font-semibold text-slate-900">Sources</h3>
         <ul className="mt-2 space-y-1.5">
           <li>{m.source || !m.company_claimed ? <SourceLink source={m.source} /> : <span className="text-xs text-slate-600">Source: listed by the supplier</span>}</li>

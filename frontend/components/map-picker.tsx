@@ -100,7 +100,7 @@ export function MapPicker({ value, onChange }: { value: GeoPoint | null; onChang
       {failed ? (
         <p className="rounded-card border border-hazard-100 bg-hazard-50 p-3 text-sm text-hazard-700">The map could not load in this browser. Enter latitude and longitude below instead.</p>
       ) : (
-        <div ref={box} role="region" className="h-72 w-full overflow-hidden rounded-md border border-slate-300" aria-label="Map: click to place your facility, or drag the pin" />
+        <div ref={box} role="region" className="h-72 w-full overflow-hidden rounded-card border border-slate-300" aria-label="Map: click to place your facility, or drag the pin" />
       )}
     </div>
   );

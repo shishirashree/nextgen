@@ -2,17 +2,20 @@
 
 /*
  * "Industrial Circular" design tokens. Tailwind v4 keeps theme tokens in CSS (@theme), not tailwind.config.
- * brand  = forest green primary (#0F5132 at 700)
- * accent = warm amber, used sparingly for highlights
- * slate  = neutral greys (Tailwind default)
+ * brand  = forest green primary: #0F5132 (700) for primary actions, #0B3F27 (800) on hover, #E8F3EC (50) for soft fills
+ * accent = amber #F59E0B (500), for highlights and calls to action on dark surfaces (with dark text)
+ * slate  = text #1E293B (900) and muted #64748B (500); the rest are Tailwind defaults
+ * line   = the 1px card border #E7E5E0
  * Material family colours are only used as small chips and card banners.
  */
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --color-canvas: #fafaf7;
+  --color-line: #e7e5e0;
+  --color-slate-900: #1e293b;
 
-  --color-brand-50: #eef7f1;
+  --color-brand-50: #e8f3ec;
   --color-brand-100: #d5ebdd;
   --color-brand-200: #abd6bc;
   --color-brand-300: #77ba94;
@@ -20,16 +23,16 @@
   --color-brand-500: #237a4e;
   --color-brand-600: #17653f;
   --color-brand-700: #0f5132;
-  --color-brand-800: #0c4029;
+  --color-brand-800: #0b3f27;
   --color-brand-900: #0a3321;
 
-  --color-accent-50: #fff8eb;
-  --color-accent-100: #fdecc8;
-  --color-accent-200: #fbd68c;
-  --color-accent-400: #f2a93b;
-  --color-accent-500: #e08a12;
-  --color-accent-700: #9a4f0a;
-  --color-accent-800: #7c3f0c;
+  --color-accent-50: #fffbeb;
+  --color-accent-100: #fef3c7;
+  --color-accent-200: #fde68a;
+  --color-accent-400: #fbbf24;
+  --color-accent-500: #f59e0b;
+  --color-accent-700: #b45309;
+  --color-accent-800: #92400e;
 
   --color-biomass-50: #eef8e8;
   --color-biomass-100: #d9efcc;
@@ -48,13 +51,82 @@
   --color-hazard-700: #a8301f;
 
   --radius-card: 16px;
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.05);
   --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.06), 0 12px 32px rgb(15 23 42 / 0.12);
+}
+
+html {
+  /* Anchors and Next's scroll-into-view on navigation land below the sticky top bar, not under it. */
+  scroll-padding-top: 5rem;
 }
 
 body {
   background: var(--color-canvas);
   color: var(--color-slate-900);
+}
+
+/* ---------- Motion (150–200 ms, ease-out). Anything that moves sits inside prefers-reduced-motion: no-preference. ---------- */
+
+@layer base {
+  /* Colour, border and shadow changes on hover/focus/active. Utilities (e.g. transition-transform) still override. */
+  :where(a, button, summary, input, select, textarea, label, [role="tab"], [role="menuitem"]) {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: 180ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+/* Cards: shadow deepens on hover everywhere; the 2px lift only when motion is welcome. */
+.card-lift {
+  transition: box-shadow 200ms ease-out, transform 200ms ease-out, border-color 200ms ease-out;
+}
+.card-lift:hover {
+  box-shadow: var(--shadow-lift);
+}
+
+/* Soft green→teal wash: only the landing hero and the dashboard (KPI) header use it. Text on it stays slate-600 or darker. */
+.bg-circular-wash {
+  background-image: linear-gradient(120deg, #e8f3ec 0%, #e6f3ef 45%, #dff1f0 100%);
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes drawer-in {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sheet-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) {
+    .card-lift:hover { transform: translateY(-2px); }
+  }
+  :where(button, a[class*="rounded-full"]):not(:disabled):active { transform: translateY(1px); }
+  /* Each page fades in: the page is the first child of <main>, so it remounts (and replays) on navigation. */
+  main > * { animation: page-in 200ms ease-out both; }
+  .anim-fade { animation: fade-in 180ms ease-out both; }
+  .anim-drawer { animation: drawer-in 200ms var(--ease-out-soft) both; }
+  .anim-modal { animation: modal-in 200ms var(--ease-out-soft) both; }
+  .anim-pop { animation: pop-in 150ms ease-out both; transform-origin: top right; }
+  .anim-sheet { animation: sheet-up 200ms var(--ease-out-soft) both; }
 }
 
 /* One visible focus ring everywhere, for keyboard users. */

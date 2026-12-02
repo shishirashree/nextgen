@@ -37,10 +37,10 @@ export function CompareTable({
           Close
         </button>
       </div>
-      <div className="mt-3 overflow-x-auto">
+      <div className="relative mt-3 overflow-x-auto">
         <table className="w-full min-w-[36rem] text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-200 align-top">
+            <tr className="border-b border-line align-top">
               <th className="w-48 py-2 pr-3 font-normal text-slate-500" scope="col">
                 Supplier
               </th>

@@ -46,7 +46,7 @@ export function FigureInput({
           <span className="pr-3 text-sm text-slate-500">/ tonne</span>
         </div>
       </div>
-      <button type="submit" className="rounded-full border border-brand-600 px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50">
+      <button type="submit" className="rounded-full border border-brand-700 px-4 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50">
         Show savings
       </button>
       {applied !== null && (

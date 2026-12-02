@@ -3,7 +3,7 @@ import type { Company, Facility } from "@/lib/types";
 
 export function FacilityCard({ company, facility }: { company: Company; facility: Facility | null }) {
   return (
-    <div className="rounded-card border border-slate-200 p-4 text-sm bg-white">
+    <div className="rounded-card border border-line p-4 text-sm bg-white">
       <p className="font-medium text-slate-900">{company.name}</p>
       <p className="text-slate-600">
         {facility?.address ?? "Address: Not provided"} · {company.city ?? "City: Not provided"}

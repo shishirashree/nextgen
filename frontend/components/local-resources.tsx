@@ -15,7 +15,7 @@ function Resources({ facilityId }: { facilityId: number }) {
   }
   return (
     <div className="space-y-2">
-      <div className="overflow-x-auto rounded-card border border-slate-200 bg-white">
+      <div className="relative overflow-x-auto rounded-card border border-line bg-white">
         <table className="w-full text-left text-sm">
           <thead className="bg-slate-50 text-slate-600">
             <tr>

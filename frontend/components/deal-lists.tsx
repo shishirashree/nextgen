@@ -13,7 +13,7 @@ export function EnquiryList({ emptyText }: { emptyText: string }) {
   if (error || !data) return <ErrorMessage message={error ?? "Could not load enquiries."} onRetry={reload} />;
   if (data.length === 0) return <Empty title="No enquiries yet">{emptyText}</Empty>;
   return (
-    <ul className="divide-y divide-slate-100 rounded-card border border-slate-200 bg-white">
+    <ul className="divide-y divide-slate-100 rounded-card border border-line bg-white">
       {data.map((e) => (
         <li key={e.id}>
           <Link href={`/deals/${e.id}`} className="flex items-start justify-between gap-4 p-4 hover:bg-slate-50">
@@ -28,7 +28,7 @@ export function EnquiryList({ emptyText }: { emptyText: string }) {
             <div className="shrink-0 text-right">
               <p className="text-xs text-slate-500">{dateTime(e.last_message_at ?? e.created_at)}</p>
               {e.unread_count > 0 && (
-                <span className="mt-1 inline-block rounded-full bg-brand-600 px-2 py-0.5 text-xs font-medium text-white">
+                <span className="mt-1 inline-block rounded-full bg-brand-700 px-2 py-0.5 text-xs font-medium text-white">
                   {e.unread_count} unread
                 </span>
               )}
@@ -46,9 +46,9 @@ export function DealList({ emptyText }: { emptyText: string }) {
   if (error || !data) return <ErrorMessage message={error ?? "Could not load deals."} onRetry={reload} />;
   if (data.length === 0) return <Empty title="No deals yet">{emptyText}</Empty>;
   return (
-    <div className="overflow-x-auto rounded-card border border-slate-200 bg-white">
+    <div className="relative overflow-x-auto rounded-card border border-line bg-white">
       <table className="w-full min-w-[40rem] text-left text-sm">
-        <thead className="border-b border-slate-200 text-slate-500">
+        <thead className="border-b border-line text-slate-500">
           <tr>
             <th className="px-4 py-2 font-normal">Company</th>
             <th className="px-4 py-2 font-normal">Material</th>

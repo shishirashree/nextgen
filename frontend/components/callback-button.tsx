@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import { DICTIONARIES, LANGUAGES, type Lang, useLang } from "@/lib/i18n";
 import type { CallbackInput } from "@/lib/types";
 
-const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 focus:border-brand-600 focus:outline-none";
+const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 focus:border-brand-700 focus:outline-none";
 
 function CallbackForm({ lang, onClose }: { lang: Lang; onClose: () => void }) {
   const t = DICTIONARIES[lang];
@@ -75,7 +75,7 @@ function CallbackForm({ lang, onClose }: { lang: Lang; onClose: () => void }) {
         </p>
       )}
       <div className="flex gap-2">
-        <button type="submit" disabled={busy} className="rounded-full bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60">
+        <button type="submit" disabled={busy} className="rounded-full bg-brand-700 px-4 py-2 font-medium text-white hover:bg-brand-800 disabled:opacity-60">
           {busy ? t.cb_sending : t.cb_send}
         </button>
         <button type="button" onClick={onClose} className="rounded-full border border-slate-300 px-4 py-2 font-medium text-slate-700 hover:bg-slate-50">
@@ -95,7 +95,7 @@ export function CallbackButton({ variant = "link", lang }: { variant?: "link" | 
   const [open, setOpen] = useState(false);
   const style =
     variant === "big"
-      ? "w-full rounded-lg border-2 border-brand-600 px-5 py-4 text-lg font-semibold text-brand-800 hover:bg-brand-50"
+      ? "w-full rounded-card border-2 border-brand-700 px-5 py-4 text-lg font-semibold text-brand-800 hover:bg-brand-50"
       : "font-medium text-slate-700 hover:text-slate-900";
 
   return (
@@ -104,8 +104,8 @@ export function CallbackButton({ variant = "link", lang }: { variant?: "link" | 
         📞 {t.cb_button}
       </button>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="callback-title">
-          <div className="max-h-full w-full max-w-md overflow-y-auto rounded-lg bg-white p-5 shadow-xl">
+        <div className="anim-fade fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" role="dialog" aria-modal="true" aria-labelledby="callback-title">
+          <div className="anim-modal max-h-full w-full max-w-md overflow-y-auto rounded-card bg-white p-5 shadow-lift">
             <h2 id="callback-title" className="mb-3 text-lg font-semibold text-slate-900">
               {t.cb_button}
             </h2>

@@ -19,7 +19,7 @@ import { useApi } from "@/lib/use-api";
 
 const PinMap = dynamic(() => import("@/components/pin-map").then((m) => m.PinMap), {
   ssr: false,
-  loading: () => <div className="h-full min-h-80 rounded-card border border-slate-200 bg-slate-50" />,
+  loading: () => <div className="h-full min-h-80 rounded-card border border-line bg-slate-50" />,
 });
 
 const MAX_COMPARE = 3;
@@ -193,7 +193,7 @@ export default function RequirementMatchesPage() {
                     <select
                       value={sort}
                       onChange={(e) => setSort(e.target.value as MatchSort)}
-                      className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800"
+                      className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm text-slate-800"
                     >
                       {SORTS.map((x) => (
                         <option key={x.value} value={x.value}>
@@ -273,7 +273,7 @@ export default function RequirementMatchesPage() {
           )}
 
           {result.data && result.data.excluded_count > 0 && (
-            <details className="mt-6 rounded-card border border-slate-200 bg-white p-4 text-sm">
+            <details className="mt-6 rounded-card border border-line bg-white p-4 text-sm">
               <summary className="cursor-pointer font-medium text-slate-900">
                 {result.data.excluded_count} {result.data.excluded_count === 1 ? "listing" : "listings"} excluded because a required range is not met
               </summary>

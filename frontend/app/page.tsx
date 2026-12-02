@@ -28,7 +28,7 @@ function LiveCounts() {
       <h2 id="live" className="sr-only">
         Live counts
       </h2>
-      <dl className="grid grid-cols-2 gap-4 rounded-card border border-slate-200 bg-white p-6 shadow-soft md:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-4 rounded-card border border-line bg-white p-6 shadow-soft md:grid-cols-4">
         {items.map((i) => (
           <div key={i.label}>
             <dt className="text-sm text-slate-600">{i.label}</dt>
@@ -54,7 +54,7 @@ export default function Home() {
         </Link>
         <nav aria-label="Account" className="flex items-center gap-2">
           {me ? (
-            <Link href={homeFor(me.user.role)} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
+            <Link href={homeFor(me.user.role)} className="rounded-full bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">
               My dashboard
             </Link>
           ) : (
@@ -62,7 +62,7 @@ export default function Home() {
               <Link href="/login" className="rounded-full px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
                 Log in
               </Link>
-              <Link href="/signup" className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
+              <Link href="/signup" className="rounded-full bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">
                 Sign up
               </Link>
             </>
@@ -71,8 +71,9 @@ export default function Home() {
       </header>
 
       <main>
+        <div className="bg-circular-wash">
         <section className="mx-auto max-w-6xl px-4 pb-12 pt-10 md:px-8 md:pt-16">
-          <p className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-800 ring-1 ring-inset ring-brand-200">
+          <p className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-sm font-medium text-brand-800 ring-1 ring-inset ring-brand-200">
             Mysuru · Bengaluru
           </p>
           <h1 className="mt-5 max-w-3xl text-4xl font-semibold leading-tight tracking-tight text-slate-900 md:text-6xl">
@@ -83,12 +84,12 @@ export default function Home() {
           </p>
 
           {me ? (
-            <Link href={homeFor(me.user.role)} className="mt-8 inline-flex items-center gap-2 rounded-full bg-brand-600 px-6 py-3 font-semibold text-white hover:bg-brand-700">
+            <Link href={homeFor(me.user.role)} className="mt-8 inline-flex items-center gap-2 rounded-full bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">
               Go to my dashboard <ArrowRight aria-hidden className="h-4 w-4" />
             </Link>
           ) : (
             <div className="mt-8 grid max-w-3xl gap-4 sm:grid-cols-2">
-              <Link href="/signup?role=supplier" className="group rounded-card border border-slate-200 bg-white p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-brand-600 hover:shadow-lift">
+              <Link href="/signup?role=supplier" className="group rounded-card border border-line bg-white p-5 shadow-soft card-lift hover:border-brand-700 hover:shadow-lift">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
                   <Factory aria-hidden className="h-5 w-5" />
                 </span>
@@ -97,7 +98,7 @@ export default function Home() {
                 </span>
                 <span className="mt-1 block text-sm text-slate-600">Supplier: sell or give away what your plant generates.</span>
               </Link>
-              <Link href="/signup?role=buyer" className="group rounded-card border border-slate-200 bg-white p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-brand-600 hover:shadow-lift">
+              <Link href="/signup?role=buyer" className="group rounded-card border border-line bg-white p-5 shadow-soft card-lift hover:border-brand-700 hover:shadow-lift">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-50 text-accent-700">
                   <ClipboardList aria-hidden className="h-5 w-5" />
                 </span>
@@ -106,7 +107,7 @@ export default function Home() {
                 </span>
                 <span className="mt-1 block text-sm text-slate-600">Buyer: use a by-product in place of virgin material.</span>
               </Link>
-              <Link href="/signup?role=small" className="flex items-center gap-3 rounded-card border border-dashed border-slate-300 bg-white/60 p-4 text-sm hover:border-brand-600 sm:col-span-2">
+              <Link href="/signup?role=small" className="card-lift flex items-center gap-3 rounded-card border border-dashed border-slate-300 bg-white/80 p-4 text-sm hover:border-brand-700 sm:col-span-2">
                 <Wheat aria-hidden className="h-5 w-5 shrink-0 text-biomass-700" />
                 <span>
                   <span className="font-semibold text-slate-900">Small producer or farmer group?</span>{" "}
@@ -124,8 +125,11 @@ export default function Home() {
             </span>
           </div>
         </section>
+        </div>
 
-        <LiveCounts />
+        <div className="-mt-6">
+          <LiveCounts />
+        </div>
 
         <section aria-labelledby="how" className="mx-auto max-w-6xl px-4 py-16 md:px-8">
           <h2 id="how" className="text-2xl font-semibold tracking-tight text-slate-900">
@@ -133,7 +137,7 @@ export default function Home() {
           </h2>
           <ol className="mt-6 grid gap-4 md:grid-cols-3">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="rounded-card border border-slate-200 bg-white p-6 shadow-soft">
+              <li key={s.title} className="card-lift rounded-card border border-line bg-white p-6 shadow-soft">
                 <div className="flex items-center gap-3">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-700 text-white">
                     <s.icon aria-hidden className="h-5 w-5" />
@@ -148,7 +152,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-200">
+      <footer className="border-t border-line">
         <p className="mx-auto max-w-6xl px-4 py-6 text-xs text-slate-600 md:px-8">
           Matches are suggestions only. Companies must verify technical suitability. Map data © OpenStreetMap contributors.
         </p>

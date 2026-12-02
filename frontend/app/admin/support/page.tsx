@@ -54,7 +54,7 @@ function TicketRow({ ticket, onResolved }: { ticket: AdminTicket; onResolved: ()
   }
 
   return (
-    <li className="rounded-card border border-slate-200 p-4 text-sm bg-white">
+    <li className="rounded-card border border-line p-4 text-sm bg-white">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-medium text-slate-900">
@@ -79,7 +79,7 @@ function TicketRow({ ticket, onResolved }: { ticket: AdminTicket; onResolved: ()
             <button
               onClick={resolve}
               disabled={busy}
-              className="rounded-full bg-brand-600 px-3 py-1.5 font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+              className="rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-50"
             >
               {busy ? "Saving…" : callback ? "Mark called" : "Mark resolved"}
             </button>
@@ -125,7 +125,7 @@ export default function AdminSupportPage() {
           <select
             value={filter}
             onChange={(e) => setFilter(e.target.value as TicketStatus | "all")}
-            className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800"
+            className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm text-slate-800"
           >
             {current.filters.map((f) => (
               <option key={f.id} value={f.id}>

@@ -21,7 +21,7 @@ function MessageText({ text, callBase, onJoinCall }: { text: string; callBase: s
         const url = part.replace(/[.,)]+$/, "");
         if (url.startsWith(callBase)) {
           return (
-            <button key={i} onClick={() => onJoinCall(url)} className="mx-1 rounded-full bg-brand-600 px-2 py-0.5 text-xs font-medium text-white hover:bg-brand-700">
+            <button key={i} onClick={() => onJoinCall(url)} className="mx-1 rounded-full bg-brand-700 px-2 py-0.5 text-xs font-medium text-white hover:bg-brand-800">
               Join call
             </button>
           );
@@ -87,8 +87,8 @@ export function ChatPanel({ detail, myUserId, messages, connection, error, onSen
 
   const c = CONNECTION_TEXT[connection];
   return (
-    <section className="flex flex-col rounded-lg border border-slate-200" aria-label="Chat">
-      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2">
+    <section className="flex flex-col rounded-card border border-line bg-white shadow-soft" aria-label="Chat">
+      <div className="flex items-center justify-between border-b border-line px-4 py-2">
         <h2 className="font-semibold text-slate-900">Chat</h2>
         <span className="flex items-center gap-2 text-xs text-slate-600">
           <span className={`h-2 w-2 rounded-full ${c.style}`} aria-hidden />
@@ -104,7 +104,7 @@ export function ChatPanel({ detail, myUserId, messages, connection, error, onSen
           const who = m.sender_side ? company[m.sender_side] : "Former member";
           if (m.is_system) {
             return (
-              <div key={m.id} className="mx-auto max-w-[90%] rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-slate-700">
+              <div key={m.id} className="mx-auto max-w-[90%] rounded-md border border-line bg-slate-50 px-3 py-2 text-slate-700">
                 <p className="mb-0.5 text-xs text-slate-500">
                   {who} · {dateTime(m.created_at)}
                 </p>
@@ -114,7 +114,7 @@ export function ChatPanel({ detail, myUserId, messages, connection, error, onSen
           }
           return (
             <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-[80%] rounded-lg px-3 py-2 ${mine ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-900"}`}>
+              <div className={`max-w-[80%] rounded-lg px-3 py-2 ${mine ? "bg-brand-700 text-white" : "bg-slate-100 text-slate-900"}`}>
                 <p className={`mb-0.5 text-xs ${mine ? "text-brand-100" : "text-slate-500"}`}>
                   {mine ? "You" : who} · {dateTime(m.created_at)}
                 </p>
@@ -134,7 +134,7 @@ export function ChatPanel({ detail, myUserId, messages, connection, error, onSen
         })}
       </div>
 
-      <div className="border-t border-slate-200 p-3">
+      <div className="border-t border-line p-3">
         {(error || uploadError) && (
           <p className="mb-2 text-xs text-hazard-700" role="alert">
             {uploadError ?? error}
@@ -156,10 +156,10 @@ export function ChatPanel({ detail, myUserId, messages, connection, error, onSen
           }}
           maxLength={5000}
           placeholder="Write a message. Enter to send, Shift+Enter for a new line."
-          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:outline-none"
+          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-700 focus:outline-none"
         />
         <div className="mt-2 flex items-center justify-between gap-2">
-          <label className={`cursor-pointer rounded-full border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 ${uploading ? "opacity-60" : ""}`}>
+          <label className={`cursor-pointer rounded-full border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 ${uploading ? "opacity-60" : ""}`}>
             {uploading ? "Uploading…" : "Attach file"}
             <input
               ref={fileInput}
@@ -173,7 +173,7 @@ export function ChatPanel({ detail, myUserId, messages, connection, error, onSen
           <button
             onClick={submit}
             disabled={!text.trim() || connection !== "live"}
-            className="rounded-full bg-brand-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Send
           </button>
@@ -187,7 +187,7 @@ export function ChatPanel({ detail, myUserId, messages, connection, error, onSen
 export function SharedDocs({ enquiryId, messages }: { enquiryId: number; messages: ChatMessage[] | null }) {
   const files = (messages ?? []).filter((m) => m.attachment_name);
   return (
-    <section className="rounded-card border border-slate-200 p-4 bg-white" aria-label="Shared documents">
+    <section className="rounded-card border border-line p-4 bg-white" aria-label="Shared documents">
       <h2 className="font-semibold text-slate-900">Shared documents</h2>
       {files.length === 0 ? (
         <p className="mt-1 text-sm text-slate-500">No files yet. Use “Attach file” in the chat to share a test report or SDS.</p>

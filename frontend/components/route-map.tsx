@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { followSize, labelMarker, OSM_STYLE } from "@/components/map-picker";
 import type { GeoPoint } from "@/lib/types";
 
-const STOP = "flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-brand-600 text-xs font-semibold text-white shadow";
+const STOP = "flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-brand-700 text-xs font-semibold text-white shadow";
 
 /** One truck route: numbered pickups in order, the buyer as a dark pin, and the road line from OSRM. */
 export function RouteMap({ line, stops, buyer }: { line: [number, number][]; stops: { location: GeoPoint; label: string }[]; buyer: GeoPoint }) {
@@ -46,5 +46,5 @@ export function RouteMap({ line, stops, buyer }: { line: [number, number][]; sto
   }, [line, stops, buyer]);
 
   if (failed) return <p className="rounded-card border border-hazard-100 bg-hazard-50 p-3 text-sm text-hazard-700">The map could not load in this browser.</p>;
-  return <div ref={box} role="region" className="h-72 w-full overflow-hidden rounded-card border border-slate-200" aria-label="Map of the shared truck route" />;
+  return <div ref={box} role="region" className="h-72 w-full overflow-hidden rounded-card border border-line" aria-label="Map of the shared truck route" />;
 }

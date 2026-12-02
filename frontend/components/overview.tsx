@@ -61,7 +61,7 @@ function NextAction({ action, loading }: { action: Action | null; loading: boole
             {action.title}
           </h2>
           <p className="mt-1 max-w-prose text-sm text-brand-50">{action.text}</p>
-          <Link href={action.href} className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-brand-800 hover:bg-brand-50">
+          <Link href={action.href} className="mt-4 inline-flex items-center gap-2 rounded-full bg-accent-500 px-4 py-2 text-sm font-semibold text-slate-900 shadow-sm hover:bg-accent-400">
             {action.cta} <ArrowRight aria-hidden className="h-4 w-4" />
           </Link>
         </>
@@ -101,7 +101,7 @@ function RecentActivity({ enquiries, alerts }: { enquiries: Loaded<EnquirySummar
     .slice(0, 6);
 
   return (
-    <section aria-labelledby="recent" className="rounded-card border border-slate-200 bg-white shadow-soft">
+    <section aria-labelledby="recent" className="rounded-card border border-line bg-white shadow-soft">
       <h2 id="recent" className="border-b border-slate-100 px-5 py-4 font-semibold text-slate-900">
         Recent activity
       </h2>

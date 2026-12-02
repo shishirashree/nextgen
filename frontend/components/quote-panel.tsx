@@ -49,7 +49,7 @@ function SendQuoteForm({ enquiryId, onDone }: { enquiryId: number; onDone: (d: E
     }
   };
 
-  const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:outline-none";
+  const input = "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-700 focus:outline-none";
   return (
     <form onSubmit={submit} className="mt-3 space-y-2 text-sm" noValidate>
       <div className="grid grid-cols-2 gap-2">
@@ -78,7 +78,7 @@ function SendQuoteForm({ enquiryId, onDone }: { enquiryId: number; onDone: (d: E
           {error}
         </p>
       )}
-      <button disabled={busy} className="rounded-full bg-brand-600 px-4 py-1.5 font-medium text-white hover:bg-brand-700 disabled:opacity-60">
+      <button disabled={busy} className="rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60">
         {busy ? "Sending…" : "Send quote"}
       </button>
     </form>
@@ -105,7 +105,7 @@ export function QuotePanel({ detail, onChange }: { detail: EnquiryDetail; onChan
   };
 
   return (
-    <section className="rounded-card border border-slate-200 p-4 bg-white" aria-label="Quote">
+    <section className="rounded-card border border-line p-4 bg-white" aria-label="Quote">
       <h2 className="font-semibold text-slate-900">Quote</h2>
       {accepted && (
         <div className="mt-2">
@@ -120,14 +120,14 @@ export function QuotePanel({ detail, onChange }: { detail: EnquiryDetail; onChan
               <button
                 disabled={busy}
                 onClick={() => answer(pending, "accept")}
-                className="rounded-full bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+                className="rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60"
               >
                 Accept quote
               </button>
               <button
                 disabled={busy}
                 onClick={() => answer(pending, "reject")}
-                className="rounded-full border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                className="rounded-full border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60"
               >
                 Reject
               </button>

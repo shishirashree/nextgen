@@ -11,14 +11,14 @@ import type { GeoPoint, SimpleMaterial, SupplierListing } from "@/lib/types";
 
 const MapPicker = dynamic(() => import("@/components/map-picker").then((m) => m.MapPicker), {
   ssr: false,
-  loading: () => <div className="h-72 w-full rounded-xl border border-slate-300 bg-slate-50" />,
+  loading: () => <div className="h-72 w-full animate-pulse rounded-card border border-slate-300 bg-slate-100" />,
 });
 
 const MATERIALS: SimpleMaterial[] = ["rice_husk", "coconut_husk", "coffee_husk", "bagasse", "areca_husk", "other"];
 const ALL_MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-const big = "rounded-lg border-2 px-4 py-4 text-lg font-medium";
+const big = "rounded-card border-2 px-4 py-4 text-lg font-medium";
 const on = "border-brand-600 bg-brand-50 text-brand-900";
-const off = "border-slate-200 text-slate-800 hover:border-slate-400";
+const off = "border-line text-slate-800 hover:border-slate-400";
 
 /** Small producers: list a crop residue in a few taps, in English, Kannada or Hindi. No SDS needed. */
 export default function SimpleListingPage() {
@@ -107,7 +107,7 @@ export default function SimpleListingPage() {
       </div>
 
       {saved ? (
-        <div className="mt-6 space-y-4 rounded-lg border-2 border-brand-600 p-5" role="status">
+        <div className="mt-6 space-y-4 rounded-card border-2 border-brand-700 p-5" role="status">
           <p className="text-lg font-medium text-brand-900">{t.saved}</p>
           <p className="text-slate-700">
             {saved.listing.material_name} · {Number(saved.listing.quantity_tonnes_per_month)} {t.tonnes_hint}
@@ -182,7 +182,7 @@ export default function SimpleListingPage() {
                   type="button"
                   aria-pressed={months.includes(m)}
                   onClick={() => toggleMonth(m)}
-                  className={`rounded-lg border-2 py-3 text-base font-medium ${months.includes(m) ? on : off}`}
+                  className={`rounded-card border-2 py-3 text-base font-medium ${months.includes(m) ? on : off}`}
                 >
                   {t.months[m - 1]}
                 </button>
@@ -213,7 +213,7 @@ export default function SimpleListingPage() {
                 {error}
               </p>
             )}
-            <button type="submit" disabled={busy} className="w-full rounded-full bg-brand-600 px-6 py-4 text-xl font-semibold text-white hover:bg-brand-700 disabled:opacity-60">
+            <button type="submit" disabled={busy} className="w-full rounded-full bg-brand-700 px-6 py-4 text-xl font-semibold text-white hover:bg-brand-800 disabled:opacity-60">
               {busy ? t.saving : t.submit}
             </button>
             <Link href="/supplier/listings/new" className="block text-center text-sm text-brand-700 underline">

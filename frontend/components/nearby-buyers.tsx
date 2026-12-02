@@ -12,12 +12,12 @@ import { useApi } from "@/lib/use-api";
 
 const PinMap = dynamic(() => import("@/components/pin-map").then((m) => m.PinMap), {
   ssr: false,
-  loading: () => <div className="h-full min-h-80 rounded-lg border border-slate-200 bg-slate-50" />,
+  loading: () => <div className="h-full min-h-80 animate-pulse rounded-card border border-line bg-slate-100" />,
 });
 
 function BuyerCard({ b, rank, active, onFocus }: { b: NearbyBuyer; rank: number; active: boolean; onFocus: () => void }) {
   return (
-    <article onClick={onFocus} className={`rounded-card border p-4 transition-colors ${active ? "border-brand-600 bg-brand-50" : "border-slate-200 bg-white"}`}>
+    <article onClick={onFocus} className={`rounded-card border p-4 transition-colors ${active ? "border-brand-600 bg-brand-50" : "border-line bg-white"}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -86,11 +86,11 @@ function BuyerCard({ b, rank, active, onFocus }: { b: NearbyBuyer; rank: number;
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3" onClick={(e) => e.stopPropagation()}>
         <p className="text-xs text-slate-500">The buyer sends the quote request from their Matches page.</p>
         {b.enquiry_id !== null ? (
-          <Link href={`/deals/${b.enquiry_id}`} className="rounded-full bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700">
+          <Link href={`/deals/${b.enquiry_id}`} className="rounded-full bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800">
             Open deal room
           </Link>
         ) : (
-          <Link href={`/profile/${b.company_id}`} className="rounded-full border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+          <Link href={`/profile/${b.company_id}`} className="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
             View buyer profile
           </Link>
         )}
@@ -159,7 +159,7 @@ export function NearbyBuyers() {
         </Empty>
       ) : (
         <>
-          <div className="grid gap-4 rounded-card border border-slate-200 p-4 md:grid-cols-2 bg-white">
+          <div className="grid gap-4 rounded-card border border-line p-4 md:grid-cols-2 bg-white">
             <FigureInput
               id="disposal-cost"
               label="What you pay per tonne to dispose of it today"
