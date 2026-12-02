@@ -563,6 +563,42 @@ Restyle only: no logic, API or route changes, and no new packages.
   - Lighthouse accessibility 100 (including colour contrast) on 16 key pages, desktop and mobile;
   - `npm run lint`, `npx tsc --noEmit`, `npm run build` and `pytest` (192) all pass.
 
+### P25 — Deal-room calls: one room, secure-context handling, JaaS and HTTPS ✅
+- **One room per deal.** Every "Start call" and every "Join call" in the same deal opens the same Jitsi room, `SymbioMatch-deal-<enquiry id>-<random secret>`. The secret is kept on the enquiry (new migration `a1c4e8f2b953`) and is not guessable. Before this, each press made a new room, so the two companies never met.
+- **Join link per person.** `GET /enquiries/{id}/call?room=…` returns the call link for the person asking. It posts no chat message, and it works for the deal's call room and for its scheduled meetings. Anyone outside the deal gets 404, the same rule as every enquiry route.
+- **Secure context.** Browsers only give camera and microphone to a secure page (https or localhost). On plain http over a network address the call window now says "Video calls need a secure connection" and makes **Open call in new tab** the main button. It no longer shows a dead iframe.
+- **HTTPS for the LAN demo:** see the steps in *Known notes* below.
+- **JaaS (8x8.vc) option.** With `JITSI_APP_ID`, `JITSI_JAAS_KEY_ID` and `JITSI_JAAS_PRIVATE_KEY_PATH` set, each person's link carries a short-lived RS256 token that makes them a moderator. `meet.jit.si` stays the default, and nothing changes when the JaaS settings are absent.
+- **Phone call.** After a quote is accepted, the Companies card shows a `tel:` link to the other company's phone. Before that, only email and WhatsApp are shown, as before.
+- **Chat "Join call" buttons** match the deal's call prefix, so a link opens the same room whichever message it comes from.
+- **Tests:** `backend/tests/test_calls.py` covers one shared room and its secret, a non-member getting 404 on both the start and join endpoints, the JaaS URL and token claims (checked with a generated RSA key), and meeting rooms only opening when they belong to the deal. `test_deals.py` now expects one room per deal instead of a new one per call.
+- **Tested here:** two participants on `https://<LAN IP>:3001` (self-signed certificate, with the certificate error ignored in the test browser). Both were on a secure page, both got the same room, both reached the Jitsi join screen, and the `tel:` links showed. The call then stopped at Jitsi's moderator wall (see Known notes). A real two-laptop call with audio and video both ways was **not** completed (see Known notes).
+
+## Known notes
+
+- **`meet.jit.si` blocks anonymous calls.** Tested on 2 Dec 2026, both in the iframe and in a normal tab: the first person to join sees "The conference has not yet started because no moderators have yet arrived" and waits. Two people who have no Jitsi login cannot start a call there. To make calls work, use one of these:
+  1. **JaaS (8x8.vc)**, configured as above. This needs your JaaS app id and private key. The token code is in place and tested for its contents, but it has **not** been tested against 8x8.vc, because no JaaS account was available.
+  2. **Self-hosted Jitsi** on your network, with `JITSI_DOMAIN` pointing at it.
+  3. A workaround for now: one person signs in to Jitsi in the call window (or opens the link in a new tab and signs in), and then the other person joins.
+- **Non-members get 404, not 403,** on call links, the same as every other enquiry route. A 403 would show that the enquiry exists.
+- **Scheduled meeting links in calendar invites** (`.ics`) are plain links. Under JaaS, the person still gets their own token when they open the meeting from the deal room.
+- **Two laptops need HTTPS** for the camera and microphone. Plain `http://<LAN IP>` only works for the chat, the calls open in a new tab.
+  1. Create a certificate for your LAN address (repeat when the IP changes):
+     ```bash
+     mkdir -p certs && cd certs
+     openssl req -x509 -newkey rsa:2048 -nodes -days 30 -keyout lan-key.pem -out lan.pem -subj "/CN=SymbioMatch LAN demo" \
+       -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:<LAN IP>"
+     ```
+     The `certs/` folder is git-ignored. `mkcert` also works and avoids the browser warning, but it has not been tested here.
+  2. `backend/.env`: `COOKIE_SECURE=true` and `CORS_ORIGINS=https://localhost:3000,https://<LAN IP>:3000`.
+  3. `frontend/.env.local`: `NEXT_PUBLIC_API_URL=https://<LAN IP>:8000`.
+  4. Backend: `cd backend && .venv/bin/uvicorn app.main:app --reload --host 0.0.0.0 --port 8000 --ssl-keyfile ../certs/lan-key.pem --ssl-certfile ../certs/lan.pem`
+  5. Frontend: `cd frontend && npx next dev -H 0.0.0.0 -p 3000 --experimental-https --experimental-https-key ../certs/lan-key.pem --experimental-https-cert ../certs/lan.pem`
+  6. Open `https://<LAN IP>:3000` on both laptops and accept the certificate warning. Chat switches to `wss://` on its own when the page is https.
+  Both laptops must use the same address, because the login cookie does not carry across different addresses.
+- **Two-laptop call test not done.** The call in the browser was tested with two participants on one Mac, using fake camera and microphone. A real two-laptop call with audio and video both ways for 3 minutes is still to be done, and it will hit the `meet.jit.si` limit above until a JaaS or self-hosted Jitsi is set up.
+- **Browser warning in the console:** `Failed to load resource: net::ERR_BLOCKED_BY_CLIENT` comes from a browser extension blocking requests, not from the app.
+
 ## Reset to fresh data
 
 For a clean demo, or to start over locally:

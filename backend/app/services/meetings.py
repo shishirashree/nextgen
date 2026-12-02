@@ -1,7 +1,10 @@
 """Calls and scheduled meetings in the deal room. Video/voice is Jitsi (JITSI_DOMAIN); we only make room names and links."""
 import secrets
+import time
 from datetime import UTC, datetime, timedelta, timezone
+from pathlib import Path
 
+import jwt
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
@@ -14,20 +17,74 @@ IST = timezone(timedelta(hours=5, minutes=30), "IST")  # the marketplace serves 
 
 
 def room_name(enquiry_id: int) -> str:
-    """Unguessable, so only people given the link can join."""
+    """A scheduled meeting's own room: unguessable, and stored on the meeting so both companies get the same link."""
     return f"SymbioMatch-deal-{enquiry_id}-{secrets.token_hex(8)}"
 
 
-def meeting_url(room: str) -> str:
-    domain = get_settings().jitsi_domain.strip().rstrip("/")
+def call_room(enquiry: Enquiry) -> str:
+    """The deal's one call room: the enquiry id plus a random secret kept on the enquiry. Every call uses it."""
+    if not enquiry.call_secret:
+        enquiry.call_secret = secrets.token_hex(16)
+    return f"SymbioMatch-deal-{enquiry.id}-{enquiry.call_secret}"
+
+
+def _jitsi_base() -> str:
+    settings = get_settings()
+    domain = settings.jitsi_domain.strip().rstrip("/")
     base = domain if domain.startswith(("http://", "https://")) else f"https://{domain}"
-    return f"{base}/{room}"
+    app_id = (settings.jitsi_app_id or "").strip().strip("/")
+    return f"{base}/{app_id}" if app_id else base
+
+
+def meeting_url(room: str) -> str:
+    return f"{_jitsi_base()}/{room}"
+
+
+def call_prefix(enquiry_id: int) -> str:
+    """Every call link for this deal starts with this (the chat's Join button matches on it)."""
+    return f"{_jitsi_base()}/SymbioMatch-deal-{enquiry_id}-"
+
+
+def _jaas_token(room: str, name: str) -> str | None:
+    """A JaaS token for one person in one room. None unless the JaaS settings are complete (meet.jit.si needs none)."""
+    s = get_settings()
+    if not (s.jitsi_app_id and s.jitsi_jaas_key_id and s.jitsi_jaas_private_key_path):
+        return None
+    key = Path(s.jitsi_jaas_private_key_path).read_text()
+    now = int(time.time())
+    payload = {
+        "aud": "jitsi",
+        "iss": "chat",
+        "sub": s.jitsi_app_id.strip().strip("/"),
+        "room": room,
+        "iat": now,
+        "nbf": now - 10,
+        "exp": now + 2 * 60 * 60,
+        "context": {"user": {"name": name, "moderator": "true"}, "features": {"recording": "false", "livestreaming": "false"}},
+    }
+    return jwt.encode(payload, key, algorithm="RS256", headers={"kid": s.jitsi_jaas_key_id, "typ": "JWT"})
+
+
+def join(db: Session, enquiry: Enquiry, company_name: str, room: str | None = None) -> CallOut:
+    """The link for one person to open a room now: the deal's call room, or one of its scheduled meetings.
+    Starts no chat message. Carries this person's JaaS token when configured."""
+    call = call_room(enquiry)
+    db.commit()  # keeps a newly made room secret
+    if room is None or room == call:
+        room = call
+    else:
+        known = db.query(Meeting).filter(Meeting.enquiry_id == enquiry.id, Meeting.room_name == room).first()
+        if known is None:
+            raise ServiceError(404, "Call not found.")
+    url = meeting_url(room)
+    token = _jaas_token(room, company_name)
+    return CallOut(room_name=room, url=f"{url}?jwt={token}" if token else url)
 
 
 def start_call(db: Session, user: User, enquiry: Enquiry, side: Side) -> tuple[CallOut, Message]:
-    room = room_name(enquiry.id)
+    room = call_room(enquiry)
     url = meeting_url(room)
-    message = chat.post_system(db, user, enquiry, f"The {side} started a call. Join: {url}")
+    message = chat.post_system(db, user, enquiry, f"The {side} started a call. Join: {url}")  # commits the new secret too
     return CallOut(room_name=room, url=url), message
 
 

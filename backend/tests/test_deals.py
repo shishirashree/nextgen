@@ -228,7 +228,12 @@ def test_call_and_meeting(client, db, no_osrm):
         call = client.post(f"/enquiries/{enquiry}/call", headers=buyer).json()
         assert call["url"].endswith("/" + call["room_name"]) and call["room_name"].startswith(f"SymbioMatch-deal-{enquiry}-")
         assert call["url"] in s.receive_json()["message"]["body"]  # the supplier sees "Join" live
-    assert client.post(f"/enquiries/{enquiry}/call", headers=buyer).json()["room_name"] != call["room_name"]
+    # Both companies start calls: they all get the same room, so they actually meet.
+    again = client.post(f"/enquiries/{enquiry}/call", headers=supplier).json()
+    assert again["room_name"] == call["room_name"] and again["url"] == call["url"]
+    detail = client.get(f"/enquiries/{enquiry}", headers=supplier).json()
+    assert detail["call_prefix"] == call["url"].rsplit(call["room_name"], 1)[0] + f"SymbioMatch-deal-{enquiry}-"
+    assert call["url"].startswith(detail["call_prefix"])
 
     soon = (datetime.now(UTC) + timedelta(days=1)).replace(microsecond=0)
     past = {"scheduled_at": (datetime.now(UTC) - timedelta(hours=1)).isoformat()}

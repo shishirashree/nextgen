@@ -135,7 +135,7 @@ class EnquiryDetail(BaseModel):
     meetings: list[MeetingOut]
     deal: DealOut | None
     ratings: list[RatingOut]
-    jitsi_domain: str
+    call_prefix: str
 
 
 class EnquirySummary(BaseModel):

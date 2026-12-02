@@ -26,6 +26,12 @@ class Settings(BaseSettings):
 
     osrm_url: str
     jitsi_domain: str
+    # JaaS (8x8.vc) only: the app id goes in the link path. Leave empty for meet.jit.si.
+    jitsi_app_id: str | None = None
+    # JaaS only: the key id from the JaaS console ("<app id>/<key>") and the RS256 private key file.
+    # With both set, each person's join link carries a short-lived token that makes them a moderator.
+    jitsi_jaas_key_id: str | None = None
+    jitsi_jaas_private_key_path: str | None = None
 
     # Assumptions — shown in the UI labelled "Assumption".
     freight_rate_per_tonne_km: float

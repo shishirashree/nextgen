@@ -16,3 +16,6 @@ legacy/**/uploads/
 legacy/**/.env
 legacy/frontend/public/maplibre/
 .DS_Store
+
+# Local HTTPS certificate for the LAN demo (see README)
+certs/

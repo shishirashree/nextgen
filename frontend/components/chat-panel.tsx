@@ -59,7 +59,7 @@ export function ChatPanel({ detail, myUserId, messages, connection, error, onSen
   const [uploadError, setUploadError] = useState<string | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const callBase = `${detail.jitsi_domain.startsWith("http") ? "" : "https://"}${detail.jitsi_domain.replace(/\/$/, "")}/SymbioMatch-deal-${detail.id}-`;
+  const callBase = detail.call_prefix;
   const company = { buyer: detail.buyer.name, supplier: detail.supplier.name };
 
   useEffect(() => {

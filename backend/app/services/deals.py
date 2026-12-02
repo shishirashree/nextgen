@@ -45,7 +45,7 @@ from ..schemas.deals import (
 )
 from . import chat, cost, routing
 from .errors import ServiceError
-from .meetings import meeting_url
+from .meetings import call_prefix, meeting_url
 from .requirements import get_own as get_own_requirement
 
 RUPEES = Decimal("0.01")
@@ -357,7 +357,7 @@ def enquiry_detail(db: Session, user: User, enquiry_id: int) -> EnquiryDetail:
             )
             for r in ratings
         ],
-        jitsi_domain=get_settings().jitsi_domain,
+        call_prefix=call_prefix(enquiry.id),
     )
 
 

@@ -1,6 +1,6 @@
 from typing import Literal
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, WebSocket, WebSocketDisconnect, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect, status
 from fastapi.responses import FileResponse, Response
 from pydantic import ValidationError
 from sqlalchemy.orm import Session, sessionmaker
@@ -120,6 +120,22 @@ def answer_quote(
 def change_status(enquiry_id: int, body: StatusIn, user: User = Depends(party), db: Session = Depends(get_db)) -> EnquiryDetail:
     try:
         return _after(db, user, enquiry_id, deals.change_status(db, user, enquiry_id, EnquiryStatus(body.status), body.note))
+    except ServiceError as e:
+        raise _fail(e)
+
+
+@router.get("/enquiries/{enquiry_id}/call", response_model=CallOut)
+def join_call(
+    enquiry_id: int,
+    room: str | None = Query(default=None, max_length=200),
+    user: User = Depends(party),
+    db: Session = Depends(get_db),
+) -> CallOut:
+    """Opens the deal's call room (or one of its meetings, by room name) for this user. Posts no chat message."""
+    try:
+        enquiry, side = deals.get_party(db, user, enquiry_id)
+        company = enquiry.buyer_company if side == "buyer" else enquiry.supplier_company
+        return meetings.join(db, enquiry, company.name, room)
     except ServiceError as e:
         raise _fail(e)
 

@@ -39,6 +39,8 @@ class Enquiry(Base):
     )
     # Shared by the enquiries a buyer sent together for a "Combined option" (one per supplier).
     group_id: Mapped[str | None] = mapped_column(String(32), index=True)
+    # Random secret for this deal's call room. Made on the first call and reused, so both companies join the same room.
+    call_secret: Mapped[str | None] = mapped_column(String(32))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     listing: Mapped[Listing] = relationship()

@@ -382,7 +382,8 @@ export interface EnquiryDetail {
   meetings: Meeting[];
   deal: Deal | null;
   ratings: Rating[];
-  jitsi_domain: string;
+  /** Start of every call link for this deal (the chat matches "Join call" on it). */
+  call_prefix: string;
 }
 
 export interface EnquirySummary {

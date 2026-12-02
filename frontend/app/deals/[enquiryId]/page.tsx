@@ -19,6 +19,22 @@ import { trustText } from "@/lib/format";
 import type { EnquiryDetail, EnquiryStatus, PartyCompany } from "@/lib/types";
 import { useChat } from "@/lib/use-chat";
 
+/** Plain phone call to the other company. Only shown after a quote is accepted (contacts are null before that). */
+function PhoneLine({ phone }: { phone: string | null }) {
+  return (
+    <p className="text-sm text-slate-700">
+      Phone call:{" "}
+      {phone ? (
+        <a href={`tel:${phone.replace(/[^+\d]/g, "")}`} className="font-medium text-brand-700 underline">
+          {phone}
+        </a>
+      ) : (
+        "no number added yet"
+      )}
+    </p>
+  );
+}
+
 function CompanyLine({ role, company, emails }: { role: string; company: PartyCompany; emails: string[] | null }) {
   return (
     <div className="text-sm">
@@ -160,6 +176,9 @@ function DealRoom({ enquiryId, myUserId }: { enquiryId: number; myUserId: number
             <h2 className="font-semibold text-slate-900">Companies</h2>
             <CompanyLine role="Buyer" company={detail.buyer} emails={detail.contacts?.buyer_emails ?? null} />
             <CompanyLine role="Supplier" company={detail.supplier} emails={detail.contacts?.supplier_emails ?? null} />
+            {detail.contacts && (
+              <PhoneLine phone={detail.my_side === "buyer" ? detail.contacts.supplier_phone : detail.contacts.buyer_phone} />
+            )}
             {!detail.contacts && <p className="text-xs text-slate-500">Contact details are shared with both companies once a quote is accepted.</p>}
             <WhatsAppPanel detail={detail} onPhoneSaved={load} />
           </Card>
@@ -183,7 +202,7 @@ function DealRoom({ enquiryId, myUserId }: { enquiryId: number; myUserId: number
           <MeetingsPanel detail={detail} onChange={setDetail} onCall={setCallUrl} />
         </div>
       </div>
-      {callUrl && <CallModal url={callUrl} onClose={() => setCallUrl(null)} />}
+      {callUrl && <CallModal url={callUrl} enquiryId={detail.id} onClose={() => setCallUrl(null)} />}
       {celebration === "delivered" && <DeliveredCelebration detail={detail} onClose={closeCelebration} />}
       {celebration === "terms_agreed" && (
         <SuccessCelebration variant="terms" title="Terms agreed by both companies" lines={[]} actions={[{ label: "Close", onClick: closeCelebration }]} onClose={closeCelebration} />
