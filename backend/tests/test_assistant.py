@@ -20,7 +20,7 @@ def fake_llm(monkeypatch):
     calls: list[tuple[str, str]] = []
     replies: list[str | LLMError] = []
 
-    def complete(system: str, prompt: str) -> str:
+    def complete(system: str, prompt: str, schema=None) -> str:
         calls.append((system, prompt))
         reply = replies.pop(0)
         if isinstance(reply, LLMError):

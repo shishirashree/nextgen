@@ -74,7 +74,7 @@ def fake_llm(monkeypatch):
     calls: list[str] = []
     replies: list[str] = []
 
-    def complete(system: str, prompt: str) -> str:
+    def complete(system: str, prompt: str, schema=None) -> str:
         calls.append(prompt)
         return replies.pop(0)
 
@@ -111,7 +111,7 @@ def test_reuse_ideas_radius_and_industry_filter(client, db, fake_llm):
 
 
 def test_reuse_ideas_without_ai_still_show_the_row(client, db, monkeypatch):
-    monkeypatch.setattr(llm, "_complete", lambda s, p: (_ for _ in ()).throw(llm.LLMError(503, "AI features are not set up.")))
+    monkeypatch.setattr(llm, "_complete", lambda s, p, schema=None: (_ for _ in ()).throw(llm.LLMError(503, "AI features are not set up.")))
     reuse._cache.clear()
     supplier = signup(client, "supplier", "ri2-s@example.com")
     lid = client.post("/listings", json=fly_ash_listing(facility_id(client, supplier)), headers=supplier).json()["id"]

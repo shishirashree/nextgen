@@ -365,7 +365,7 @@ The same path runs automatically through the API in `backend/tests/test_flow.py`
   - the label "AI suggestion based on estimates — verify before deciding.";
   - a note when parts were removed for using figures not on the cards.
 - `pytest` (134 tests in total) adds: a hallucinated number dropped while true numbers are kept, a rounded number dropped, a fake listing id dropped, the 80-word limit, only numbers sent (no company name), caching and regeneration when matches change, 10-minute expiry, LLM failure and bad JSON giving `advice: null` while matches still return 200, no LLM call without matches, and 403/404.
-- **Try it:** set `LLM_API_KEY` (with `LLM_PROVIDER=anthropic` and `LLM_MODEL`) in `.env`. As a buyer, open **View matches**: the AI Advisor card appears above the list, and its figures match the cards. Without a key the card is simply not shown.
+- **Try it:** set `LLM_API_KEY` (with `LLM_PROVIDER=gemini` or `anthropic`, and `LLM_MODEL`) in `.env`. As a buyer, open **View matches**: the AI Advisor card appears above the list, and its figures match the cards. Without a key the card is simply not shown.
 
 ### P17 — Help centre, support tickets and SymbioGuide ✅
 - **code.md §9 "Chatbot rules"** added: answer only from `content/faq.json` and the user's own data; refuse material safety/compatibility, legal and price advice; never reveal other users' data; never act, only return link buttons; at most 120 words; reply in the selected language (en/kn/hi).
@@ -509,3 +509,28 @@ Restyle only: the same routes, API calls and rules. The look is original (no bra
 - **Try it**: open the same deal room as the buyer in one browser and as the supplier in another (or on two laptops). Accept the terms on both sides, then press "Mark delivered".
 
 > The earlier prototype (with illustrative demo data, which code.md §4/§8 forbid) is kept for reference in `legacy/`. It is not part of the product.
+
+### P23 — Gemini provider and Google Places address search ✅
+- **Gemini** (`LLM_PROVIDER=gemini`, for example `LLM_MODEL=gemini-3.5-flash`) sits next to Anthropic in `services/llm.py`. It is the only file that changed for AI; extraction, the advisor, SymbioGuide and reuse explanations are unchanged.
+  - Each call is one `generateContent` request over httpx, with `responseMimeType: application/json`. It also sends `responseJsonSchema` built from the same Pydantic model that validates the reply.
+  - The key travels in the `x-goog-api-key` header, never in a URL or a log line. `LLM_TIMEOUT_SECONDS` applies.
+  - Clear errors:
+    - a rejected key (400 `API_KEY_INVALID`, 401 or 403) → "LLM key invalid", with no retry;
+    - 404 → model not available;
+    - 429 → rate limited;
+    - timeout, unreachable, blocked, empty or cut-off reply, or invalid JSON → 502 or 504, retried once by `call_llm_json` as before.
+  - **Check your key:** `cd backend && .venv/bin/python -m scripts.check_llm` makes one real call and prints `OK` or the exact error.
+- **Address search** (`components/address-search.tsx`, `lib/google-places.ts`) sits above the map picker on **signup** and the **small-producer listing**, the two pages where a location is picked. The listing and requirement forms choose an existing facility, and the company profile has no location editor.
+  - Typing shows Google Places suggestions labelled "powered by Google". Picking one moves the MapLibre pin there. The pin can then be dragged, or the map clicked, to correct it.
+  - The map stays MapLibre with OpenStreetMap tiles.
+  - Google's script loads only when the box is first used, and only if `NEXT_PUBLIC_GOOGLE_MAPS_KEY` is set (`frontend/.env.local`, or a Docker build arg).
+  - With no key, the box is not shown. If Google rejects the key or the script fails, the box hides itself. Either way the plain pin picker and the latitude/longitude fields keep working.
+  - The key needs **Maps JavaScript API** and **Places API (New)** enabled in Google Cloud, and should be restricted to your site's address.
+- `pytest` (192 tests) adds the Gemini provider against an httpx `MockTransport` in tests only. It covers:
+  - success with the schema sent and the key kept out of the URL;
+  - a bad key (400 and 403) with no retry, and other 400s not reported as a key problem;
+  - a 429 retried once, then reported;
+  - timeout and unreachable;
+  - invalid JSON, a reply that doesn't match the schema, and an unreadable body;
+  - blocked, empty and cut-off replies;
+  - a missing key making no call at all.

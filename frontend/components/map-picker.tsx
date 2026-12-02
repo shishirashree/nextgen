@@ -3,6 +3,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import maplibregl from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
+import { AddressSearch } from "@/components/address-search";
 import type { GeoPoint } from "@/lib/types";
 
 /** Keep the map canvas the size of its box when the layout around it changes (MapLibre only watches the window).
@@ -77,14 +78,30 @@ export function MapPicker({ value, onChange }: { value: GeoPoint | null; onChang
       return;
     }
     if (!marker.current) {
-      marker.current = labelMarker(new maplibregl.Marker({ color: "#17653f" }), "Your facility pin").setLngLat([value.lng, value.lat]).addTo(m);
+      const pin = labelMarker(new maplibregl.Marker({ color: "#17653f", draggable: true }), "Your facility pin (drag to move)");
+      pin.on("dragend", () => {
+        const at = pin.getLngLat();
+        onChangeRef.current({ lat: +at.lat.toFixed(6), lng: +at.lng.toFixed(6) });
+      });
+      marker.current = pin.setLngLat([value.lng, value.lat]).addTo(m);
     } else {
       marker.current.setLngLat([value.lng, value.lat]);
     }
   }, [value]);
 
-  if (failed) {
-    return <p className="rounded-card border border-hazard-100 bg-hazard-50 p-3 text-sm text-hazard-700">The map could not load in this browser. Enter latitude and longitude below instead.</p>;
-  }
-  return <div ref={box} role="region" className="h-72 w-full overflow-hidden rounded-md border border-slate-300" aria-label="Map: click to place your facility" />;
+  const pickAddress = (p: GeoPoint) => {
+    onChangeRef.current(p);
+    map.current?.flyTo({ center: [p.lng, p.lat], zoom: 15 });
+  };
+
+  return (
+    <div>
+      <AddressSearch onPick={pickAddress} />
+      {failed ? (
+        <p className="rounded-card border border-hazard-100 bg-hazard-50 p-3 text-sm text-hazard-700">The map could not load in this browser. Enter latitude and longitude below instead.</p>
+      ) : (
+        <div ref={box} role="region" className="h-72 w-full overflow-hidden rounded-md border border-slate-300" aria-label="Map: click to place your facility, or drag the pin" />
+      )}
+    </div>
+  );
 }

@@ -139,7 +139,7 @@ function SignupForm() {
 
       <div>
         <p className="text-sm font-medium text-slate-800">Facility location</p>
-        <p className="mb-2 text-sm text-slate-600">Click the map to place a pin on your facility. Zoom in for accuracy.</p>
+        <p className="mb-2 text-sm text-slate-600">Search your address or click the map to place a pin on your facility. You can drag the pin to adjust it.</p>
         <MapPicker value={location && Number.isFinite(location.lat) && Number.isFinite(location.lng) ? location : null} onChange={setLocation} />
         <div className="mt-2 grid grid-cols-2 gap-3">
           <label className="block text-sm">

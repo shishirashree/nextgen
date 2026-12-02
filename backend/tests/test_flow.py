@@ -48,7 +48,7 @@ def fake_llm(monkeypatch):
     """Queued replies in place of the provider call; caches and rate limits start empty."""
     replies: list[str | LLMError] = []
 
-    def complete(system: str, prompt: str) -> str:
+    def complete(system: str, prompt: str, schema=None) -> str:
         reply = replies.pop(0)
         if isinstance(reply, LLMError):
             raise reply
