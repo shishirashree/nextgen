@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { HazardBadge } from "@/components/badges";
 import { CallModal } from "@/components/call-modal";
 import { ChatPanel, SharedDocs } from "@/components/chat-panel";
@@ -11,11 +11,12 @@ import { MeetingsPanel } from "@/components/meetings-panel";
 import { QuotePanel } from "@/components/quote-panel";
 import { WhatsAppPanel } from "@/components/whatsapp-panel";
 import { ErrorMessage, Loading } from "@/components/states";
+import { celebratedBefore, markCelebrated, SuccessCelebration } from "@/components/success-celebration";
 import { Card, PageHeader } from "@/components/ui";
 import { api } from "@/lib/api";
 import { homeFor, useAuth } from "@/lib/auth";
 import { trustText } from "@/lib/format";
-import type { EnquiryDetail, PartyCompany } from "@/lib/types";
+import type { EnquiryDetail, EnquiryStatus, PartyCompany } from "@/lib/types";
 import { useChat } from "@/lib/use-chat";
 
 function CompanyLine({ role, company, emails }: { role: string; company: PartyCompany; emails: string[] | null }) {
@@ -28,6 +29,61 @@ function CompanyLine({ role, company, emails }: { role: string; company: PartyCo
       </p>
       {emails && emails.map((e) => <p key={e} className="text-slate-900">{e}</p>)}
     </div>
+  );
+}
+
+type Celebration = Extract<EnquiryStatus, "delivered" | "terms_agreed">;
+
+/**
+ * Shows the success celebration when the status moves to Terms agreed or Delivered while the room is open
+ * (either from this user's own action or from the other company's, via the chat's system message).
+ * Once per deal in this browser; a page that opens on an already-delivered deal shows nothing.
+ */
+function useCelebration(detail: EnquiryDetail | null) {
+  const [shown, setShown] = useState<Celebration | null>(null);
+  const prev = useRef<EnquiryStatus | null>(null);
+  const status = detail?.status ?? null;
+  const id = detail?.id;
+  useEffect(() => {
+    if (!status || id === undefined) return;
+    const before = prev.current;
+    prev.current = status;
+    if (before === null || before === status) return;
+    if (status !== "delivered" && status !== "terms_agreed") return;
+    const key = `sm_celebrated_${status === "delivered" ? "delivered" : "terms"}_${id}`;
+    if (celebratedBefore(key)) return;
+    markCelebrated(key);
+    setShown(status);
+  }, [status, id]);
+  return [shown, () => setShown(null)] as const;
+}
+
+function DeliveredCelebration({ detail, onClose }: { detail: EnquiryDetail; onClose: () => void }) {
+  const deal = detail.deal;
+  const other = detail.my_side === "buyer" ? detail.supplier : detail.buyer;
+  const rated = detail.ratings.some((r) => r.from_side === detail.my_side);
+  const qty = deal ? Number(deal.terms.quantity_tonnes) : NaN;
+  const when = deal?.delivered_at ? new Date(deal.delivered_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : null;
+  const rate = () => {
+    onClose();
+    requestAnimationFrame(() => {
+      const form = document.getElementById("rating-form");
+      form?.scrollIntoView({ behavior: "smooth", block: "start" });
+      form?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
+    });
+  };
+  return (
+    <SuccessCelebration
+      variant="delivered"
+      title="Delivered!"
+      lines={[
+        Number.isFinite(qty) && qty > 0 ? `${qty.toLocaleString("en-IN")} t of ${detail.material_name} reused instead of wasted` : null,
+        `${detail.buyer.name} ← ${detail.supplier.name}`,
+        deal ? `Deal #${deal.id}${when ? ` · ${when}` : ""}` : null,
+      ]}
+      actions={[...(rated ? [] : [{ label: `Rate ${other.name}`, onClick: rate, primary: true }]), { label: "Close", onClick: onClose, primary: rated }]}
+      onClose={onClose}
+    />
   );
 }
 
@@ -50,6 +106,7 @@ function DealRoom({ enquiryId, myUserId }: { enquiryId: number; myUserId: number
   }, [load]);
 
   const chat = useChat(enquiryId, myUserId, load);
+  const [celebration, closeCelebration] = useCelebration(detail);
 
   if (error && !detail) return <ErrorMessage message={error} onRetry={load} />;
   if (!detail) return <Loading label="Opening deal room…" />;
@@ -127,6 +184,10 @@ function DealRoom({ enquiryId, myUserId }: { enquiryId: number; myUserId: number
         </div>
       </div>
       {callUrl && <CallModal url={callUrl} onClose={() => setCallUrl(null)} />}
+      {celebration === "delivered" && <DeliveredCelebration detail={detail} onClose={closeCelebration} />}
+      {celebration === "terms_agreed" && (
+        <SuccessCelebration variant="terms" title="Terms agreed by both companies" lines={[]} actions={[{ label: "Close", onClick: closeCelebration }]} onClose={closeCelebration} />
+      )}
     </>
   );
 }

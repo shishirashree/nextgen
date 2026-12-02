@@ -196,7 +196,8 @@ function RatingForm({ detail, onChange }: { detail: EnquiryDetail; onChange: (d:
   const ready = r.quality > 0 && r.timeliness > 0 && r.communication > 0;
   return (
     <form
-      className="space-y-2 text-sm"
+      id="rating-form"
+      className="scroll-mt-24 space-y-2 text-sm"
       onSubmit={(e) => {
         e.preventDefault();
         if (ready) run(`/enquiries/${detail.id}/ratings`, { ...r, comment: r.comment?.trim() || null });

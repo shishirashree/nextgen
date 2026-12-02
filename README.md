@@ -493,4 +493,19 @@ Restyle only: the same routes, API calls and rules. The look is original (no bra
 - **Dead code**: no unused files, TODOs, debug prints or mocks in app code. `.DS_Store` is no longer tracked.
 - This README now covers features, Docker setup, data sources, assumptions, limitations and a 3-minute demo script.
 
+### P22 — Deal success celebration ✅
+- `components/success-celebration.tsx` is one reusable component (`variant`, `title`, `lines`, `actions`, `onClose`). It uses CSS keyframes and inline SVG only, with no new packages.
+- **Delivered**: when the deal room sees the status change to Delivered (your own "Mark delivered", or the other company's through the live chat system message), both companies see a full-screen overlay. It shows:
+  - a green circle that pops in, a check mark that draws itself, rings rippling outward, and a short burst of leaves and dots;
+  - real deal data only: "Delivered!", "{quantity} t of {material} reused instead of wasted", buyer ← supplier, "Deal #{id} · {date}". A line whose value is missing is hidden.
+  - "Rate {other company}" scrolls to the rating form and focuses it. It is hidden once your company has rated. Close, Esc or a click outside closes it, and it never closes by itself.
+- **Terms agreed**: a smaller toast-sized card, "Terms agreed by both companies", with the same check and no particles. It closes after 6 s.
+- **Shown once** per deal in each browser (`localStorage` keys `sm_celebrated_delivered_<id>` and `sm_celebrated_terms_<id>`). Opening a deal that is already delivered shows nothing.
+- Accessibility:
+  - The overlay is `role="dialog"` with `aria-modal`. Focus starts on the primary button and stays inside the dialog.
+  - Screen readers hear it through an `aria-live="polite"` announcement.
+  - `prefers-reduced-motion` shows the finished state with no ripples or particles.
+- It fits a 360 px screen.
+- **Try it**: open the same deal room as the buyer in one browser and as the supplier in another (or on two laptops). Accept the terms on both sides, then press "Mark delivered".
+
 > The earlier prototype (with illustrative demo data, which code.md §4/§8 forbid) is kept for reference in `legacy/`. It is not part of the product.

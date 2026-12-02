@@ -76,3 +76,35 @@ body {
 .maplibregl-map .maplibregl-ctrl-attrib a {
   text-decoration: underline;
 }
+
+/* Deal success celebration (components/success-celebration.tsx). CSS only; the reduced-motion rule above shows the end state. */
+@keyframes sc-pop {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+@keyframes sc-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes sc-ripple {
+  0% { transform: scale(1); opacity: 0.45; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes sc-burst {
+  0% { transform: translate(0, 0) rotate(0deg) scale(0.4); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1); opacity: 0; }
+}
+@keyframes sc-fade-up {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.sc-pop { animation: sc-pop 400ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.sc-check { stroke-dasharray: 48; stroke-dashoffset: 48; animation: sc-draw 350ms ease-out 330ms both; }
+.sc-ripple { animation: sc-ripple 1400ms ease-out both; }
+.sc-burst { animation: sc-burst 1100ms ease-out 250ms both; }
+.sc-fade-up { animation: sc-fade-up 400ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .sc-ripple,
+  .sc-burst { display: none; }
+}
